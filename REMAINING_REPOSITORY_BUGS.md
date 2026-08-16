@@ -1,7 +1,7 @@
 # Remaining Repository Bugs and Experiment Blockers
 
 Audit date: 2026-08-16  
-Audited commit: `a42c95e` (`restore experiment source and configurations`)
+Resolved in commit: `4b22157` (`resolve experiment repository bugs`)
 
 This document records defects still present after restoring the Python source
 tree. A **repository bug** is a broken, inconsistent, or missing tracked input.
@@ -109,9 +109,8 @@ The cell order and count were still correct (45 cells), but the tracked plan did
 not describe the current protocol and could not be used as the execution record.
 
 Resolution: regenerated the matrix plan. It now contains the current protocol
-hash and reports zero validation issues. Its environment snapshot will be
-updated again at the final commit so its recorded commit matches the committed
-source tree.
+hash and reports zero validation issues. Its environment snapshot records the
+source commit used to generate the plan.
 
 Verification:
 
