@@ -61,7 +61,7 @@ from experiments.scripts.render_hpa_autoscalers import hpa_max_replicas_for_clus
 from experiments.scripts.build_calibration_dataset import build_dataset
 from experiments.summarize_capacity_results import best_headlight, collect_rows, write_csv
 from experiments.write_mixed_score_artifacts import read_rows, score_rows, filter_rows, DEFAULT_WEIGHTS
-from experiments.validate_configs import validate_all
+from experiments.validate_configs import validate_all, validate_resolved_manifests
 
 sys.path.insert(0, str(REPO_ROOT / "ai-module" / "ai-module"))
 from headlight.policy import PolicyConfig
@@ -176,6 +176,10 @@ class ExperimentTests(unittest.TestCase):
         manifests, _messages = validate_all()
         for manifest in manifests:
             self.assertEqual(manifest["spec"]["run"]["protocol"], protocol_reference())
+
+    def test_checked_in_resolved_manifests_match_canonical_runs(self) -> None:
+        manifests, _messages = validate_all()
+        self.assertEqual(validate_resolved_manifests(manifests), len(manifests))
 
     def test_resolve_keda_run(self) -> None:
         manifest = resolve_run(Path("experiments/configs/runs/keda-diurnal-multi-cluster-headlight.yaml"))

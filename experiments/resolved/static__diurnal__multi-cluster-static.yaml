@@ -18,8 +18,8 @@ spec:
     policy:
       replica_source: calibration_trace_p95_demand
       cluster_weights:
-        cluster2: 4
-        cluster3: 6
+        cluster2: 6
+        cluster3: 8
   topology:
     mode: multi-cluster-static
     namespace: trainticket
@@ -31,8 +31,8 @@ spec:
     additional_services_file: ai-module/configs/additional_services.json
     placement_source: fixed-plan
     default_replica_weights:
-      cluster2: 4
-      cluster3: 6
+      cluster2: 6
+      cluster3: 8
     notes: Static federation baseline derived from current cluster capacity limits.
   workload:
     pattern: diurnal
@@ -69,7 +69,7 @@ spec:
     sampling_interval_seconds: 15
     protocol:
       version: research-v3
-    hash: 833d85432bb646181a173d8991bd9fbfec3558dbb72dda4191891d7e55748545
+      hash: 833d85432bb646181a173d8991bd9fbfec3558dbb72dda4191891d7e55748545
       path: experiments/configs/protocols/research-v3.yaml
     sla:
       p95_latency_ms: 1000

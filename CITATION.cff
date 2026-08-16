@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use Headlight, please cite this repository and the associated SoftwareX article once released."
+title: "Headlight: Predictive multi-cluster autoscaling and controlled replica propagation"
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/dstefanov46/headlight"
+abstract: "Experimental orchestration stack for predictive autoscaling and availability-aware replica placement with Karmada."
+authors:
+  - family-names: "Stefanov"
+    given-names: "Aleksandar"
+version: "unreleased"
+date-released: null
+keywords:
+  - Kubernetes
+  - Karmada
+  - autoscaling
+  - graph neural networks
+  - reproducibility

@@ -28,6 +28,7 @@ from experiments.lib.protocol import (
 
 
 CONFIG_ROOT = REPO_ROOT / "experiments" / "configs"
+RESOLVED_ROOT = REPO_ROOT / "experiments" / "resolved"
 API_VERSION = "headlight.experiments/v1alpha1"
 
 VALID_CONTROLLERS = {"headlight", "hpa", "keda", "threshold", "lstm", "static"}
@@ -434,6 +435,48 @@ def validate_all() -> tuple[list[dict[str, Any]], list[str]]:
     return manifests, messages
 
 
+def validate_resolved_manifests(manifests: list[dict[str, Any]]) -> int:
+    """Validate checked-in resolved manifests against canonical run configs.
+
+    Resolved manifests are generated artifacts, but they are tracked and are
+    consumed by matrix enumeration. If the directory exists, require an exact
+    semantic match with the manifests produced by ``validate_all`` so malformed
+    or stale generated files cannot pass the normal config validation command.
+    """
+
+    if not RESOLVED_ROOT.exists():
+        return 0
+
+    expected = {str(manifest["metadata"]["name"]): manifest for manifest in manifests}
+    files = sorted(RESOLVED_ROOT.glob("*.yaml"))
+    actual_names: set[str] = set()
+    for path in files:
+        try:
+            data = load_yaml(path)
+        except (OSError, yaml.YAMLError) as exc:
+            raise ValidationError(f"{path}: invalid resolved YAML: {exc}") from exc
+        metadata = data.get("metadata")
+        name = metadata.get("name") if isinstance(metadata, dict) else None
+        if not isinstance(name, str) or not name:
+            raise ValidationError(f"{path}: resolved manifest must contain metadata.name")
+        actual_names.add(name)
+        if name not in expected:
+            raise ValidationError(f"{path}: resolved manifest does not correspond to a canonical run")
+        if data != expected[name]:
+            raise ValidationError(
+                f"{path}: resolved manifest differs from the canonical run; regenerate with --write-resolved"
+            )
+
+    missing = sorted(set(expected) - actual_names)
+    if missing:
+        raise ValidationError(
+            "missing resolved manifests: " + ", ".join(missing)
+        )
+    if len(actual_names) != len(files):
+        raise ValidationError("resolved manifest filenames contain duplicate metadata.name values")
+    return len(files)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate experiment contract files")
     parser.add_argument(
@@ -460,6 +503,14 @@ def main() -> int:
             with output.open("w", encoding="utf-8") as handle:
                 yaml.safe_dump(manifest, handle, sort_keys=False)
             print(f"wrote resolved manifest: {output.relative_to(REPO_ROOT)}")
+
+    try:
+        resolved_count = validate_resolved_manifests(manifests)
+    except ValidationError as exc:
+        print(f"validation failed: {exc}", file=sys.stderr)
+        return 1
+    if resolved_count:
+        print(f"validated resolved manifests: {resolved_count}")
 
     return 0
 
