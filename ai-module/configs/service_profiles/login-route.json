@@ -1,0 +1,61 @@
+{
+  "schema_version": "headlight.service-profile/v1",
+  "profile_name": "login-route",
+  "profile_version": 1,
+  "namespace": "trainticket",
+  "sampling_interval_seconds": 15,
+  "cluster_limits": {
+    "cluster2": {
+      "min_replicas": 1,
+      "initial_replicas": 1,
+      "max_replicas": 6
+    },
+    "cluster3": {
+      "min_replicas": 1,
+      "initial_replicas": 1,
+      "max_replicas": 8
+    }
+  },
+  "node_order": [
+    "ts-auth",
+    "ts-auth-mongo",
+    "ts-route",
+    "ts-route-mongo"
+  ],
+  "nodes": [
+    {
+      "name": "ts-auth",
+      "workload": "ts-auth",
+      "service_name": "ts-auth-service",
+      "service_type": "application",
+      "scalable": true
+    },
+    {
+      "name": "ts-auth-mongo",
+      "workload": "ts-auth-mongo",
+      "service_name": "ts-auth-mongo",
+      "service_type": "database",
+      "scalable": false
+    },
+    {
+      "name": "ts-route",
+      "workload": "ts-route",
+      "service_name": "ts-route-service",
+      "service_type": "application",
+      "scalable": true
+    },
+    {
+      "name": "ts-route-mongo",
+      "workload": "ts-route-mongo",
+      "service_name": "ts-route-mongo",
+      "service_type": "database",
+      "scalable": false
+    }
+  ],
+  "source": {
+    "generator": "experiments/scripts/generate_service_profiles.py",
+    "rendered_manifest_sha256": "25f594a52af1e284ffa8d4d7a1651d9bb85bf2c3cbcafe0c11a7b8140064e24b",
+    "resource_profile": "local-tiny"
+  },
+  "profile_hash": "08f69f77c094ef6e49d14af58628b67def576ff2ca9085954e29d440fd45bdbe"
+}

@@ -1,0 +1,8 @@
+{
+  "cluster2": {
+    "maxReplicas": 6
+  },
+  "cluster3": {
+    "maxReplicas": 8
+  }
+}

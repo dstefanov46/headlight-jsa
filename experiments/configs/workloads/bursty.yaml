@@ -1,0 +1,18 @@
+apiVersion: headlight.experiments/v1alpha1
+kind: WorkloadProfile
+metadata:
+  name: bursty
+spec:
+  pattern: bursty
+  duration_seconds: 1200
+  warmup_seconds: 480
+  capacity_users: 10
+  capacity_users_env: HEADLIGHT_EVALUATION_CAPACITY
+  locust:
+    spawn_rate: 30
+    base_users: "0.2C"
+    burst_users: C
+    burst_probability: 0.12
+    burst_window_seconds: 120
+  notes: Optional stretch workload with stochastic bursts.
+  sampling_interval_seconds: 15

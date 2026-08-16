@@ -1,0 +1,6 @@
+{
+  "schema_version": "headlight.research-v3-freeze/v1",
+  "status": "pending-external-artifacts",
+  "release_root": "external/research-v3-release",
+  "note": "Run experiments/freeze_research_v3.py after capacity qualification and calibration; live evaluation refuses this pending manifest."
+}
