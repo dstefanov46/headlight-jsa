@@ -30,7 +30,7 @@ preflight() {
   local instances watches
   instances="$(cat /proc/sys/fs/inotify/max_user_instances)"
   watches="$(cat /proc/sys/fs/inotify/max_user_watches)"
-  if [[ "$instances" -lt 8192 ]] || [ "$watches" -lt 1048576 ]]; then
+  if [[ "$instances" -lt 8192 || "$watches" -lt 1048576 ]]; then
     if [[ "$(id -u)" -eq 0 ]]; then
       sysctl -w fs.inotify.max_user_instances=8192
       sysctl -w fs.inotify.max_user_watches=1048576
