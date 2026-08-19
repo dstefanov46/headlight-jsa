@@ -37,7 +37,7 @@ from experiments.lib.capacity_contract import (
     maximum_headroom_safe_capacity,
     write_capacity_contract,
 )
-from experiments.lib.quality import BundleQualityError, capacity_is_healthy, request_summary
+from experiments.lib.quality import BundleQualityError, capacity_is_healthy, request_summary, validate_bundle
 from experiments.run_experiment import (
     CAPACITY_SEEDS,
     CALIBRATION_SEEDS,
@@ -99,6 +99,7 @@ class CampaignOptions:
     candidate_metadata: dict[str, Any] | None = None
     skip_pilots: bool = False
     selected_capacity_override: int | None = None
+    resume_pilots: bool = False
     controllers: tuple[str, ...] = DEFAULT_CONTROLLERS
 
     @property
@@ -411,16 +412,50 @@ class CapacityCampaign:
             handle.write(line + "\n")
 
     def _execute_manifest(self, manifest: dict[str, Any], output: Path) -> None:
-        if self.options.smoke:
-            manifest["spec"]["run"]["smoke_validation"] = True
-            manifest["spec"]["run"].setdefault("reset_policy", {})["delete_pods"] = False
+        self._prepare_manifest(manifest)
         output.mkdir(parents=True, exist_ok=True)
-        apply_protocol_metadata(manifest)
         write_yaml(output / "manifest.yaml", manifest)
         (output / "environment.json").write_text(
             json.dumps(environment(self.options.dry_run), indent=2) + "\n", encoding="utf-8"
         )
         self.execute(manifest, output, self.options.seed, self.options.dry_run)
+
+    def _prepare_manifest(self, manifest: dict[str, Any]) -> None:
+        if self.options.smoke:
+            manifest["spec"]["run"]["smoke_validation"] = True
+            manifest["spec"]["run"].setdefault("reset_policy", {})["delete_pods"] = False
+        apply_protocol_metadata(manifest)
+
+    def _resumable_pilot_summary(
+        self, manifest: dict[str, Any], output: Path
+    ) -> dict[str, Any] | None:
+        """Return a prior pilot result only when its manifest and bundle are valid."""
+        if not self.options.resume_pilots or self.options.dry_run:
+            return None
+        manifest_path = output / "manifest.yaml"
+        summary_path = output / "pilot_summary.json"
+        seed_dir = output / f"seed-{self.options.seed}"
+        if not manifest_path.exists() or not summary_path.exists() or not seed_dir.exists():
+            return None
+        try:
+            previous_manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            expected_manifest = copy.deepcopy(manifest)
+            self._prepare_manifest(expected_manifest)
+            if previous_manifest != expected_manifest:
+                return None
+            # A capacity knee is an expected pilot outcome; all other quality
+            # failures make the old bundle unsafe to reuse.
+            try:
+                validate_bundle(seed_dir, previous_manifest, dry_run=False)
+            except BundleQualityError as exc:
+                if not exc.issues or not all(issue.capacity_knee for issue in exc.issues):
+                    return None
+            record = json.loads(summary_path.read_text(encoding="utf-8"))
+            if int(record.get("users", -1)) != int(manifest["spec"]["run"]["qualification_overrides"]["users"]):
+                return None
+            return record
+        except (OSError, TypeError, ValueError, yaml.YAMLError, KeyError, json.JSONDecodeError):
+            return None
 
     def _cooldown(self) -> None:
         if not self.options.dry_run and self.options.cooldown_seconds:
@@ -453,6 +488,11 @@ class CapacityCampaign:
             f"running capacity pilot users={users} seed={self.options.seed} "
             f"trainticket_path={self.options.trainticket_path} locust_mode={self.options.locust_mode}"
         )
+        resumed = self._resumable_pilot_summary(manifest, output)
+        if resumed is not None:
+            self.selected_capacity = users if resumed["healthy"] else self.selected_capacity
+            self.log(f"reusing validated capacity pilot users={users} seed={self.options.seed}")
+            return resumed
         knee_from_requests = False
         knee_reason: str | None = None
         try:
@@ -699,12 +739,22 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="write all contracts without touching Kubernetes or powering off")
     parser.add_argument("--smoke", action="store_true", help="run live 30-second stages with shutdown forcibly disabled")
     parser.add_argument("--pilot-duration", type=int, default=360)
-    parser.add_argument("--qualification-duration", type=int, default=1200)
+    parser.add_argument(
+        "--qualification-duration",
+        type=int,
+        default=None,
+        help="qualification duration in seconds; also overrides the smoke default",
+    )
     parser.add_argument("--cooldown-seconds", type=int, default=30)
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--trainticket-path", choices=TRAINTICKET_PATHS, default="advanced-ticket")
     parser.add_argument("--resource-profile", choices=RESOURCE_PROFILES, default="capacity-vm")
     parser.add_argument("--skip-pilots", action="store_true", help="skip capacity search and use --selected-capacity")
+    parser.add_argument(
+        "--resume-pilots",
+        action="store_true",
+        help="reuse existing technically valid pilot bundles when their manifest matches",
+    )
     parser.add_argument("--selected-capacity", type=int, default=None, help="user cap to use with --skip-pilots")
     parser.add_argument(
         "--controllers",
@@ -735,12 +785,17 @@ def main() -> int:
         trainticket_path=args.trainticket_path,
         resource_profile=args.resource_profile,
         pilot_duration=30 if args.smoke else args.pilot_duration,
-        qualification_duration=30 if args.smoke else args.qualification_duration,
+        qualification_duration=(
+            args.qualification_duration
+            if args.qualification_duration is not None
+            else (30 if args.smoke else 1200)
+        ),
         cooldown_seconds=0 if args.smoke or args.dry_run else args.cooldown_seconds,
         seed=args.seed,
         candidate_metadata=headlight_candidate_metadata(),
         skip_pilots=args.skip_pilots,
         selected_capacity_override=args.selected_capacity,
+        resume_pilots=args.resume_pilots,
         controllers=controllers,
     )
     kubeconfig = Path(os.environ.get("HEADLIGHT_KUBECONFIG", str(default_kubeconfig()))).resolve()

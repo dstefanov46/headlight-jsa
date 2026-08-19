@@ -25,6 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Copy local code and experiment config used by the runtime scripts.
 COPY ai-module/ .
+COPY baselines/ /app/baselines/
 COPY metrics/fetch_service_metrics.py .
 COPY metrics/SLA_thresholds.json .
 COPY configs/application_services.json .

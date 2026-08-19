@@ -10,6 +10,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import yaml
+
 from experiments.lib.quality import (
     capacity_is_healthy,
     duration_is_covered,
@@ -141,6 +143,27 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(campaign.selected_capacity, 4)
         qualification_calls = [name for name, _seed in calls if name.startswith("qualification-")]
         self.assertEqual(len(qualification_calls), 3)
+
+    def test_resume_pilots_reuses_matching_valid_bundle(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        output = Path(tmp.name) / "pilots" / "2-users"
+        manifest = pilot_manifest(2, 30, output)
+        campaign = CapacityCampaign(
+            CampaignOptions(output.parent.parent, smoke=True, pilot_duration=30, resume_pilots=True, cooldown_seconds=0),
+            execute=lambda *_args: self.fail("validated pilot should not execute again"),
+        )
+        campaign._prepare_manifest(manifest)
+        output.mkdir(parents=True)
+        (output / "manifest.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
+        (output / "pilot_summary.json").write_text(
+            json.dumps({"users": 2, "healthy": True, **summary(100)}) + "\n", encoding="utf-8"
+        )
+        (output / "seed-11").mkdir()
+        with patch("experiments.run_capacity_qualification.validate_bundle"):
+            record = campaign._run_pilot(2, None)
+        self.assertEqual(record["users"], 2)
+        self.assertEqual(campaign.selected_capacity, 2)
 
     def test_skip_pilots_uses_selected_capacity(self) -> None:
         tmp = tempfile.TemporaryDirectory()

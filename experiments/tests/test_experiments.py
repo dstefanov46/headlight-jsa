@@ -482,6 +482,11 @@ class ExperimentTests(unittest.TestCase):
             self.assertEqual(loaded["selected_capacity"], 8)
             self.assertEqual(warnings, [])
             self.assertFalse(path.stat().st_mode & 0o222)
+            replacement = dict(payload)
+            replacement["selected_capacity"] = 7
+            write_capacity_contract(path, replacement)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["selected_capacity"], 7)
+            self.assertFalse(path.stat().st_mode & 0o222)
 
     def test_static_plan_is_calibration_derived_and_rejects_evaluation_seeds(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -84,6 +84,7 @@ import sys
 duration, interval, seed, output = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 user_scale = float(sys.argv[5])
 max_users = int(sys.argv[6]) if sys.argv[6] else None
+rng = random.Random(seed)
 with open(output, "w", encoding="utf-8", newline="") as handle:
     writer = csv.DictWriter(handle, fieldnames=["elapsed_seconds", "users", "spawn_rate"])
     writer.writeheader()

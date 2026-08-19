@@ -61,30 +61,56 @@ if [[ "$deploy_mode" != "single-cluster" ]]; then
   done
 fi
 
-for cluster in $active_clusters; do
-  for deployment in "${deployments[@]}"; do
-    for _ in $(seq 1 120); do
-      if kubectl --context="$cluster" -n "$namespace" get deployment "$deployment" >/dev/null 2>&1; then
-        break
+wait_for_workload() {
+  for cluster in $active_clusters; do
+    for deployment in "${deployments[@]}"; do
+      for _ in $(seq 1 120); do
+        if kubectl --context="$cluster" -n "$namespace" get deployment "$deployment" >/dev/null 2>&1; then
+          break
+        fi
+        sleep 5
+      done
+      if ! kubectl --context="$cluster" -n "$namespace" get deployment "$deployment" >/dev/null 2>&1; then
+        echo "Deployment $cluster/$namespace/$deployment was not propagated in time" >&2
+        return 1
       fi
-      sleep 5
+      if kubectl --context="$cluster" -n "$namespace" rollout status \
+        "deployment/$deployment" \
+        --timeout="${HEADLIGHT_WORKLOAD_WAIT_TIMEOUT:-600s}"; then
+        continue
+      fi
+      if [[ "$allow_unready" == *" $deployment "* ]]; then
+        echo "Allowing unready deployment $deployment in $cluster"
+        continue
+      fi
+      echo "Deployment $cluster/$namespace/$deployment did not become ready" >&2
+      return 1
     done
-    kubectl --context="$cluster" -n "$namespace" get deployment "$deployment" >/dev/null
-    if kubectl --context="$cluster" -n "$namespace" rollout status \
-      "deployment/$deployment" \
-      --timeout="${HEADLIGHT_WORKLOAD_WAIT_TIMEOUT:-600s}"; then
-      continue
-    fi
-    if [[ "$allow_unready" == *" $deployment "* ]]; then
-      echo "Allowing unready deployment $deployment in $cluster"
-      continue
-    fi
-    exit 1
-  done
 
-  echo "Workload pods in $cluster:"
-  kubectl --context="$cluster" -n "$namespace" get pods \
-    -o custom-columns='NAME:.metadata.name,READY:.status.containerStatuses[*].ready,CONTAINERS:.spec.containers[*].name'
+    echo "Workload pods in $cluster:"
+    kubectl --context="$cluster" -n "$namespace" get pods \
+      -o custom-columns='NAME:.metadata.name,READY:.status.containerStatuses[*].ready,CONTAINERS:.spec.containers[*].name'
+  done
+}
+
+deployment_attempts="${HEADLIGHT_WORKLOAD_DEPLOY_ATTEMPTS:-3}"
+for attempt in $(seq 1 "$deployment_attempts"); do
+  if wait_for_workload; then
+    break
+  fi
+  if [[ "$attempt" -eq "$deployment_attempts" ]]; then
+    echo "TrainTicket deployment did not converge after $deployment_attempts attempts" >&2
+    exit 1
+  fi
+  echo "TrainTicket propagation incomplete; reapplying manifest (attempt $((attempt + 1))/$deployment_attempts)" >&2
+  if [[ "$deploy_mode" = "single-cluster" ]]; then
+    for cluster in $active_clusters; do
+      kubectl --context="$cluster" -n "$namespace" apply -f "$rendered" >/dev/null
+    done
+  else
+    kubectl --context=karmada-apiserver apply -f "$rendered" >/dev/null
+  fi
+  sleep 10
 done
 
 seed_auth_user() {
