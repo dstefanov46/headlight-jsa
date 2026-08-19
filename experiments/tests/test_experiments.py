@@ -43,6 +43,8 @@ from experiments.lib.protocol import (
     protocol_reference,
 )
 from experiments.lib.quality import QualityIssue, performance_outcome, technical_validity_payload
+from experiments.lib.research_v3_matrix import enumerate_primary_matrix
+from experiments.orchestrate_research_v3_matrix import select_cells
 from experiments.lib.research_v3_matrix import (
     ORDER_RULE,
     PRIMARY_MATRIX_CELL_COUNT,
@@ -634,6 +636,17 @@ class ExperimentTests(unittest.TestCase):
         self.assertIn("--allow-dirty-with-reason", orchestrator)
         self.assertIn("attempt-registry.jsonl", orchestrator)
         self.assertIn("refusing live matrix execution from a dirty worktree", orchestrator)
+
+    def test_matrix_filters_select_registered_subset(self) -> None:
+        selected = select_cells(
+            enumerate_primary_matrix(),
+            controllers="threshold",
+            workloads="gradual-ramp",
+            seeds="101",
+        )
+        self.assertEqual([(cell.controller, cell.workload, cell.seed) for cell in selected], [
+            ("threshold", "gradual-ramp", 101),
+        ])
 
     def test_metrics_server_installer_targets_experiment_clusters(self) -> None:
         text = (REPO_ROOT / "experiments" / "install_metrics_server.sh").read_text(encoding="utf-8")

@@ -101,9 +101,55 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def write_plan(output_dir: Path, *, registry: Path, dirty_override: str = "") -> dict[str, Any]:
+def select_cells(
+    cells: list[Any],
+    *,
+    controllers: str = "",
+    workloads: str = "",
+    seeds: str = "",
+) -> list[Any]:
+    controller_filter = {value.strip() for value in controllers.split(",") if value.strip()}
+    workload_filter = {value.strip() for value in workloads.split(",") if value.strip()}
+    try:
+        seed_filter = {int(value.strip()) for value in seeds.split(",") if value.strip()}
+    except ValueError as exc:
+        raise ValueError(f"invalid --seeds filter: {seeds}") from exc
+    known_controllers = {cell.controller for cell in cells}
+    known_workloads = {cell.workload for cell in cells}
+    known_seeds = {cell.seed for cell in cells}
+    unknown_controllers = controller_filter - known_controllers
+    unknown_workloads = workload_filter - known_workloads
+    unknown_seeds = seed_filter - known_seeds
+    if unknown_controllers:
+        raise ValueError(f"unknown controller filter: {', '.join(sorted(unknown_controllers))}")
+    if unknown_workloads:
+        raise ValueError(f"unknown workload filter: {', '.join(sorted(unknown_workloads))}")
+    if unknown_seeds:
+        raise ValueError(f"unknown seed filter: {', '.join(str(seed) for seed in sorted(unknown_seeds))}")
+    selected = [
+        cell for cell in cells
+        if (not controller_filter or cell.controller in controller_filter)
+        and (not workload_filter or cell.workload in workload_filter)
+        and (not seed_filter or cell.seed in seed_filter)
+    ]
+    if not selected:
+        raise ValueError("matrix filters selected no cells")
+    return selected
+
+
+def write_plan(
+    output_dir: Path,
+    *,
+    registry: Path,
+    dirty_override: str = "",
+    selected_cells: list[Any] | None = None,
+) -> dict[str, Any]:
     payload = matrix_plan_payload()
     payload["environment"] = environment_snapshot(dirty_override=dirty_override, registry_path=registry)
+    if selected_cells is not None:
+        payload["selected_cell_count"] = len(selected_cells)
+        payload["selected_expected_runtime_seconds"] = sum(cell.total_attempt_seconds for cell in selected_cells)
+        payload["selected_cells"] = [cell.to_dict() for cell in selected_cells]
     _write_json(output_dir / "matrix-plan.json", payload)
     return payload
 
@@ -155,7 +201,7 @@ def _already_valid(registry: Path, cell: Any) -> bool:
     return True
 
 
-def execute_matrix(output_dir: Path, *, registry: Path, dirty_override: str) -> int:
+def execute_matrix(output_dir: Path, *, registry: Path, dirty_override: str, cells: list[Any]) -> int:
     issues = validate_primary_matrix()
     if issues:
         raise RuntimeError("; ".join(issues))
@@ -166,7 +212,6 @@ def execute_matrix(output_dir: Path, *, registry: Path, dirty_override: str) -> 
     validate_freeze_manifest()
     env_snapshot = environment_snapshot(dirty_override=dirty_override, registry_path=registry)
     _write_json(output_dir / "matrix-execution-environment.json", env_snapshot)
-    cells = enumerate_primary_matrix()
     for cell in cells:
         if _already_valid(registry, cell):
             print(f"skip valid registered cell {cell.controller}/{cell.workload}/seed-{cell.seed}")
@@ -247,12 +292,30 @@ def main() -> int:
     parser.add_argument("--registry", type=Path, default=None, help="append-only attempt registry path; defaults to attempt-registry.jsonl under --output-dir")
     parser.add_argument("--execute", action="store_true", help="run the live sequential matrix")
     parser.add_argument("--allow-dirty-with-reason", default="", help="required to execute from a dirty worktree")
+    parser.add_argument("--controllers", default="", help="comma-separated controller subset")
+    parser.add_argument("--workloads", default="", help="comma-separated workload subset")
+    parser.add_argument("--seeds", default="", help="comma-separated evaluation seed subset")
     parser.add_argument("--json", action="store_true", help="print dry-run plan JSON")
     args = parser.parse_args()
     output_dir = args.output_dir if args.output_dir.is_absolute() else REPO_ROOT / args.output_dir
     registry = args.registry or registry_path_from_env(output_dir)
     registry = registry if registry.is_absolute() else REPO_ROOT / registry
-    payload = write_plan(output_dir, registry=registry, dirty_override=args.allow_dirty_with_reason)
+    cells = enumerate_primary_matrix()
+    try:
+        selected_cells = select_cells(
+            cells,
+            controllers=args.controllers,
+            workloads=args.workloads,
+            seeds=args.seeds,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    payload = write_plan(
+        output_dir,
+        registry=registry,
+        dirty_override=args.allow_dirty_with_reason,
+        selected_cells=selected_cells,
+    )
     if payload["validation_issues"]:
         for issue in payload["validation_issues"]:
             print(f"matrix validation: {issue}", file=sys.stderr)
@@ -264,7 +327,12 @@ def main() -> int:
     if not args.execute:
         print("dry run only; pass --execute to run live cells sequentially", file=sys.stderr if args.json else sys.stdout)
         return 0
-    return execute_matrix(output_dir, registry=registry, dirty_override=args.allow_dirty_with_reason)
+    return execute_matrix(
+        output_dir,
+        registry=registry,
+        dirty_override=args.allow_dirty_with_reason,
+        cells=selected_cells,
+    )
 
 
 if __name__ == "__main__":
