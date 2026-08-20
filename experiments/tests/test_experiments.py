@@ -653,6 +653,7 @@ class ExperimentTests(unittest.TestCase):
         matrix = (REPO_ROOT / "experiments" / "orchestrate_research_v3_matrix.py").read_text(encoding="utf-8")
         self.assertIn('"local/headlight-ai-module:dev"', runner)
         self.assertIn('"local/headlight-ai-module:dev"', matrix)
+        self.assertIn('"HEADLIGHT_AI_IMAGE": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai-module:dev")', runner)
 
     def test_metrics_server_installer_targets_experiment_clusters(self) -> None:
         text = (REPO_ROOT / "experiments" / "install_metrics_server.sh").read_text(encoding="utf-8")

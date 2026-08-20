@@ -560,6 +560,7 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path) -> None:
     topology = manifest["spec"]["topology"]
     env = {
         "HOME": str(REPO_ROOT),
+        "HEADLIGHT_AI_IMAGE": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai-module:dev"),
         "HEADLIGHT_CONTROLLER_CONTEXT": os.environ.get("HEADLIGHT_CONTROLLER_CONTEXT", "cluster3"),
         "HEADLIGHT_SKIP_SMO": os.environ.get("HEADLIGHT_SKIP_SMO", "1"),
         "HEADLIGHT_SKIP_LEGACY_LOCUST": os.environ.get("HEADLIGHT_SKIP_LEGACY_LOCUST", "1"),
