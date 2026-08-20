@@ -662,6 +662,12 @@ class ExperimentTests(unittest.TestCase):
             self.assertIn('"ghcr.io/vidbregar/actions-handler:0.2.0"', source)
             self.assertIn('"dstefanov46/locust-test:0.66.0"', source)
 
+    def test_trainticket_deploy_refreshes_stale_crp_dispatch(self) -> None:
+        deploy = (REPO_ROOT / "experiments" / "deploy_minimal_trainticket.sh").read_text(encoding="utf-8")
+        self.assertIn("refresh_crp_dispatch", deploy)
+        self.assertIn("headlight.nephele-project.eu/reconcile-at", deploy)
+        self.assertIn("headlight.nephele-project.eu/dispatch-at", deploy)
+
     def test_metrics_server_installer_targets_experiment_clusters(self) -> None:
         text = (REPO_ROOT / "experiments" / "install_metrics_server.sh").read_text(encoding="utf-8")
         self.assertIn('contexts="${HEADLIGHT_METRICS_SERVER_CONTEXTS:-cluster2 cluster3}"', text)

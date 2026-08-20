@@ -53,6 +53,58 @@ with open(sys.argv[1], encoding="utf-8") as handle:
 PY
 )
 
+refresh_crp_dispatch() {
+  if [[ "$deploy_mode" == "single-cluster" ]]; then
+    return
+  fi
+
+  # The CRP controller briefly suspends its generated PropagationPolicy while
+  # updating replicas. Karmada can occasionally retain that suspension in the
+  # ResourceBinding after the policy is unsuspended, leaving one member
+  # without a deployment. Touch the CRPs first, wait for their policies to be
+  # unsuspended, then touch the policies so Karmada refreshes the bindings.
+  local deployment policy dispatch pending reconcile_token
+  reconcile_token="$(date +%s%N)"
+  for deployment in "${deployments[@]}"; do
+    kubectl --context=karmada-apiserver -n "$namespace" annotate \
+      controlledreplicapropagation "$deployment" \
+      headlight.nephele-project.eu/reconcile-at="$reconcile_token" \
+      --overwrite >/dev/null 2>&1 || true
+  done
+
+  for _ in $(seq 1 30); do
+    pending=0
+    for deployment in "${deployments[@]}"; do
+      policy="crp-owned-$deployment"
+      if ! kubectl --context=karmada-apiserver -n "$namespace" get \
+        propagationpolicy "$policy" >/dev/null 2>&1; then
+        pending=1
+        break
+      fi
+      dispatch="$(kubectl --context=karmada-apiserver -n "$namespace" get \
+        propagationpolicy "$policy" \
+        -o jsonpath='{.spec.suspension.dispatching}' 2>/dev/null || true)"
+      if [[ "$dispatch" == "true" ]]; then
+        pending=1
+        break
+      fi
+    done
+    if [[ "$pending" -eq 0 ]]; then
+      break
+    fi
+    sleep 1
+  done
+
+  reconcile_token="$(date +%s%N)"
+  for deployment in "${deployments[@]}"; do
+    policy="crp-owned-$deployment"
+    kubectl --context=karmada-apiserver -n "$namespace" annotate \
+      propagationpolicy "$policy" \
+      headlight.nephele-project.eu/dispatch-at="$reconcile_token" \
+      --overwrite >/dev/null 2>&1 || true
+  done
+}
+
 if [[ "$deploy_mode" != "single-cluster" ]]; then
   for cluster in $active_clusters; do
     kubectl --context="$cluster" get namespace "$namespace" >/dev/null 2>&1 || \
@@ -94,6 +146,7 @@ wait_for_workload() {
 }
 
 deployment_attempts="${HEADLIGHT_WORKLOAD_DEPLOY_ATTEMPTS:-3}"
+refresh_crp_dispatch
 for attempt in $(seq 1 "$deployment_attempts"); do
   if wait_for_workload; then
     break
@@ -110,6 +163,7 @@ for attempt in $(seq 1 "$deployment_attempts"); do
   else
     kubectl --context=karmada-apiserver apply -f "$rendered" >/dev/null
   fi
+  refresh_crp_dispatch
   sleep 10
 done
 
