@@ -84,6 +84,7 @@ HEADLIGHT_KUBECONFIG="$kubeconfig" \
 echo "== Deploying advanced-ticket TrainTicket prerequisites =="
 HEADLIGHT_KUBECONFIG="$kubeconfig" \
 HEADLIGHT_TRAINTICKET_PATH=advanced-ticket \
+HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE=capacity-vm \
   "$repo_root/experiments/deploy_minimal_trainticket.sh"
 
 if [[ "${HEADLIGHT_BUILD_LOCAL_IMAGES:-1}" == "1" ]]; then
