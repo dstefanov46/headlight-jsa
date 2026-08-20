@@ -272,7 +272,7 @@ def environment(dry_run: bool) -> dict[str, Any]:
         "required_contexts": REQUIRED_CONTEXTS,
         "available_contexts": contexts,
         "image_tags": {
-            "ai_module": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai:dev"),
+            "ai_module": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai-module:dev"),
             "actions_handler": os.environ.get("HEADLIGHT_ACTIONS_IMAGE", "local/actions-handler:dev"),
             "locust": os.environ.get("HEADLIGHT_LOCUST_IMAGE", "local/headlight-locust:dev"),
         },

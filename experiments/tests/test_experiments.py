@@ -648,6 +648,12 @@ class ExperimentTests(unittest.TestCase):
             ("threshold", "gradual-ramp", 101),
         ])
 
+    def test_headlight_image_default_matches_local_docker_image(self) -> None:
+        runner = (REPO_ROOT / "experiments" / "run_experiment.py").read_text(encoding="utf-8")
+        matrix = (REPO_ROOT / "experiments" / "orchestrate_research_v3_matrix.py").read_text(encoding="utf-8")
+        self.assertIn('"local/headlight-ai-module:dev"', runner)
+        self.assertIn('"local/headlight-ai-module:dev"', matrix)
+
     def test_metrics_server_installer_targets_experiment_clusters(self) -> None:
         text = (REPO_ROOT / "experiments" / "install_metrics_server.sh").read_text(encoding="utf-8")
         self.assertIn('contexts="${HEADLIGHT_METRICS_SERVER_CONTEXTS:-cluster2 cluster3}"', text)

@@ -74,7 +74,7 @@ def image_digest(image: str) -> str:
 
 def environment_snapshot(*, dirty_override: str = "", registry_path: Path | None = None) -> dict[str, Any]:
     images = {
-        "ai_module": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai:dev"),
+        "ai_module": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai-module:dev"),
         "lstm": os.environ.get("HEADLIGHT_LSTM_IMAGE", "local/headlight-lstm:dev"),
         "actions_handler": os.environ.get("HEADLIGHT_ACTIONS_IMAGE", "local/actions-handler:dev"),
         "locust": os.environ.get("HEADLIGHT_LOCUST_IMAGE", "local/headlight-locust:dev"),
