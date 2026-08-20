@@ -273,8 +273,11 @@ def environment(dry_run: bool) -> dict[str, Any]:
         "available_contexts": contexts,
         "image_tags": {
             "ai_module": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai-module:dev"),
-            "actions_handler": os.environ.get("HEADLIGHT_ACTIONS_IMAGE", "local/actions-handler:dev"),
-            "locust": os.environ.get("HEADLIGHT_LOCUST_IMAGE", "local/headlight-locust:dev"),
+            "actions_handler": os.environ.get(
+                "HEADLIGHT_ACTIONS_IMAGE",
+                "ghcr.io/vidbregar/actions-handler:0.2.0",
+            ),
+            "locust": os.environ.get("HEADLIGHT_LOCUST_IMAGE", "dstefanov46/locust-test:0.66.0"),
         },
     }
 

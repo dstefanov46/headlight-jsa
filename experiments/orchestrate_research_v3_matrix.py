@@ -76,8 +76,11 @@ def environment_snapshot(*, dirty_override: str = "", registry_path: Path | None
     images = {
         "ai_module": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai-module:dev"),
         "lstm": os.environ.get("HEADLIGHT_LSTM_IMAGE", "local/headlight-lstm:dev"),
-        "actions_handler": os.environ.get("HEADLIGHT_ACTIONS_IMAGE", "local/actions-handler:dev"),
-        "locust": os.environ.get("HEADLIGHT_LOCUST_IMAGE", "local/headlight-locust:dev"),
+        "actions_handler": os.environ.get(
+            "HEADLIGHT_ACTIONS_IMAGE",
+            "ghcr.io/vidbregar/actions-handler:0.2.0",
+        ),
+        "locust": os.environ.get("HEADLIGHT_LOCUST_IMAGE", "dstefanov46/locust-test:0.66.0"),
     }
     status = git_status_porcelain()
     return {

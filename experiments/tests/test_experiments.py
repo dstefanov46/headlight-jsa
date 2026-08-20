@@ -655,6 +655,13 @@ class ExperimentTests(unittest.TestCase):
         self.assertIn('"local/headlight-ai-module:dev"', matrix)
         self.assertIn('"HEADLIGHT_AI_IMAGE": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai-module:dev")', runner)
 
+    def test_recorded_runtime_image_defaults_match_execution(self) -> None:
+        runner = (REPO_ROOT / "experiments" / "run_experiment.py").read_text(encoding="utf-8")
+        matrix = (REPO_ROOT / "experiments" / "orchestrate_research_v3_matrix.py").read_text(encoding="utf-8")
+        for source in (runner, matrix):
+            self.assertIn('"ghcr.io/vidbregar/actions-handler:0.2.0"', source)
+            self.assertIn('"dstefanov46/locust-test:0.66.0"', source)
+
     def test_metrics_server_installer_targets_experiment_clusters(self) -> None:
         text = (REPO_ROOT / "experiments" / "install_metrics_server.sh").read_text(encoding="utf-8")
         self.assertIn('contexts="${HEADLIGHT_METRICS_SERVER_CONTEXTS:-cluster2 cluster3}"', text)

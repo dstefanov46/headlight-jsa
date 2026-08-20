@@ -475,6 +475,7 @@ contexts:
                 patch.dict(os.environ, {"HEADLIGHT_SHUTDOWN_ON_EXIT": "1"}, clear=False), \
                 patch("experiments.run_capacity_qualification.preflight_testbed", side_effect=PreflightFailure("stale Kind API ports; run ./experiments/rebuild_local_testbed.sh")), \
                 patch("experiments.run_capacity_qualification.preflight_monitoring"), \
+                patch("experiments.run_capacity_qualification.evaluation_results_exist", return_value=False), \
                 patch.object(CapacityCampaign, "run") as campaign_run, \
                 patch("experiments.run_capacity_qualification.capture_failure_diagnostics"), \
                 patch("experiments.run_capacity_qualification.subprocess.run", return_value=subprocess.CompletedProcess(["sync"], 0, stdout="")):
