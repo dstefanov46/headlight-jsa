@@ -63,6 +63,7 @@ from experiments.scripts.render_hpa_autoscalers import hpa_max_replicas_for_clus
 from experiments.scripts.build_calibration_dataset import build_dataset
 from experiments.summarize_capacity_results import best_headlight, collect_rows, write_csv
 from experiments.write_mixed_score_artifacts import read_rows, score_rows, filter_rows, DEFAULT_WEIGHTS
+from experiments.run_experiment import _merge_prometheus_responses, _prometheus_pod_count_samples
 from experiments.validate_configs import validate_all, validate_resolved_manifests
 
 sys.path.insert(0, str(REPO_ROOT / "ai-module" / "ai-module"))
@@ -274,6 +275,27 @@ class ExperimentTests(unittest.TestCase):
             self.assertEqual(metrics["successful_requests"], 2)
             self.assertEqual(metrics["failed_requests"], 0)
 
+    def test_mean_pod_count_sums_labeled_series_by_timestamp(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            request_csv = tmpdir / "request_events.csv"
+            request_csv.write_text(
+                "timestamp,method,endpoint,status,response_time_ms,exception\n"
+                "1,GET,/a,200,100,\n"
+                "2,GET,/a,200,100,\n",
+                encoding="utf-8",
+            )
+            prometheus = tmpdir / "prometheus.json"
+            prometheus.write_text(
+                '{"pod_count":{"response":{"data":{"result":['
+                '{"metric":{"deployment":"a"},"values":[[1,"2"],[2,"4"]]},'
+                '{"metric":{"deployment":"b"},"values":[[1,"3"],[2,"5"]]}'
+                ']}}}}',
+                encoding="utf-8",
+            )
+            metrics = compute_summary_metrics(request_csv, prometheus, 300)
+            self.assertEqual(metrics["mean_pod_count"], 7.0)
+
     def test_request_metrics_latency_uses_successful_requests_only(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             request_csv = Path(tmp) / "request_events.csv"
@@ -417,6 +439,35 @@ class ExperimentTests(unittest.TestCase):
         self.assertIn("container_cpu_usage_seconds_total", queries["cpu_seconds"])
         self.assertNotIn("increase(", queries["cpu_seconds"])
         self.assertIn('destination_workload_namespace="trainticket"', queries["request_rate"])
+        self.assertIn("label_replace", queries["pod_count"])
+        self.assertIn("deployment", queries["pod_count"])
+
+    def test_ceiling_pod_count_ignores_unlabeled_aggregate_series(self) -> None:
+        payload = {
+            "pod_count": {
+                "response": {
+                    "data": {
+                        "result": [
+                            {"metric": {}, "values": [[1, "24"]]},
+                            {"metric": {"deployment": "ts-auth", "cluster": "cluster2"}, "values": [[1, "6"]]},
+                            {"metric": {"deployment": "ts-auth", "cluster": "cluster3"}, "values": [[1, "8"]]},
+                        ]
+                    }
+                }
+            }
+        }
+        self.assertEqual(
+            _prometheus_pod_count_samples(payload),
+            {"ts-auth": [(1.0, 14.0)]},
+        )
+
+    def test_prometheus_cluster_responses_are_merged_with_provenance(self) -> None:
+        response = {"status": "success", "data": {"resultType": "matrix", "result": [{"metric": {"pod": "p"}, "values": [[1, "1"]]}]}}
+        merged = _merge_prometheus_responses([("cluster2", response), ("cluster3", response)])
+        self.assertEqual(
+            [series["metric"]["cluster"] for series in merged["data"]["result"]],
+            ["cluster2", "cluster3"],
+        )
 
     def test_runner_dry_run_bundle(self) -> None:
         with tempfile.TemporaryDirectory(dir=REPO_ROOT / "results") as tmp:

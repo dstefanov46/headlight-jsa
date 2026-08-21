@@ -72,6 +72,23 @@ def _prometheus_values(payload: dict[str, Any], metric_name: str) -> list[float]
     return values
 
 
+def _prometheus_totals_by_timestamp(payload: dict[str, Any], metric_name: str) -> list[float]:
+    """Sum a gauge split across labeled series at each scrape timestamp."""
+    metric = payload.get(metric_name, {})
+    response = metric.get("response", metric)
+    result = response.get("data", {}).get("result", [])
+    totals: dict[float, float] = {}
+    for series in result:
+        for sample in series.get("values", []):
+            try:
+                timestamp = float(sample[0])
+                value = float(sample[1])
+            except (IndexError, TypeError, ValueError):
+                continue
+            totals[timestamp] = totals.get(timestamp, 0.0) + value
+    return [totals[timestamp] for timestamp in sorted(totals)]
+
+
 def _series_samples(series: dict[str, Any]) -> list[tuple[float, float]]:
     samples: list[tuple[float, float]] = []
     for sample in series.get("values", []):
@@ -299,7 +316,7 @@ def compute_summary_metrics(
         finished_at=finished_at,
     )
     prometheus = json.loads(prometheus_json.read_text(encoding="utf-8"))
-    pod_samples = _prometheus_values(prometheus, "pod_count")
+    pod_samples = _prometheus_totals_by_timestamp(prometheus, "pod_count")
     return {
         **requests,
         "excess_response_time_seconds": excess_response_time_seconds(

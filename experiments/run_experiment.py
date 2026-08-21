@@ -857,55 +857,86 @@ def prometheus_query_range(port: int, query: str, start: int, end: int, step: st
         return json.loads(response.read().decode("utf-8"))
 
 
+def _merge_prometheus_responses(responses: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+    result: list[dict[str, Any]] = []
+    result_type = "matrix"
+    for cluster, response in responses:
+        if response.get("status") != "success":
+            raise RuntimeError(f"Prometheus query failed in {cluster}: {response}")
+        data = response.get("data", {})
+        result_type = str(data.get("resultType", result_type))
+        for series in data.get("result", []):
+            merged = dict(series)
+            labels = dict(series.get("metric", {}))
+            labels["cluster"] = cluster
+            merged["metric"] = labels
+            result.append(merged)
+    return {"status": "success", "data": {"resultType": result_type, "result": result}}
+
+
 def collect_prometheus(manifest: dict[str, Any], seed_dir: Path, started_at: int, finished_at: int, interval: int) -> None:
-    cluster = os.environ.get("HEADLIGHT_PROMETHEUS_CLUSTER", manifest["spec"]["topology"]["active_clusters"][0])
+    cluster_override = os.environ.get("HEADLIGHT_PROMETHEUS_CLUSTER")
+    clusters = [cluster_override] if cluster_override else list(manifest["spec"]["topology"]["active_clusters"])
     namespace = manifest["spec"]["topology"]["namespace"]
     prometheus_namespace = os.environ.get("HEADLIGHT_PROMETHEUS_NAMESPACE", "monitoring")
     prometheus_service = os.environ.get("HEADLIGHT_PROMETHEUS_SERVICE", "prometheus-kube-prometheus-prometheus")
     prometheus_port = int(os.environ.get("HEADLIGHT_PROMETHEUS_PORT", "39090"))
     log_path = seed_dir / "logs" / "prometheus.log"
-    port_forward = subprocess.Popen(
-        [
-            "kubectl",
-            "--context",
-            cluster,
-            "-n",
-            prometheus_namespace,
-            "port-forward",
-            f"svc/{prometheus_service}",
-            f"{prometheus_port}:9090",
-        ],
-        cwd=REPO_ROOT,
-        stdout=(seed_dir / "logs" / "prometheus-port-forward.log").open("w", encoding="utf-8"),
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
-    try:
-        for _ in range(60):
+    queries = export_queries(namespace, f"{interval}s")
+    responses: dict[str, list[tuple[str, dict[str, Any]]]] = {name: [] for name in queries}
+    port_forward_log = seed_dir / "logs" / "prometheus-port-forward.log"
+    port_forward_log.write_text("", encoding="utf-8")
+    for cluster in clusters:
+        with port_forward_log.open("a", encoding="utf-8") as forward_log:
+            port_forward = subprocess.Popen(
+                [
+                    "kubectl",
+                    "--context",
+                    cluster,
+                    "-n",
+                    prometheus_namespace,
+                    "port-forward",
+                    f"svc/{prometheus_service}",
+                    f"{prometheus_port}:9090",
+                ],
+                cwd=REPO_ROOT,
+                stdout=forward_log,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
             try:
-                urllib.request.urlopen(f"http://127.0.0.1:{prometheus_port}/-/ready", timeout=1).read()
-                break
-            except Exception:
-                time.sleep(1)
-        else:
-            raise RuntimeError("Prometheus port-forward did not become ready")
-        payload: dict[str, Any] = {}
-        nonempty = False
-        for name, query in export_queries(namespace, f"{interval}s").items():
-            response = prometheus_query_range(prometheus_port, query, started_at, finished_at, f"{interval}s")
-            payload[name] = {"query": query, "response": response}
-            nonempty = nonempty or bool(response.get("data", {}).get("result"))
-        (seed_dir / "raw" / PROMETHEUS_RANGE_DATA_FILE).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-        if not nonempty:
-            raise RuntimeError("Prometheus returned no time series")
-    finally:
-        port_forward.send_signal(signal.SIGINT)
-        try:
-            port_forward.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            port_forward.kill()
-            port_forward.wait(timeout=10)
-        log_path.write_text(f"queried {prometheus_service}.{prometheus_namespace} on {cluster}\n", encoding="utf-8")
+                for _ in range(60):
+                    try:
+                        urllib.request.urlopen(f"http://127.0.0.1:{prometheus_port}/-/ready", timeout=1).read()
+                        break
+                    except Exception:
+                        time.sleep(1)
+                else:
+                    raise RuntimeError(f"Prometheus port-forward did not become ready for {cluster}")
+                for name, query in queries.items():
+                    response = prometheus_query_range(prometheus_port, query, started_at, finished_at, f"{interval}s")
+                    responses[name].append((cluster, response))
+            finally:
+                port_forward.send_signal(signal.SIGINT)
+                try:
+                    port_forward.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    port_forward.kill()
+                    port_forward.wait(timeout=10)
+
+    payload: dict[str, Any] = {"source_clusters": clusters}
+    nonempty = False
+    for name, query in queries.items():
+        response = _merge_prometheus_responses(responses[name])
+        payload[name] = {"query": query, "response": response}
+        nonempty = nonempty or bool(response.get("data", {}).get("result"))
+    (seed_dir / "raw" / PROMETHEUS_RANGE_DATA_FILE).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    if not nonempty:
+        raise RuntimeError("Prometheus returned no time series")
+    log_path.write_text(
+        f"queried {prometheus_service}.{prometheus_namespace} on {', '.join(clusters)}\n",
+        encoding="utf-8",
+    )
 
 
 def collect_workload_snapshot(manifest: dict[str, Any], seed_dir: Path, phase: str) -> None:
@@ -1130,18 +1161,29 @@ def _prometheus_pod_count_samples(payload: dict[str, Any]) -> dict[str, list[tup
     metric = payload.get("pod_count", {})
     response = metric.get("response", metric)
     result = response.get("data", {}).get("result", [])
-    samples: dict[str, list[tuple[float, float]]] = {}
+    totals: dict[str, dict[float, float]] = {}
     for series in result:
-        deployment = str(series.get("metric", {}).get("deployment", "unknown"))
-        parsed: list[tuple[float, float]] = []
+        labels = series.get("metric", {})
+        # Only named workload series are useful for ceiling binding.  An
+        # unlabeled aggregate must never become a synthetic service named
+        # "unknown", because that turns ordinary aggregate pod counts into a
+        # false ceiling hit and downgrades otherwise valid runs.
+        deployment = labels.get("label_app") or labels.get("app") or labels.get("deployment")
+        if not deployment:
+            continue
+        deployment = str(deployment)
+        service_totals = totals.setdefault(deployment, {})
         for value in series.get("values", []):
             try:
-                parsed.append((float(value[0]), float(value[1])))
+                timestamp = float(value[0])
+                service_totals[timestamp] = service_totals.get(timestamp, 0.0) + float(value[1])
             except (IndexError, TypeError, ValueError):
                 continue
-        if parsed:
-            samples[deployment] = parsed
-    return samples
+    return {
+        deployment: sorted(service_totals.items())
+        for deployment, service_totals in totals.items()
+        if service_totals
+    }
 
 
 def write_ceiling_binding_diagnostic(
@@ -1153,13 +1195,23 @@ def write_ceiling_binding_diagnostic(
     duration = max(0.0, finished_at - started_at)
     aggregate_ceiling = REPLICA_CEILING
     prometheus = json.loads((seed_dir / "raw" / PROMETHEUS_RANGE_DATA_FILE).read_text(encoding="utf-8"))
+    source_clusters = [
+        str(cluster)
+        for cluster in prometheus.get("source_clusters", [])
+        if str(cluster) in DEFAULT_CLUSTER_REPLICA_SPLIT
+    ]
+    observed_ceiling = (
+        sum(int(DEFAULT_CLUSTER_REPLICA_SPLIT[cluster]) for cluster in source_clusters)
+        if source_clusters
+        else aggregate_ceiling
+    )
     services_at_ceiling: list[str] = []
     service_fractions: dict[str, float] = {}
     for service, samples in _prometheus_pod_count_samples(prometheus).items():
         in_window = [(timestamp, value) for timestamp, value in samples if started_at <= timestamp <= finished_at]
         if not in_window:
             continue
-        ceiling_samples = sum(1 for _timestamp, value in in_window if value >= aggregate_ceiling)
+        ceiling_samples = sum(1 for _timestamp, value in in_window if value >= observed_ceiling)
         fraction = ceiling_samples / len(in_window)
         service_fractions[service] = fraction
         if ceiling_samples:
@@ -1178,6 +1230,8 @@ def write_ceiling_binding_diagnostic(
         "workload": manifest["spec"]["workload"]["pattern"],
         "aggregate_ceiling": aggregate_ceiling,
         "per_cluster_ceiling": dict(DEFAULT_CLUSTER_REPLICA_SPLIT),
+        "source_clusters": source_clusters,
+        "observed_ceiling": observed_ceiling,
         "measurement_seconds": duration,
         "services_at_ceiling": sorted(services_at_ceiling),
         "service_ceiling_sample_fraction": service_fractions,
