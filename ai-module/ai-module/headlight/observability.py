@@ -235,12 +235,25 @@ def _normalise_action_timestamps(value: Any, path: str) -> dict[str, Any]:
     else:
         if requested is None:
             _fail(f"{path}.requested_at", "is required when action status is not_requested is false")
+        if status == "requested" and any(item is not None for item in (acknowledged, ready, delay)):
+            _fail(path, "requested actions must not have acknowledgement, Ready, or readiness-delay values")
+        if status == "acknowledged" and acknowledged is None:
+            _fail(f"{path}.acknowledged_at", "is required when action status is acknowledged")
+        if status == "acknowledged" and any(item is not None for item in (ready, delay)):
+            _fail(path, "acknowledged actions must not have Ready or readiness-delay values")
+        if status == "failed" and any(item is not None for item in (ready, delay)):
+            _fail(path, "failed actions must not have Ready or readiness-delay values")
         if acknowledged is not None and acknowledged < requested:
             _fail(f"{path}.acknowledged_at", "must not precede requested_at")
         if ready is not None and ready < requested:
             _fail(f"{path}.ready_at", "must not precede requested_at")
-        if status == "ready" and ready is None:
-            _fail(f"{path}.ready_at", "is required when action status is ready")
+        if status == "ready":
+            if acknowledged is None:
+                _fail(f"{path}.acknowledged_at", "is required when action status is ready")
+            if ready is None:
+                _fail(f"{path}.ready_at", "is required when action status is ready")
+            if ready < acknowledged:
+                _fail(f"{path}.ready_at", "must not precede acknowledged_at")
         if ready is None and delay is not None:
             _fail(f"{path}.readiness_delay_seconds", "requires ready_at")
         if ready is not None:
@@ -487,7 +500,9 @@ def build_profiling_dataset(
     feature_schema_hash = content_sha256(schema)
     adjacency_hash = content_sha256(graph)
     splits = _validate_split_sets(fitting_seeds, calibration_seeds, holdout_seeds, evaluation_seeds)
-    forbidden = set(_normalise_seed_set(forbidden_seeds, "forbidden_seeds"))
+    forbidden = set(FROZEN_RESEARCH_V3_EVALUATION_SEEDS) | set(
+        _normalise_seed_set(forbidden_seeds, "forbidden_seeds")
+    )
     all_training = set(splits["fitting"]) | set(splits["calibration"]) | set(splits["holdout"])
     if overlap := sorted(all_training & set(splits["evaluation"])):
         _fail("seed_partitions", f"training and evaluation seed leakage: {overlap}")
@@ -571,6 +586,9 @@ def validate_profiling_dataset(value: Mapping[str, Any]) -> dict[str, Any]:
     _only_fields(partitions, ("fitting", "calibration", "holdout", "evaluation"), "profiling dataset.seed_partitions")
     splits = _validate_split_sets(partitions["fitting"], partitions["calibration"], partitions["holdout"], partitions["evaluation"])
     forbidden = set(_normalise_seed_set(dataset["forbidden_seeds"], "profiling dataset.forbidden_seeds"))
+    missing_frozen = sorted(FROZEN_RESEARCH_V3_EVALUATION_SEEDS - forbidden)
+    if missing_frozen:
+        _fail("profiling dataset.forbidden_seeds", f"must include frozen research-v3 evaluation seeds: {missing_frozen}")
     if not isinstance(dataset["samples"], list) or not dataset["samples"]:
         _fail("profiling dataset.samples", "must contain at least one validated sample")
     validated_samples = [validate_profiling_record(sample) for sample in dataset["samples"]]
@@ -583,11 +601,17 @@ def validate_profiling_dataset(value: Mapping[str, Any]) -> dict[str, Any]:
     if len(sample_keys) != len(set(sample_keys)):
         _fail("profiling dataset.samples", "contains duplicate profiling decision samples")
     training_seeds = set(splits["fitting"]) | set(splits["calibration"]) | set(splits["holdout"])
+    if overlap := sorted(training_seeds & forbidden):
+        _fail("profiling dataset.seed_partitions", f"training partitions include forbidden seeds: {overlap}")
     for sample in validated_samples:
         if not sample["clean_action_label"]:
             _fail(f"profiling dataset.samples.{sample['record_id']}", "must contain only clean action labels")
         if sample["seed"] not in training_seeds or sample["seed"] in forbidden:
             _fail(f"profiling dataset.samples.{sample['record_id']}", "uses a seed outside the permitted training partitions")
+        if sample["decision"]["feature_schema_hash"] != dataset["feature_schema_hash"]:
+            _fail(f"profiling dataset.samples.{sample['record_id']}.decision.feature_schema_hash", "does not match the manifest feature schema")
+        if sample["decision"]["adjacency_hash"] != dataset["adjacency_hash"]:
+            _fail(f"profiling dataset.samples.{sample['record_id']}.decision.adjacency_hash", "does not match the manifest adjacency")
     hashes = dataset["source_record_hashes"]
     if not isinstance(hashes, list) or [content_sha256(sample) for sample in validated_samples] != hashes:
         _fail("profiling dataset.source_record_hashes", "does not match canonical samples")

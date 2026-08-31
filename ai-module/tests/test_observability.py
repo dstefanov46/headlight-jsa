@@ -174,6 +174,27 @@ class ObservabilityContractTests(unittest.TestCase):
         with self.assertRaisesRegex(SchemaValidationError, "forecast horizon"):
             validate_decision_record(record)
 
+    def test_action_lifecycle_requires_consistent_timestamps(self) -> None:
+        acknowledged_without_timestamp = decision_record()
+        acknowledged_without_timestamp["action_timestamps"]["status"] = "acknowledged"  # type: ignore[index]
+        acknowledged_without_timestamp["action_timestamps"]["acknowledged_at"] = None  # type: ignore[index]
+        acknowledged_without_timestamp["action_timestamps"]["ready_at"] = None  # type: ignore[index]
+        acknowledged_without_timestamp["action_timestamps"]["readiness_delay_seconds"] = None  # type: ignore[index]
+        with self.assertRaisesRegex(SchemaValidationError, "acknowledged_at"):
+            validate_decision_record(acknowledged_without_timestamp)
+
+        requested_with_acknowledgement = decision_record()
+        requested_with_acknowledgement["action_timestamps"]["status"] = "requested"  # type: ignore[index]
+        requested_with_acknowledgement["action_timestamps"]["ready_at"] = None  # type: ignore[index]
+        requested_with_acknowledgement["action_timestamps"]["readiness_delay_seconds"] = None  # type: ignore[index]
+        with self.assertRaisesRegex(SchemaValidationError, "requested actions"):
+            validate_decision_record(requested_with_acknowledgement)
+
+        failed_with_ready = decision_record()
+        failed_with_ready["action_timestamps"]["status"] = "failed"  # type: ignore[index]
+        with self.assertRaisesRegex(SchemaValidationError, "failed actions"):
+            validate_decision_record(failed_with_ready)
+
     def test_reactive_emergency_requires_explicit_ood_marker(self) -> None:
         record = decision_record()
         record["action_origin"] = "reactive_emergency"
@@ -217,6 +238,20 @@ class ObservabilityContractTests(unittest.TestCase):
         with self.assertRaisesRegex(SchemaValidationError, "dataset feature schema"):
             self._dataset([record])
 
+    def test_frozen_v3_denylist_cannot_be_overridden(self) -> None:
+        record = profiling_record(seed=101)
+        with self.assertRaisesRegex(SchemaValidationError, "forbidden seeds"):
+            build_profiling_dataset(
+                [record],
+                feature_schema=TEST_FEATURE_SCHEMA,
+                adjacency=TEST_ADJACENCY,
+                fitting_seeds=[101],
+                calibration_seeds=[302],
+                holdout_seeds=[303],
+                evaluation_seeds=[501],
+                forbidden_seeds=[999],
+            )
+
     def test_dataset_stores_and_validates_all_content_hashes(self) -> None:
         dataset = self._dataset([profiling_record()])
         self.assertEqual(len(dataset["feature_schema_hash"]), 64)
@@ -251,6 +286,25 @@ class ObservabilityContractTests(unittest.TestCase):
         malformed["dataset_hash"] = content_sha256(unhashed)
         with self.assertRaisesRegex(SchemaValidationError, "source_record_hash"):
             validate_profiling_dataset(malformed)
+
+    def test_manifest_validator_enforces_schema_and_seed_provenance(self) -> None:
+        dataset = self._dataset([profiling_record()])
+        incompatible = copy.deepcopy(dataset)
+        incompatible["samples"][0]["decision"]["feature_schema_hash"] = "c" * 64
+        incompatible["source_record_hashes"] = [content_sha256(incompatible["samples"][0])]
+        unhashed = dict(incompatible)
+        unhashed.pop("dataset_hash")
+        incompatible["dataset_hash"] = content_sha256(unhashed)
+        with self.assertRaisesRegex(SchemaValidationError, "manifest feature schema"):
+            validate_profiling_dataset(incompatible)
+
+        forbidden_split = copy.deepcopy(dataset)
+        forbidden_split["seed_partitions"]["fitting"].append(101)
+        unhashed = dict(forbidden_split)
+        unhashed.pop("dataset_hash")
+        forbidden_split["dataset_hash"] = content_sha256(unhashed)
+        with self.assertRaisesRegex(SchemaValidationError, "training partitions include forbidden"):
+            validate_profiling_dataset(forbidden_split)
 
     def test_dataset_cli_writes_only_explicit_output(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

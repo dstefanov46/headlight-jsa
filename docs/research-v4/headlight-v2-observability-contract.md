@@ -23,6 +23,11 @@ represented explicitly as `action_timestamps.status=not_requested`; timestamps
 and readiness delay must then be null. The validator never substitutes desired
 replicas for ready replicas, computes a missing action, or fills an outcome.
 
+Action lifecycle states are ordered: `requested` has only `requested_at`;
+`acknowledged` adds `acknowledged_at`; `ready` requires both plus `ready_at` and
+the exact readiness delay. A `failed` action may retain an acknowledgement but
+must never claim Ready or a readiness delay.
+
 Candidate placement totals must match their cluster allocation, q50 must not
 exceed q90, SLA probability is bounded to `[0, 1]`, and Ready delay must equal
 `ready_at - requested_at`. Reactive emergency records must set
@@ -53,6 +58,8 @@ frozen research-v3 evaluation seeds 101–105. It retains explicitly unclean
 records in `excluded_records`; each contains a record ID, source-record hash,
 and at least one reason. Clean labels cannot carry exclusion reasons. The
 builder never turns excluded records into clean training labels by inference.
+The research-v3 denylist is immutable: caller-supplied exclusions are added to,
+not substituted for, the frozen 101–105 prohibition.
 
 ## Usage
 
