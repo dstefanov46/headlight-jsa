@@ -325,3 +325,12 @@ def load_checkpoint(bundle: ModelBundle, device: torch.device) -> dict[str, torc
     if not isinstance(state, dict) or not state:
         raise ValueError("model bundle checkpoint is not a non-empty state dict")
     return state
+
+
+# V2 uses a separate immutable schema so v1 bundle semantics remain unchanged.
+from .bundle_v2 import (  # noqa: E402
+    HEADLIGHT_V2_BUNDLE_SCHEMA_VERSION,
+    HeadlightV2Bundle,
+    create_v2_bundle,
+    load_v2_checkpoint,
+)

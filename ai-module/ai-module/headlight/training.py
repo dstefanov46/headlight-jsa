@@ -29,6 +29,17 @@ from .features import (
 from .graph import validate_adjacency
 from .models import build_model, decode_forecasts, learned_edge_artifact, multitask_loss
 from .profile import load_service_profile
+from .training_v2 import (
+    brier_score,
+    expected_calibration_error,
+    heldout_allocation_boundary_metrics,
+    pinball_metric,
+    q90_empirical_coverage,
+    v2_evaluation_metrics,
+    v2_multitask_loss,
+    validate_v2_training_seed_partitions,
+    weighted_interval_score_q50_q90,
+)
 
 
 def seed_everything(seed: int) -> None:
