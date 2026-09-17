@@ -45,10 +45,14 @@ NAMESPACED_KINDS = {
     "ControlledReplicaPropagation",
     "Deployment",
     "PropagationPolicy",
+    "ResourceQuota",
     "Secret",
     "Service",
     "ServiceAccount",
 }
+
+LOCAL_24GB_ADMISSION_QUOTA_NAME = "local-24gb-tested-admission"
+LOCAL_24GB_ADMISSION_MEMORY = "2078Mi"
 
 RESOURCE_PROFILES = {
     "source": None,
@@ -79,6 +83,39 @@ RESOURCE_PROFILES = {
         "db": {
             "requests": {"cpu": "10m", "memory": "64Mi", "ephemeral-storage": "256Mi"},
             "limits": {"cpu": "200m", "memory": "384Mi", "ephemeral-storage": "2Gi"},
+        },
+        "sidecar": {
+            "sidecar.istio.io/proxyCPU": "10m",
+            "sidecar.istio.io/proxyMemory": "64Mi",
+            "sidecar.istio.io/proxyCPULimit": "100m",
+            "sidecar.istio.io/proxyMemoryLimit": "128Mi",
+        },
+    },
+    # Feasibility profile for the 24-GiB-class local machine. Application and
+    # database resources were re-verified against the upstream deployment
+    # manifests at the recorded revision. Keep the already exercised local
+    # Istio proxy override visible here: it is part of each application pod's
+    # effective reservation and limit, not hidden injector overhead.
+    "local-24gb-tested": {
+        "metadata": {
+            "workload_path": "advanced-ticket",
+            "upstream_deployments_url": (
+                "https://gitlab.eclipse.org/eclipse-research-labs/nephele-project/"
+                "opencall-2/headlight/ai-module/-/tree/main/deployments"
+            ),
+            "upstream_revision": "2d1ae2c3e255f464c993b980b207e88dced7f796",
+            "verified_on": "2026-09-16",
+            "sidecar_basis": "preserved from local-tiny",
+            "admission_quota_basis": "measured 2026-09-17",
+            "admission_requests_memory_per_cluster": LOCAL_24GB_ADMISSION_MEMORY,
+            "mongo_limits": "intentionally unspecified after idle-only feasibility measurement",
+        },
+        "app": {
+            "requests": {"cpu": "25m", "memory": "80Mi"},
+            "limits": {"cpu": "200m", "memory": "500Mi"},
+        },
+        "db": {
+            "requests": {"cpu": "25m", "memory": "50Mi"},
         },
         "sidecar": {
             "sidecar.istio.io/proxyCPU": "10m",
@@ -224,6 +261,43 @@ def render(path: str, namespace: str, resource_profile: str, include_policies: b
     wanted = db_names | db_services | app_names | app_services
     rendered = [docs[0]]
     rendered.extend(normalize(doc, namespace, db_names, app_names, resource_profile) for doc in docs[1:])
+
+    if path == "advanced-ticket" and resource_profile == "local-24gb-tested":
+        rendered.append(
+            {
+                "apiVersion": "v1",
+                "kind": "ResourceQuota",
+                "metadata": {
+                    "name": LOCAL_24GB_ADMISSION_QUOTA_NAME,
+                    "namespace": namespace,
+                },
+                "spec": {"hard": {"requests.memory": LOCAL_24GB_ADMISSION_MEMORY}},
+            }
+        )
+        if include_policies:
+            rendered.append(
+                {
+                    "apiVersion": "policy.karmada.io/v1alpha1",
+                    "kind": "PropagationPolicy",
+                    "metadata": {
+                        "name": LOCAL_24GB_ADMISSION_QUOTA_NAME,
+                        "namespace": namespace,
+                    },
+                    "spec": {
+                        "resourceSelectors": [
+                            {
+                                "apiVersion": "v1",
+                                "kind": "ResourceQuota",
+                                "name": LOCAL_24GB_ADMISSION_QUOTA_NAME,
+                                "namespace": namespace,
+                            }
+                        ],
+                        "placement": {
+                            "clusterAffinity": {"clusterNames": ["cluster2", "cluster3"]}
+                        },
+                    },
+                }
+            )
 
     missing = sorted(wanted - {doc.get("metadata", {}).get("name") for doc in rendered})
     if missing:

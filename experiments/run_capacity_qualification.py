@@ -58,7 +58,7 @@ PILOT_LEVELS = (2, 4, 6, 8, 10)
 REQUIRED_CONTEXTS = ("karmada-apiserver", "karmada-host", "cluster1", "cluster2", "cluster3")
 MEMBER_CONTEXTS = ("karmada-host", "cluster1", "cluster2", "cluster3")
 TRAINTICKET_PATHS = ("login-route", "advanced-ticket", "full")
-RESOURCE_PROFILES = ("local-tiny", "capacity-vm", "source")
+RESOURCE_PROFILES = ("local-tiny", "local-24gb-tested", "capacity-vm", "source")
 LOCUST_MODE_BY_PATH = {
     "login-route": "login-route",
     "advanced-ticket": "advanced-ticket",
@@ -75,6 +75,20 @@ RUN_CONFIGS = {
 DEFAULT_CONTROLLERS = ("headlight", "lstm", "threshold")
 PILOT_CONFIG = "experiments/configs/runs/static-gradual-ramp-multi-cluster-static.yaml"
 CAPACITY_PILOT_SETUP = "experiments/scripts/setup_capacity_pilot_bootstrap.sh"
+
+
+def resource_replica_limits(resource_profile: str) -> tuple[dict[str, int], int]:
+    if resource_profile == "local-24gb-tested":
+        split = {"cluster2": 2, "cluster3": 2}
+        return split, sum(split.values())
+    split = dict(DEFAULT_CLUSTER_REPLICA_SPLIT)
+    return split, REPLICA_CEILING
+
+
+def service_profile_path(trainticket_path: str, resource_profile: str) -> str:
+    if trainticket_path == "advanced-ticket" and resource_profile == "local-24gb-tested":
+        return "ai-module/configs/service_profiles/advanced-ticket-local-24gb-tested.json"
+    return f"ai-module/configs/service_profiles/{trainticket_path}.json"
 
 
 def _stable_order_key(seed: int, value: str) -> bytes:
@@ -257,6 +271,7 @@ def pilot_manifest(
     candidate_metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     locust_mode = LOCUST_MODE_BY_PATH[trainticket_path]
+    cluster_split, replica_ceiling = resource_replica_limits(resource_profile)
     manifest = copy.deepcopy(resolve_run(Path(PILOT_CONFIG)))
     manifest["metadata"]["name"] = f"capacity-pilot-{users}-users"
     manifest["spec"]["controller"].update(
@@ -295,8 +310,8 @@ def pilot_manifest(
                 "calibration_seeds": list(CALIBRATION_SEEDS),
                 "evaluation_seeds_excluded": list(EVALUATION_SEEDS),
                 "headlight_tuning_seeds": list(TUNING_SEEDS),
-                "replica_ceiling_per_service": REPLICA_CEILING,
-                "cluster_replica_split": dict(DEFAULT_CLUSTER_REPLICA_SPLIT),
+                "replica_ceiling_per_service": replica_ceiling,
+                "cluster_replica_split": cluster_split,
                 "pilot_capacity_fractions": [0.2, 0.4, 0.6, 0.8, 1.0],
                 "trainticket_path": trainticket_path,
                 "transaction_mix": locust_mode,
@@ -325,10 +340,11 @@ def qualification_manifest(
     candidate_metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     locust_mode = LOCUST_MODE_BY_PATH[trainticket_path]
+    cluster_split, replica_ceiling = resource_replica_limits(resource_profile)
     manifest = copy.deepcopy(resolve_run(Path(RUN_CONFIGS[controller])))
     if "service_profile" in manifest["spec"]["controller"]:
         manifest["spec"]["controller"]["service_profile"] = (
-            f"ai-module/configs/service_profiles/{trainticket_path}.json"
+            service_profile_path(trainticket_path, resource_profile)
         )
     common_topology = resolve_run(Path(RUN_CONFIGS["headlight"]))["spec"]["topology"]
     manifest["spec"]["topology"] = copy.deepcopy(common_topology)
@@ -366,8 +382,8 @@ def qualification_manifest(
                 "headlight_tuning_seeds": list(TUNING_SEEDS),
                 "selected_user_cap": user_cap,
                 "selected_capacity": user_cap,
-                "replica_ceiling_per_service": REPLICA_CEILING,
-                "cluster_replica_split": dict(DEFAULT_CLUSTER_REPLICA_SPLIT),
+                "replica_ceiling_per_service": replica_ceiling,
+                "cluster_replica_split": cluster_split,
                 "qualification_start_users": start_users,
                 "qualification_end_users": end_users,
                 "trainticket_path": trainticket_path,
@@ -377,8 +393,8 @@ def qualification_manifest(
                 "topology": copy.deepcopy(common_topology),
                 "resource_bounds": {
                     "min_replicas_per_cluster": 1,
-                    "cluster_max_replicas": dict(DEFAULT_CLUSTER_REPLICA_SPLIT),
-                    "max_total_replicas_per_service": REPLICA_CEILING,
+                    "cluster_max_replicas": cluster_split,
+                    "max_total_replicas_per_service": replica_ceiling,
                 },
             },
         }

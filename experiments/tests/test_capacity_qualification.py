@@ -318,6 +318,26 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(manifest["spec"]["workload"]["locust"]["start_users"], 20)
         self.assertEqual(manifest["spec"]["workload"]["locust"]["end_users"], 20)
 
+    def test_local_24gb_profile_uses_measured_replica_ceiling(self) -> None:
+        manifest = qualification_manifest(
+            "headlight",
+            5,
+            300,
+            Path("results/example"),
+            resource_profile="local-24gb-tested",
+        )
+        overrides = manifest["spec"]["run"]["qualification_overrides"]
+        self.assertEqual(overrides["replica_ceiling_per_service"], 4)
+        self.assertEqual(overrides["cluster_replica_split"], {"cluster2": 2, "cluster3": 2})
+        self.assertEqual(
+            overrides["resource_bounds"]["cluster_max_replicas"],
+            {"cluster2": 2, "cluster3": 2},
+        )
+        self.assertEqual(
+            manifest["spec"]["controller"]["service_profile"],
+            "ai-module/configs/service_profiles/advanced-ticket-local-24gb-tested.json",
+        )
+
     def test_train_ticket_path_maps_to_locust_mode(self) -> None:
         self.assertEqual(LOCUST_MODE_BY_PATH["full"], "full-session")
         self.assertEqual(LOCUST_MODE_BY_PATH["login-route"], "login-route")
