@@ -26,6 +26,14 @@ done
 
 mkdir -p "$(dirname "$kubeconfig")"
 
+instances="$(cat /proc/sys/fs/inotify/max_user_instances)"
+watches="$(cat /proc/sys/fs/inotify/max_user_watches)"
+if [[ "$instances" -lt 8192 || "$watches" -lt 1048576 ]]; then
+  echo "host inotify limits are too low: instances=$instances watches=$watches" >&2
+  echo "run: sudo $repo_root/experiments/install_host_inotify_limits.sh" >&2
+  exit 1
+fi
+
 kind_cluster_exists() {
   kind get clusters 2>/dev/null | grep -Fqx "$1"
 }
@@ -63,13 +71,20 @@ testbed_ready() {
   return 0
 }
 
-if ! start_existing_containers || ! testbed_ready; then
+if ! start_existing_containers; then
   echo "Existing Kind/Karmada testbed is missing or not recoverable. Rebuilding it..."
   HEADLIGHT_KUBECONFIG="$kubeconfig" \
     KIND_NODE_IMAGE="$kind_node_image" \
     "$repo_root/experiments/rebuild_local_testbed.sh"
 else
-  echo "Reused existing Kind/Karmada testbed."
+  HEADLIGHT_KUBECONFIG="$kubeconfig" \
+    "$repo_root/experiments/repair_local_testbed_endpoints.sh"
+  if ! testbed_ready; then
+    echo "Existing Kind/Karmada testbed did not recover after endpoint repair." >&2
+    echo "Refusing an implicit destructive rebuild; inspect it or run rebuild_local_testbed.sh explicitly." >&2
+    exit 1
+  fi
+  echo "Reused and repaired existing Kind/Karmada testbed."
 fi
 
 echo "== Waiting for required control-plane contexts =="
