@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 import csv
+import json
 import os
 import time
 
-from locust import HttpUser, constant_pacing, events, task
+from locust import HttpUser, LoadTestShape, constant_pacing, events, task
 
 
 NAMESPACE = os.environ.get("HEADLIGHT_TRAINTICKET_NAMESPACE", "trainticket")
 TARGET_RPS = float(os.environ.get("HEADLIGHT_TARGET_RPS", "1.0"))
 REQUEST_CSV_PATH = os.environ.get("HEADLIGHT_REQUEST_CSV", "/app/headlight_requests.csv")
 VERIFY_CODE = "025080CF8BA94594B09E283F17815444"
+TRACE_SEGMENTS = json.loads(os.environ.get("HEADLIGHT_TRACE_SEGMENTS", "[]"))
 
 request_handle = open(REQUEST_CSV_PATH, "a", encoding="utf-8", newline="")
 request_csv = csv.DictWriter(
@@ -73,3 +75,16 @@ class FixedRateUser(HttpUser):
             },
             name="travel.left",
         )
+
+
+if TRACE_SEGMENTS:
+    class InfrastructureQualificationShape(LoadTestShape):
+        def tick(self):
+            elapsed = self.get_run_time()
+            boundary = 0.0
+            for segment in TRACE_SEGMENTS:
+                boundary += float(segment["duration_seconds"])
+                if elapsed < boundary:
+                    users = int(segment["users"])
+                    return users, max(1.0, float(users))
+            return None
