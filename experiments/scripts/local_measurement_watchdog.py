@@ -115,7 +115,7 @@ def stop_load(args: argparse.Namespace) -> None:
             "--context",
             args.load_cluster,
             "-n",
-            args.namespace,
+            args.load_namespace or args.namespace,
             "delete",
             "job",
             args.load_job,
@@ -148,6 +148,7 @@ def main() -> int:
     parser.add_argument("--stop-file", type=Path, required=True)
     parser.add_argument("--abort-file", type=Path, required=True)
     parser.add_argument("--namespace", default="trainticket")
+    parser.add_argument("--load-namespace")
     parser.add_argument("--load-cluster", default="cluster2")
     parser.add_argument("--load-job", default="headlight-local-fixed-load")
     parser.add_argument("--threshold-bytes", type=int, default=3 * GIB)

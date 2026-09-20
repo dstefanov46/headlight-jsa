@@ -102,6 +102,15 @@ def disk_counters(device: str) -> tuple[int, int]:
     raise RuntimeError(f"disk {device} is absent from /proc/diskstats")
 
 
+def swap_io_counters() -> tuple[int, int]:
+    values: dict[str, int] = {}
+    for line in Path("/proc/vmstat").read_text(encoding="utf-8").splitlines():
+        key, value = line.split()
+        if key in {"pswpin", "pswpout"}:
+            values[key] = int(value)
+    return values.get("pswpin", 0), values.get("pswpout", 0)
+
+
 def quantity_cpu(value: str) -> int:
     value = value.strip()
     if value.endswith("m"):
@@ -143,12 +152,13 @@ class Sampler(threading.Thread):
         delta_total = max(1, total - previous_total)
         busy = 100.0 * (delta_total - (idle - previous_idle)) / delta_total
         read_bytes, write_bytes = disk_counters(self.disk)
+        swap_in_pages, swap_out_pages = swap_io_counters()
         usage = shutil.disk_usage(REPO_ROOT)
         with (self.raw_dir / "host-series.csv").open("a", encoding="utf-8", newline="") as handle:
             csv.writer(handle).writerow(
                 [timestamp, utc_now(), phase, memory["MemTotal"], memory["MemAvailable"],
                  memory["SwapTotal"] - memory["SwapFree"], busy, read_bytes, write_bytes,
-                 usage.used, usage.free, os.getloadavg()[0]]
+                 usage.used, usage.free, os.getloadavg()[0], swap_in_pages, swap_out_pages]
             )
 
     def sample_docker(self, timestamp: float, phase: str) -> None:
@@ -209,7 +219,8 @@ def initialize_series(raw_dir: Path) -> None:
         csv.writer(handle).writerow(
             ["timestamp", "timestamp_iso", "phase", "mem_total_bytes", "mem_available_bytes",
              "swap_used_bytes", "cpu_busy_percent", "disk_read_bytes", "disk_write_bytes",
-             "filesystem_used_bytes", "filesystem_free_bytes", "load_average_1m"]
+             "filesystem_used_bytes", "filesystem_free_bytes", "load_average_1m",
+             "swap_in_pages", "swap_out_pages"]
         )
     with (raw_dir / "kubernetes-container-series.csv").open("w", encoding="utf-8", newline="") as handle:
         csv.writer(handle).writerow(
@@ -534,6 +545,8 @@ def summarize_host(raw_dir: Path) -> dict[str, Any]:
             "cpu_busy_avg_percent": statistics.fmean(cpu) if cpu else 0.0,
             "cpu_busy_peak_percent": max(cpu, default=0.0),
             "swap_used_peak_bytes": max(swap, default=0),
+            "swap_in_pages": int(selected[-1].get("swap_in_pages", 0)) - int(selected[0].get("swap_in_pages", 0)) if len(selected) > 1 else 0,
+            "swap_out_pages": int(selected[-1].get("swap_out_pages", 0)) - int(selected[0].get("swap_out_pages", 0)) if len(selected) > 1 else 0,
             "disk_read_bytes": int(selected[-1]["disk_read_bytes"]) - int(selected[0]["disk_read_bytes"]) if len(selected) > 1 else 0,
             "disk_write_bytes": int(selected[-1]["disk_write_bytes"]) - int(selected[0]["disk_write_bytes"]) if len(selected) > 1 else 0,
             "filesystem_used_delta_bytes": int(selected[-1]["filesystem_used_bytes"]) - int(selected[0]["filesystem_used_bytes"]) if len(selected) > 1 else 0,
@@ -627,7 +640,7 @@ def summarize_prometheus(raw_dir: Path, phases: dict[str, tuple[float, float]]) 
         cluster_result: dict[str, Any] = {}
         for metric, wrapped in payload.items():
             series = wrapped["response"].get("data", {}).get("result", [])
-            phase_values: dict[str, list[float]] = {"idle": [], "load": []}
+            phase_values: dict[str, list[float]] = {phase: [] for phase in phases}
             for item in series:
                 for timestamp, value in item.get("values", []):
                     for phase, (start, end) in phases.items():
