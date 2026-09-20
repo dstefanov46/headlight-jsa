@@ -16,9 +16,11 @@ else
 fi
 rendered="${HEADLIGHT_MINIMAL_TRAINTICKET_MANIFEST:-$repo_root/experiments/testbed/trainticket-minimal/rendered-${path}.yaml}"
 allow_unready=" ${HEADLIGHT_WORKLOAD_ALLOW_UNREADY_DEPLOYMENTS:-} "
+seed_only="${HEADLIGHT_TRAINTICKET_SEED_ONLY:-0}"
 
 export KUBECONFIG="$kubeconfig"
 
+if [[ "$seed_only" != "1" ]]; then
 render_args=(
   --namespace "$namespace"
   --path "$path"
@@ -167,6 +169,8 @@ for attempt in $(seq 1 "$deployment_attempts"); do
   sleep 10
 done
 
+fi
+
 seed_auth_user() {
   local cluster="$1"
   local local_port="$2"
@@ -286,4 +290,6 @@ for cluster in $active_clusters; do
   route_seed_port=$((route_seed_port + 1))
 done
 
-echo "Rendered minimal TrainTicket manifest: $rendered"
+if [[ "$seed_only" != "1" ]]; then
+  echo "Rendered minimal TrainTicket manifest: $rendered"
+fi
