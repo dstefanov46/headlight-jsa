@@ -33,12 +33,7 @@ spec:
         resources:
           requests:
             cpu: 25m
-            memory: 512Mi
-            ephemeral-storage: 256Mi
-          limits:
-            cpu: 200m
-            memory: 1Gi
-            ephemeral-storage: 2Gi
+            memory: 50Mi
       automountServiceAccountToken: false
   replicas: 1
 ---
@@ -70,12 +65,7 @@ spec:
         resources:
           requests:
             cpu: 25m
-            memory: 512Mi
-            ephemeral-storage: 256Mi
-          limits:
-            cpu: 200m
-            memory: 1Gi
-            ephemeral-storage: 2Gi
+            memory: 50Mi
       automountServiceAccountToken: false
   replicas: 1
 ---
@@ -107,12 +97,7 @@ spec:
         resources:
           requests:
             cpu: 25m
-            memory: 512Mi
-            ephemeral-storage: 256Mi
-          limits:
-            cpu: 200m
-            memory: 1Gi
-            ephemeral-storage: 2Gi
+            memory: 50Mi
       automountServiceAccountToken: false
   replicas: 1
 ---
@@ -144,12 +129,7 @@ spec:
         resources:
           requests:
             cpu: 25m
-            memory: 512Mi
-            ephemeral-storage: 256Mi
-          limits:
-            cpu: 200m
-            memory: 1Gi
-            ephemeral-storage: 2Gi
+            memory: 50Mi
       automountServiceAccountToken: false
   replicas: 1
 ---
@@ -181,12 +161,7 @@ spec:
         resources:
           requests:
             cpu: 25m
-            memory: 512Mi
-            ephemeral-storage: 256Mi
-          limits:
-            cpu: 200m
-            memory: 1Gi
-            ephemeral-storage: 2Gi
+            memory: 50Mi
       automountServiceAccountToken: false
   replicas: 1
 ---
@@ -218,12 +193,7 @@ spec:
         resources:
           requests:
             cpu: 25m
-            memory: 512Mi
-            ephemeral-storage: 256Mi
-          limits:
-            cpu: 200m
-            memory: 1Gi
-            ephemeral-storage: 2Gi
+            memory: 50Mi
       automountServiceAccountToken: false
   replicas: 1
 ---
@@ -255,12 +225,7 @@ spec:
         resources:
           requests:
             cpu: 25m
-            memory: 512Mi
-            ephemeral-storage: 256Mi
-          limits:
-            cpu: 200m
-            memory: 1Gi
-            ephemeral-storage: 2Gi
+            memory: 50Mi
       automountServiceAccountToken: false
   replicas: 1
 ---
@@ -359,10 +324,10 @@ spec:
         app: ts-basic
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-basic
@@ -372,13 +337,11 @@ spec:
         - containerPort: 15680
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 15680
@@ -406,10 +369,10 @@ spec:
         app: ts-auth
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-auth
@@ -419,13 +382,11 @@ spec:
         - containerPort: 12340
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 12340
@@ -453,10 +414,10 @@ spec:
         app: ts-price
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-price
@@ -466,13 +427,11 @@ spec:
         - containerPort: 16579
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 16579
@@ -500,10 +459,10 @@ spec:
         app: ts-route-plan
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-route-plan
@@ -513,13 +472,11 @@ spec:
         - containerPort: 14578
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 14578
@@ -547,10 +504,10 @@ spec:
         app: ts-route
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-route
@@ -560,13 +517,11 @@ spec:
         - containerPort: 11178
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 11178
@@ -594,10 +549,10 @@ spec:
         app: ts-station
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-station
@@ -607,13 +562,11 @@ spec:
         - containerPort: 12345
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 12345
@@ -641,10 +594,10 @@ spec:
         app: ts-ticketinfo
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-ticketinfo
@@ -654,13 +607,11 @@ spec:
         - containerPort: 15681
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 15681
@@ -688,10 +639,10 @@ spec:
         app: ts-train
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-train
@@ -701,13 +652,11 @@ spec:
         - containerPort: 14567
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 14567
@@ -735,10 +684,10 @@ spec:
         app: ts-travel2
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-travel2
@@ -748,13 +697,11 @@ spec:
         - containerPort: 16346
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 16346
@@ -782,10 +729,10 @@ spec:
         app: ts-travel-plan
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-travel-plan
@@ -795,13 +742,11 @@ spec:
         - containerPort: 14322
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 14322
@@ -829,10 +774,10 @@ spec:
         app: ts-travel
       annotations:
         sidecar.istio.io/inject: 'true'
-        sidecar.istio.io/proxyCPU: 20m
+        sidecar.istio.io/proxyCPU: 10m
         sidecar.istio.io/proxyMemory: 64Mi
-        sidecar.istio.io/proxyCPULimit: 200m
-        sidecar.istio.io/proxyMemoryLimit: 192Mi
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemoryLimit: 128Mi
     spec:
       containers:
       - name: ts-travel
@@ -842,13 +787,11 @@ spec:
         - containerPort: 12346
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
-            ephemeral-storage: 128Mi
+            cpu: 25m
+            memory: 80Mi
           limits:
-            cpu: 500m
-            memory: 512Mi
-            ephemeral-storage: 1Gi
+            cpu: 200m
+            memory: 500Mi
         readinessProbe:
           tcpSocket:
             port: 12346
@@ -1650,6 +1593,32 @@ spec:
   - apiVersion: v1
     kind: Service
     name: ts-price-mongo
+    namespace: trainticket
+  placement:
+    clusterAffinity:
+      clusterNames:
+      - cluster2
+      - cluster3
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: local-24gb-tested-admission
+  namespace: trainticket
+spec:
+  hard:
+    requests.memory: 2078Mi
+---
+apiVersion: policy.karmada.io/v1alpha1
+kind: PropagationPolicy
+metadata:
+  name: local-24gb-tested-admission
+  namespace: trainticket
+spec:
+  resourceSelectors:
+  - apiVersion: v1
+    kind: ResourceQuota
+    name: local-24gb-tested-admission
     namespace: trainticket
   placement:
     clusterAffinity:
