@@ -1,0 +1,70 @@
+{
+  "baseline_users": 2,
+  "selected_capacity": 4,
+  "replica_ceiling_per_service": 14,
+  "cluster_replica_split": {
+    "cluster2": 6,
+    "cluster3": 8
+  },
+  "required_peak_headroom_fraction": 0.2,
+  "maximum_headroom_safe_capacity": 11,
+  "capacity_seeds": [
+    11
+  ],
+  "calibration_seeds": [
+    12,
+    13,
+    14,
+    15
+  ],
+  "evaluation_seeds_excluded": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "headlight_tuning_seeds": [
+    41,
+    43
+  ],
+  "pilots": [
+    {
+      "users": 2,
+      "healthy": true,
+      "reason": "healthy",
+      "requests": 81,
+      "successful": 81,
+      "success_rate": 1.0,
+      "exceptions": 0,
+      "p95_latency_ms": 475.4927330004648,
+      "first_timestamp": 1787087334.14866,
+      "last_timestamp": 1787087365.0459738
+    },
+    {
+      "users": 4,
+      "healthy": true,
+      "reason": "healthy",
+      "requests": 116,
+      "successful": 116,
+      "success_rate": 1.0,
+      "exceptions": 0,
+      "p95_latency_ms": 740.3741890000219,
+      "first_timestamp": 1787087669.2031617,
+      "last_timestamp": 1787087699.970843
+    },
+    {
+      "users": 6,
+      "healthy": false,
+      "reason": "P95 1132.21ms exceeds the 1000ms SLA",
+      "requests": 156,
+      "successful": 156,
+      "success_rate": 1.0,
+      "exceptions": 0,
+      "p95_latency_ms": 1132.2050430001127,
+      "first_timestamp": 1787088006.8491647,
+      "last_timestamp": 1787088037.6649058
+    }
+  ],
+  "pilots_skipped": false
+}

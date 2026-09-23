@@ -1,0 +1,22 @@
+{
+  "schema_version": "headlight.ceiling-binding/v1",
+  "controller": "threshold",
+  "workload": "gradual-ramp",
+  "aggregate_ceiling": 14,
+  "per_cluster_ceiling": {
+    "cluster2": 6,
+    "cluster3": 8
+  },
+  "measurement_seconds": 60,
+  "services_at_ceiling": [
+    "unknown"
+  ],
+  "service_ceiling_sample_fraction": {
+    "unknown": 1.0
+  },
+  "time_at_ceiling_seconds": {
+    "unknown": 60.0
+  },
+  "ceiling_hit_invalidates_run": false,
+  "ceiling_makes_run_uninformative": true
+}

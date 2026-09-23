@@ -1,0 +1,9 @@
+{
+  "dry_run": false,
+  "planned": {
+    "warmup_seconds": 480,
+    "measurement_seconds": 1200,
+    "cooldown_seconds": 60,
+    "locust_run_seconds": 1680
+  }
+}

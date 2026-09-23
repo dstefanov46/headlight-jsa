@@ -1,0 +1,5 @@
+usage: live_inference.py [-h] [--service-file SERVICE_FILE]
+                         [--cluster-file CLUSTER_FILE]
+live_inference.py: error: unrecognized arguments: --bundle /models/bundle --service-profile /profiles/profile.json --action-log /artifacts/actions.jsonl
+
+error: Internal error occurred: unable to upgrade connection: container not found ("ai-module")

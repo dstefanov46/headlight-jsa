@@ -1,0 +1,5 @@
+$ kubectl --context karmada-host get nodes -o wide
+NAME                         STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION               CONTAINER-RUNTIME
+karmada-host-control-plane   Ready    control-plane   7h47m   v1.32.0   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.12.101+deb13-cloud-amd64   containerd://1.7.24
+
+[exit 0]

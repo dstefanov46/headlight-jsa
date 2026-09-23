@@ -1,0 +1,56 @@
+{
+  "schema_version": "headlight.ceiling-binding/v1",
+  "controller": "headlight",
+  "workload": "diurnal",
+  "aggregate_ceiling": 14,
+  "per_cluster_ceiling": {
+    "cluster2": 6,
+    "cluster3": 8
+  },
+  "source_clusters": [
+    "cluster2",
+    "cluster3"
+  ],
+  "observed_ceiling": 14,
+  "measurement_seconds": 2400,
+  "services_at_ceiling": [
+    "ts-auth",
+    "ts-basic",
+    "ts-route",
+    "ts-station",
+    "ts-ticketinfo",
+    "ts-travel"
+  ],
+  "service_ceiling_sample_fraction": {
+    "headlight-paper": 0.0,
+    "ts-auth": 0.6521739130434783,
+    "ts-auth-mongo": 0.0,
+    "ts-basic": 0.6273291925465838,
+    "ts-price": 0.0,
+    "ts-price-mongo": 0.0,
+    "ts-route": 0.577639751552795,
+    "ts-route-mongo": 0.0,
+    "ts-route-plan": 0.0,
+    "ts-station": 0.5527950310559007,
+    "ts-station-mongo": 0.0,
+    "ts-ticketinfo": 0.5031055900621118,
+    "ts-train": 0.0,
+    "ts-train-mongo": 0.0,
+    "ts-travel": 0.577639751552795,
+    "ts-travel-mongo": 0.0,
+    "ts-travel-plan": 0.0,
+    "ts-travel2": 0.0,
+    "ts-travel2-mongo": 0.0,
+    "ai-module": 0.0
+  },
+  "time_at_ceiling_seconds": {
+    "ts-auth": 1565.217391,
+    "ts-basic": 1505.590062,
+    "ts-route": 1386.335404,
+    "ts-station": 1326.708075,
+    "ts-ticketinfo": 1207.453416,
+    "ts-travel": 1386.335404
+  },
+  "ceiling_hit_invalidates_run": false,
+  "ceiling_makes_run_uninformative": false
+}

@@ -1,0 +1,514 @@
+$ kubectl --context cluster2 get events -A --sort-by=.lastTimestamp
+NAMESPACE     LAST SEEN   TYPE      REASON              OBJECT                                   MESSAGE
+trainticket   37m         Normal    Completed           job/headlight-calibration-locust         Job completed
+trainticket   19m         Normal    Killing             pod/ts-basic-698bb9c878-gqmlg            Stopping container ts-basic
+trainticket   19m         Normal    Killing             pod/ts-auth-77b7755f5d-5r9db             Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-auth-mongo-7497d9897-vk8k6        Stopping container ts-auth-mongo
+trainticket   19m         Normal    Killing             pod/ts-price-mongo-6945f7f8f5-kc2wj      Stopping container ts-price-mongo
+trainticket   19m         Normal    Killing             pod/ts-route-66c48647d7-b8cf8            Stopping container ts-route
+trainticket   19m         Normal    Killing             pod/ts-route-66c48647d7-b8cf8            Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-auth-77b7755f5d-5r9db             Stopping container ts-auth
+trainticket   19m         Normal    Killing             pod/ts-basic-698bb9c878-v7p5p            Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-basic-698bb9c878-v7p5p            Stopping container ts-basic
+trainticket   19m         Normal    Killing             pod/ts-price-dc7d66cf5-5lfvh             Stopping container ts-price
+trainticket   19m         Normal    Killing             pod/ts-basic-698bb9c878-gqmlg            Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-price-dc7d66cf5-c2w86             Stopping container ts-price
+trainticket   19m         Normal    Killing             pod/ts-price-dc7d66cf5-c2w86             Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-price-dc7d66cf5-5lfvh             Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-vzb88          Stopping container ts-station
+trainticket   19m         Normal    Killing             pod/ts-route-plan-85d8557985-7gt6n       Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-bb9hp          Stopping container ts-station
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-cfbkk          Stopping container ts-station
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-cfbkk          Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-vzb88          Stopping container istio-proxy
+trainticket   19m         Warning   Unhealthy           pod/ts-station-75dfdf564b-vzb88          Readiness probe failed: Get "http://10.244.0.147:15020/app-health/ts-station/readyz": dial tcp 10.244.0.147:15020: connect: connection refused
+trainticket   19m         Normal    Killing             pod/ts-route-plan-85d8557985-7gt6n       Stopping container ts-route-plan
+trainticket   19m         Normal    Killing             pod/ts-route-mongo-7596748d87-kqj76      Stopping container ts-route-mongo
+trainticket   19m         Warning   Unhealthy           pod/ts-station-75dfdf564b-cfbkk          Readiness probe failed: Get "http://10.244.0.144:15020/app-health/ts-station/readyz": dial tcp 10.244.0.144:15020: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-price-dc7d66cf5-5lfvh             Readiness probe failed: Get "http://10.244.0.134:15020/app-health/ts-price/readyz": dial tcp 10.244.0.134:15020: connect: connection refused
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-767wh          Stopping container ts-station
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-767wh          Stopping container istio-proxy
+trainticket   19m         Warning   Unhealthy           pod/ts-station-75dfdf564b-bb9hp          Readiness probe failed: Get "http://10.244.0.90:15020/app-health/ts-station/readyz": dial tcp 10.244.0.90:15020: connect: connection refused
+trainticket   19m         Normal    Killing             pod/ts-station-mongo-55ff6df475-rrn5l    Stopping container ts-station-mongo
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-ml2rk          Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-bb9hp          Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-ml2rk          Stopping container ts-station
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-b2ztx          Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-station-75dfdf564b-b2ztx          Stopping container ts-station
+trainticket   19m         Normal    Killing             pod/ts-ticketinfo-96f886498-gtfq2        Stopping container ts-ticketinfo
+trainticket   19m         Normal    Killing             pod/ts-ticketinfo-96f886498-2nzkl        Stopping container ts-ticketinfo
+trainticket   19m         Warning   Unhealthy           pod/ts-auth-77b7755f5d-5r9db             Readiness probe failed: Get "http://10.244.0.135:15020/app-health/ts-auth/readyz": dial tcp 10.244.0.135:15020: connect: connection refused
+trainticket   19m         Normal    Killing             pod/ts-ticketinfo-96f886498-5b9ln        Stopping container istio-proxy
+trainticket   19m         Warning   Unhealthy           pod/ts-station-75dfdf564b-bb9hp          Readiness probe failed: HTTP probe failed with statuscode: 503
+trainticket   19m         Normal    Killing             pod/ts-ticketinfo-96f886498-lsg6b        Stopping container ts-ticketinfo
+trainticket   19m         Normal    Killing             pod/ts-ticketinfo-96f886498-lsg6b        Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-ticketinfo-96f886498-gtfq2        Stopping container istio-proxy
+trainticket   19m         Warning   Unhealthy           pod/ts-route-66c48647d7-b8cf8            Readiness probe failed: HTTP probe failed with statuscode: 503
+trainticket   19m         Normal    Killing             pod/ts-ticketinfo-96f886498-5b9ln        Stopping container ts-ticketinfo
+trainticket   19m         Normal    Killing             pod/ts-ticketinfo-96f886498-2nzkl        Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-dk88v           Stopping container ts-travel
+trainticket   19m         Normal    Killing             pod/ts-travel-plan-795686bf9b-wcjfq      Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-train-mongo-6d59c7d7bc-7hv94      Stopping container ts-train-mongo
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-7z5qb           Stopping container ts-travel
+trainticket   19m         Normal    Killing             pod/ts-travel2-mongo-768bfb9d4c-p5fvl    Stopping container ts-travel2-mongo
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-7z5qb           Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-92kx6           Stopping container ts-travel
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-92kx6           Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-train-7cf546fd6d-j48dp            Stopping container ts-train
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-dk88v           Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-dwgbf           Stopping container ts-travel
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-dwgbf           Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-travel2-574d8c646-cg9jm           Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-fw9lh           Stopping container ts-travel
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-fw9lh           Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-travel2-574d8c646-cg9jm           Stopping container ts-travel2
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-xvb5g           Stopping container ts-travel
+trainticket   19m         Normal    Killing             pod/ts-travel-866b99f4cb-xvb5g           Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-travel-mongo-7746b94cbf-6jml6     Stopping container ts-travel-mongo
+trainticket   19m         Normal    Killing             pod/ts-train-7cf546fd6d-j48dp            Stopping container istio-proxy
+trainticket   19m         Normal    Killing             pod/ts-travel-plan-795686bf9b-wcjfq      Stopping container ts-travel-plan
+trainticket   19m         Warning   Unhealthy           pod/ts-travel-866b99f4cb-dwgbf           Readiness probe failed: Get "http://10.244.0.143:15020/app-health/ts-travel/readyz": dial tcp 10.244.0.143:15020: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-route-plan-85d8557985-7gt6n       Readiness probe failed: HTTP probe failed with statuscode: 503
+trainticket   19m         Warning   Unhealthy           pod/ts-price-dc7d66cf5-c2w86             Readiness probe failed: Get "http://10.244.0.136:15020/app-health/ts-price/readyz": dial tcp 10.244.0.136:15020: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-travel-866b99f4cb-fw9lh           Readiness probe failed: Get "http://10.244.0.96:15020/app-health/ts-travel/readyz": dial tcp 10.244.0.96:15020: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-basic-698bb9c878-gqmlg            Readiness probe failed: Get "http://10.244.0.115:15020/app-health/ts-basic/readyz": dial tcp 10.244.0.115:15020: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-route-plan-85d8557985-7gt6n       Readiness probe failed: Get "http://10.244.0.88:15020/app-health/ts-route-plan/readyz": dial tcp 10.244.0.88:15020: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-ticketinfo-96f886498-gtfq2        Readiness probe failed: Get "http://10.244.0.141:15020/app-health/ts-ticketinfo/readyz": dial tcp 10.244.0.141:15020: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-travel-plan-795686bf9b-wcjfq      Readiness probe failed: Get "http://10.244.0.93:15020/app-health/ts-travel-plan/readyz": dial tcp 10.244.0.93:15020: connect: connection refused
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-auth-mongo                 Scaled up replica set ts-auth-mongo-fdf988687 from 0 to 1
+trainticket   19m         Normal    Scheduled           pod/ts-route-mongo-7f458d6565-9n478      Successfully assigned trainticket/ts-route-mongo-7f458d6565-9n478 to cluster2-control-plane
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-route-mongo                Scaled up replica set ts-route-mongo-7f458d6565 from 0 to 1
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-route-mongo-7f458d6565     Created pod: ts-route-mongo-7f458d6565-9n478
+trainticket   19m         Normal    Scheduled           pod/ts-auth-mongo-fdf988687-5hp9m        Successfully assigned trainticket/ts-auth-mongo-fdf988687-5hp9m to cluster2-control-plane
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-auth-mongo-fdf988687       Created pod: ts-auth-mongo-fdf988687-5hp9m
+trainticket   19m         Normal    Scheduled           pod/ts-price-mongo-84c7c4fcc-ljh9x       Successfully assigned trainticket/ts-price-mongo-84c7c4fcc-ljh9x to cluster2-control-plane
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-price-mongo                Scaled up replica set ts-price-mongo-84c7c4fcc from 0 to 1
+trainticket   19m         Normal    Scheduled           pod/ts-auth-7f579464f5-4t5s2             Successfully assigned trainticket/ts-auth-7f579464f5-4t5s2 to cluster2-control-plane
+trainticket   19m         Normal    Pulled              pod/ts-auth-7f579464f5-4t5s2             Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-auth                       Scaled up replica set ts-auth-7f579464f5 from 0 to 1
+trainticket   19m         Normal    Created             pod/ts-auth-7f579464f5-4t5s2             Created container: istio-init
+trainticket   19m         Normal    Created             pod/ts-route-mongo-7f458d6565-9n478      Created container: ts-route-mongo
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-auth-7f579464f5            Created pod: ts-auth-7f579464f5-4t5s2
+trainticket   19m         Normal    Started             pod/ts-auth-mongo-fdf988687-5hp9m        Started container ts-auth-mongo
+trainticket   19m         Normal    Created             pod/ts-auth-mongo-fdf988687-5hp9m        Created container: ts-auth-mongo
+trainticket   19m         Normal    Pulled              pod/ts-auth-mongo-fdf988687-5hp9m        Container image "mongo:4.0" already present on machine
+trainticket   19m         Normal    Pulled              pod/ts-route-mongo-7f458d6565-9n478      Container image "mongo:4.0" already present on machine
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-price-mongo-84c7c4fcc      Created pod: ts-price-mongo-84c7c4fcc-ljh9x
+trainticket   19m         Normal    Started             pod/ts-price-mongo-84c7c4fcc-ljh9x       Started container ts-price-mongo
+trainticket   19m         Normal    Created             pod/ts-price-mongo-84c7c4fcc-ljh9x       Created container: ts-price-mongo
+trainticket   19m         Normal    Pulled              pod/ts-price-mongo-84c7c4fcc-ljh9x       Container image "mongo:4.0" already present on machine
+trainticket   19m         Normal    Started             pod/ts-route-mongo-7f458d6565-9n478      Started container ts-route-mongo
+trainticket   19m         Normal    Scheduled           pod/ts-station-899c578cf-rlxqt           Successfully assigned trainticket/ts-station-899c578cf-rlxqt to cluster2-control-plane
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-station                    Scaled up replica set ts-station-899c578cf from 0 to 1
+trainticket   19m         Normal    Started             pod/ts-auth-7f579464f5-4t5s2             Started container istio-init
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-station-899c578cf          Created pod: ts-station-899c578cf-rlxqt
+trainticket   19m         Normal    Created             pod/ts-station-899c578cf-rlxqt           Created container: istio-init
+trainticket   19m         Normal    Pulled              pod/ts-station-899c578cf-rlxqt           Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Started             pod/ts-station-899c578cf-rlxqt           Started container istio-init
+trainticket   19m         Normal    Pulled              pod/ts-auth-7f579464f5-4t5s2             Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-train-mongo                Scaled up replica set ts-train-mongo-6596b7b8bf from 0 to 1
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-train-mongo-6596b7b8bf     Created pod: ts-train-mongo-6596b7b8bf-z6wcw
+trainticket   19m         Normal    Created             pod/ts-auth-7f579464f5-4t5s2             Created container: istio-proxy
+trainticket   19m         Normal    Pulling             pod/ts-auth-7f579464f5-4t5s2             Pulling image "codewisdom/ts-auth-service:0.0.4"
+trainticket   19m         Normal    Scheduled           pod/ts-train-mongo-6596b7b8bf-z6wcw      Successfully assigned trainticket/ts-train-mongo-6596b7b8bf-z6wcw to cluster2-control-plane
+trainticket   19m         Normal    Pulled              pod/ts-auth-7f579464f5-4t5s2             Successfully pulled image "codewisdom/ts-auth-service:0.0.4" in 288ms (288ms including waiting). Image size: 150735155 bytes.
+trainticket   19m         Normal    Created             pod/ts-auth-7f579464f5-4t5s2             Created container: ts-auth
+trainticket   19m         Normal    Started             pod/ts-auth-7f579464f5-4t5s2             Started container ts-auth
+trainticket   19m         Normal    Pulled              pod/ts-train-mongo-6596b7b8bf-z6wcw      Container image "mongo:4.0" already present on machine
+trainticket   19m         Normal    Started             pod/ts-station-899c578cf-rlxqt           Started container ts-station
+trainticket   19m         Normal    Created             pod/ts-station-899c578cf-rlxqt           Created container: ts-station
+trainticket   19m         Normal    Started             pod/ts-auth-7f579464f5-4t5s2             Started container istio-proxy
+trainticket   19m         Normal    Scheduled           pod/ts-train-6fd9dc5c5c-2sq2t            Successfully assigned trainticket/ts-train-6fd9dc5c5c-2sq2t to cluster2-control-plane
+trainticket   19m         Normal    Created             pod/ts-train-mongo-6596b7b8bf-z6wcw      Created container: ts-train-mongo
+trainticket   19m         Normal    Started             pod/ts-train-mongo-6596b7b8bf-z6wcw      Started container ts-train-mongo
+trainticket   19m         Normal    Pulled              pod/ts-train-6fd9dc5c5c-2sq2t            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Pulled              pod/ts-station-899c578cf-rlxqt           Successfully pulled image "codewisdom/ts-station-service:0.0.4" in 298ms (298ms including waiting). Image size: 150720695 bytes.
+trainticket   19m         Normal    Pulled              pod/ts-station-899c578cf-rlxqt           Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Created             pod/ts-station-899c578cf-rlxqt           Created container: istio-proxy
+trainticket   19m         Normal    Pulling             pod/ts-station-899c578cf-rlxqt           Pulling image "codewisdom/ts-station-service:0.0.4"
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-train                      Scaled up replica set ts-train-6fd9dc5c5c from 0 to 1
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-train-6fd9dc5c5c           Created pod: ts-train-6fd9dc5c5c-2sq2t
+trainticket   19m         Warning   Unhealthy           pod/ts-auth-7f579464f5-4t5s2             Startup probe failed: Get "http://10.244.0.156:15021/healthz/ready": dial tcp 10.244.0.156:15021: connect: connection refused
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-travel2-86bd7c7c67         Created pod: ts-travel2-86bd7c7c67-p6x22
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-travel2                    Scaled up replica set ts-travel2-86bd7c7c67 from 0 to 1
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-travel-mongo-54fb6bd555    Created pod: ts-travel-mongo-54fb6bd555-shjsm
+trainticket   19m         Normal    Created             pod/ts-basic-547d5d898c-kd8hx            Created container: istio-init
+trainticket   19m         Normal    Pulled              pod/ts-basic-547d5d898c-kd8hx            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Scheduled           pod/ts-basic-547d5d898c-kd8hx            Successfully assigned trainticket/ts-basic-547d5d898c-kd8hx to cluster2-control-plane
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-travel-mongo               Scaled up replica set ts-travel-mongo-54fb6bd555 from 0 to 1
+trainticket   19m         Normal    Scheduled           pod/ts-travel-mongo-54fb6bd555-shjsm     Successfully assigned trainticket/ts-travel-mongo-54fb6bd555-shjsm to cluster2-control-plane
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-basic-547d5d898c           Created pod: ts-basic-547d5d898c-kd8hx
+trainticket   19m         Normal    Started             pod/ts-station-899c578cf-rlxqt           Started container istio-proxy
+trainticket   19m         Normal    Created             pod/ts-train-6fd9dc5c5c-2sq2t            Created container: istio-init
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-basic                      Scaled up replica set ts-basic-547d5d898c from 0 to 1
+trainticket   19m         Normal    Scheduled           pod/ts-travel2-86bd7c7c67-p6x22          Successfully assigned trainticket/ts-travel2-86bd7c7c67-p6x22 to cluster2-control-plane
+trainticket   19m         Normal    Started             pod/ts-train-6fd9dc5c5c-2sq2t            Started container istio-init
+trainticket   19m         Normal    Created             pod/ts-train-6fd9dc5c5c-2sq2t            Created container: ts-train
+trainticket   19m         Normal    Created             pod/ts-travel-mongo-54fb6bd555-shjsm     Created container: ts-travel-mongo
+trainticket   19m         Normal    Created             pod/ts-travel2-86bd7c7c67-p6x22          Created container: istio-init
+trainticket   19m         Normal    Started             pod/ts-travel2-86bd7c7c67-p6x22          Started container istio-init
+trainticket   19m         Normal    Pulled              pod/ts-travel2-86bd7c7c67-p6x22          Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-travel-plan-6b75466f77     Created pod: ts-travel-plan-6b75466f77-8bdbp
+trainticket   19m         Normal    Pulling             pod/ts-train-6fd9dc5c5c-2sq2t            Pulling image "codewisdom/ts-train-service:0.0.4"
+trainticket   19m         Normal    Started             pod/ts-train-6fd9dc5c5c-2sq2t            Started container ts-train
+trainticket   19m         Normal    Pulled              pod/ts-travel-mongo-54fb6bd555-shjsm     Container image "mongo:4.0" already present on machine
+trainticket   19m         Normal    Pulled              pod/ts-train-6fd9dc5c5c-2sq2t            Successfully pulled image "codewisdom/ts-train-service:0.0.4" in 284ms (284ms including waiting). Image size: 150719167 bytes.
+trainticket   19m         Normal    Started             pod/ts-travel-mongo-54fb6bd555-shjsm     Started container ts-travel-mongo
+trainticket   19m         Normal    Started             pod/ts-basic-547d5d898c-kd8hx            Started container istio-init
+trainticket   19m         Normal    Scheduled           pod/ts-travel-plan-6b75466f77-8bdbp      Successfully assigned trainticket/ts-travel-plan-6b75466f77-8bdbp to cluster2-control-plane
+trainticket   19m         Normal    Pulled              pod/ts-train-6fd9dc5c5c-2sq2t            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Created             pod/ts-train-6fd9dc5c5c-2sq2t            Created container: istio-proxy
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-travel-plan                Scaled up replica set ts-travel-plan-6b75466f77 from 0 to 1
+trainticket   19m         Normal    Started             pod/ts-train-6fd9dc5c5c-2sq2t            Started container istio-proxy
+trainticket   19m         Warning   Unhealthy           pod/ts-station-899c578cf-rlxqt           Startup probe failed: Get "http://10.244.0.157:15021/healthz/ready": dial tcp 10.244.0.157:15021: connect: connection refused
+trainticket   19m         Normal    Pulled              pod/ts-basic-547d5d898c-kd8hx            Successfully pulled image "codewisdom/ts-basic-service:0.0.4" in 291ms (564ms including waiting). Image size: 147590857 bytes.
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-route                      Scaled up replica set ts-route-67c8f8786 from 0 to 1
+trainticket   19m         Normal    Pulling             pod/ts-basic-547d5d898c-kd8hx            Pulling image "codewisdom/ts-basic-service:0.0.4"
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-station-mongo              Scaled up replica set ts-station-mongo-9b987c6cc from 0 to 1
+trainticket   19m         Normal    Created             pod/ts-travel2-86bd7c7c67-p6x22          Created container: istio-proxy
+trainticket   19m         Normal    Pulled              pod/ts-travel2-86bd7c7c67-p6x22          Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Created             pod/ts-route-67c8f8786-6zgwg             Created container: istio-init
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-station-mongo-9b987c6cc    Created pod: ts-station-mongo-9b987c6cc-d756d
+trainticket   19m         Normal    Started             pod/ts-travel2-86bd7c7c67-p6x22          Started container ts-travel2
+trainticket   19m         Normal    Created             pod/ts-travel2-86bd7c7c67-p6x22          Created container: ts-travel2
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-route-67c8f8786            Created pod: ts-route-67c8f8786-6zgwg
+trainticket   19m         Normal    Created             pod/ts-basic-547d5d898c-kd8hx            Created container: ts-basic
+trainticket   19m         Normal    Pulled              pod/ts-travel2-86bd7c7c67-p6x22          Successfully pulled image "codewisdom/ts-travel2-service:0.0.4" in 286ms (286ms including waiting). Image size: 150751386 bytes.
+trainticket   19m         Normal    Pulling             pod/ts-travel2-86bd7c7c67-p6x22          Pulling image "codewisdom/ts-travel2-service:0.0.4"
+trainticket   19m         Normal    Scheduled           pod/ts-station-mongo-9b987c6cc-d756d     Successfully assigned trainticket/ts-station-mongo-9b987c6cc-d756d to cluster2-control-plane
+trainticket   19m         Normal    Started             pod/ts-travel-plan-6b75466f77-8bdbp      Started container istio-init
+trainticket   19m         Normal    Created             pod/ts-travel-plan-6b75466f77-8bdbp      Created container: istio-init
+trainticket   19m         Normal    Pulled              pod/ts-route-67c8f8786-6zgwg             Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Pulled              pod/ts-travel-plan-6b75466f77-8bdbp      Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Scheduled           pod/ts-route-67c8f8786-6zgwg             Successfully assigned trainticket/ts-route-67c8f8786-6zgwg to cluster2-control-plane
+trainticket   19m         Normal    Started             pod/ts-basic-547d5d898c-kd8hx            Started container istio-proxy
+trainticket   19m         Normal    Created             pod/ts-travel-8c844df49-qllkw            Created container: istio-init
+trainticket   19m         Normal    Pulled              pod/ts-station-mongo-9b987c6cc-d756d     Container image "mongo:4.0" already present on machine
+trainticket   19m         Normal    Pulled              pod/ts-travel-plan-6b75466f77-8bdbp      Successfully pulled image "codewisdom/ts-travel-plan-service:0.0.4" in 375ms (376ms including waiting). Image size: 147602678 bytes.
+trainticket   19m         Warning   Unhealthy           pod/ts-train-6fd9dc5c5c-2sq2t            Startup probe failed: Get "http://10.244.0.159:15021/healthz/ready": dial tcp 10.244.0.159:15021: connect: connection refused
+trainticket   19m         Normal    Created             pod/ts-travel-plan-6b75466f77-8bdbp      Created container: ts-travel-plan
+trainticket   19m         Normal    Created             pod/ts-basic-547d5d898c-kd8hx            Created container: istio-proxy
+trainticket   19m         Normal    Pulled              pod/ts-basic-547d5d898c-kd8hx            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Started             pod/ts-basic-547d5d898c-kd8hx            Started container ts-basic
+trainticket   19m         Normal    Started             pod/ts-travel-plan-6b75466f77-8bdbp      Started container ts-travel-plan
+trainticket   19m         Normal    Pulled              pod/ts-travel-plan-6b75466f77-8bdbp      Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Created             pod/ts-travel-plan-6b75466f77-8bdbp      Created container: istio-proxy
+trainticket   19m         Normal    Created             pod/ts-station-mongo-9b987c6cc-d756d     Created container: ts-station-mongo
+trainticket   19m         Normal    Started             pod/ts-station-mongo-9b987c6cc-d756d     Started container ts-station-mongo
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-travel                     Scaled up replica set ts-travel-8c844df49 from 0 to 1
+trainticket   19m         Normal    Started             pod/ts-route-67c8f8786-6zgwg             Started container istio-init
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-travel-8c844df49           Created pod: ts-travel-8c844df49-qllkw
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-travel2-mongo              Scaled up replica set ts-travel2-mongo-5c84bcfb97 from 0 to 1
+trainticket   19m         Normal    Started             pod/ts-travel2-86bd7c7c67-p6x22          Started container istio-proxy
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-travel2-mongo-5c84bcfb97   Created pod: ts-travel2-mongo-5c84bcfb97-xqjb5
+trainticket   19m         Normal    Scheduled           pod/ts-travel2-mongo-5c84bcfb97-xqjb5    Successfully assigned trainticket/ts-travel2-mongo-5c84bcfb97-xqjb5 to cluster2-control-plane
+trainticket   19m         Normal    Pulled              pod/ts-travel2-mongo-5c84bcfb97-xqjb5    Container image "mongo:4.0" already present on machine
+trainticket   19m         Normal    Created             pod/ts-travel2-mongo-5c84bcfb97-xqjb5    Created container: ts-travel2-mongo
+trainticket   19m         Normal    Scheduled           pod/ts-travel-8c844df49-qllkw            Successfully assigned trainticket/ts-travel-8c844df49-qllkw to cluster2-control-plane
+trainticket   19m         Normal    Pulled              pod/ts-travel-8c844df49-qllkw            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Pulling             pod/ts-travel-plan-6b75466f77-8bdbp      Pulling image "codewisdom/ts-travel-plan-service:0.0.4"
+trainticket   19m         Normal    Started             pod/ts-travel-8c844df49-qllkw            Started container istio-init
+trainticket   19m         Normal    Started             pod/ts-travel2-mongo-5c84bcfb97-xqjb5    Started container ts-travel2-mongo
+trainticket   19m         Warning   Unhealthy           pod/ts-travel2-86bd7c7c67-p6x22          Startup probe failed: Get "http://10.244.0.161:15021/healthz/ready": dial tcp 10.244.0.161:15021: connect: connection refused
+trainticket   19m         Normal    Pulled              pod/ts-route-67c8f8786-6zgwg             Successfully pulled image "codewisdom/ts-route-service:0.0.4" in 350ms (350ms including waiting). Image size: 150724162 bytes.
+trainticket   19m         Normal    Pulling             pod/ts-route-67c8f8786-6zgwg             Pulling image "codewisdom/ts-route-service:0.0.4"
+trainticket   19m         Normal    Created             pod/ts-route-67c8f8786-6zgwg             Created container: ts-route
+trainticket   19m         Normal    Started             pod/ts-travel-plan-6b75466f77-8bdbp      Started container istio-proxy
+trainticket   19m         Normal    Started             pod/ts-route-67c8f8786-6zgwg             Started container ts-route
+trainticket   19m         Normal    Created             pod/ts-route-67c8f8786-6zgwg             Created container: istio-proxy
+trainticket   19m         Normal    Scheduled           pod/ts-ticketinfo-655f46f6c5-2vhw4       Successfully assigned trainticket/ts-ticketinfo-655f46f6c5-2vhw4 to cluster2-control-plane
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-route-plan-884d95bc6       Created pod: ts-route-plan-884d95bc6-vz824
+trainticket   19m         Normal    Created             pod/ts-travel-8c844df49-qllkw            Created container: ts-travel
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-route-plan                 Scaled up replica set ts-route-plan-884d95bc6 from 0 to 1
+trainticket   19m         Normal    Pulled              pod/ts-travel-8c844df49-qllkw            Successfully pulled image "codewisdom/ts-travel-service:0.0.4" in 326ms (326ms including waiting). Image size: 150749795 bytes.
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-ticketinfo-655f46f6c5      Created pod: ts-ticketinfo-655f46f6c5-2vhw4
+trainticket   19m         Normal    Pulling             pod/ts-travel-8c844df49-qllkw            Pulling image "codewisdom/ts-travel-service:0.0.4"
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-ticketinfo                 Scaled up replica set ts-ticketinfo-655f46f6c5 from 0 to 1
+trainticket   19m         Normal    SuccessfulCreate    replicaset/ts-price-6c47f9cff4           Created pod: ts-price-6c47f9cff4-5g5zk
+trainticket   19m         Normal    Created             pod/ts-price-6c47f9cff4-5g5zk            Created container: istio-init
+trainticket   19m         Normal    Pulled              pod/ts-price-6c47f9cff4-5g5zk            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    ScalingReplicaSet   deployment/ts-price                      Scaled up replica set ts-price-6c47f9cff4 from 0 to 1
+trainticket   19m         Normal    Scheduled           pod/ts-price-6c47f9cff4-5g5zk            Successfully assigned trainticket/ts-price-6c47f9cff4-5g5zk to cluster2-control-plane
+trainticket   19m         Normal    Pulled              pod/ts-route-67c8f8786-6zgwg             Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Started             pod/ts-route-67c8f8786-6zgwg             Started container istio-proxy
+trainticket   19m         Warning   Unhealthy           pod/ts-basic-547d5d898c-kd8hx            Startup probe failed: Get "http://10.244.0.160:15021/healthz/ready": dial tcp 10.244.0.160:15021: connect: connection refused
+trainticket   19m         Normal    Created             pod/ts-travel-8c844df49-qllkw            Created container: istio-proxy
+trainticket   19m         Normal    Scheduled           pod/ts-route-plan-884d95bc6-vz824        Successfully assigned trainticket/ts-route-plan-884d95bc6-vz824 to cluster2-control-plane
+trainticket   19m         Normal    Started             pod/ts-travel-8c844df49-qllkw            Started container ts-travel
+trainticket   19m         Normal    Pulled              pod/ts-travel-8c844df49-qllkw            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Started             pod/ts-route-plan-884d95bc6-vz824        Started container istio-init
+trainticket   19m         Normal    Started             pod/ts-travel-8c844df49-qllkw            Started container istio-proxy
+trainticket   19m         Normal    Pulled              pod/ts-route-plan-884d95bc6-vz824        Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Created             pod/ts-route-plan-884d95bc6-vz824        Created container: istio-init
+trainticket   19m         Normal    Pulled              pod/ts-ticketinfo-655f46f6c5-2vhw4       Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Started             pod/ts-price-6c47f9cff4-5g5zk            Started container istio-init
+trainticket   19m         Normal    Created             pod/ts-ticketinfo-655f46f6c5-2vhw4       Created container: istio-init
+trainticket   19m         Normal    Started             pod/ts-ticketinfo-655f46f6c5-2vhw4       Started container istio-init
+trainticket   19m         Normal    Pulling             pod/ts-price-6c47f9cff4-5g5zk            Pulling image "codewisdom/ts-price-service:0.0.4"
+trainticket   19m         Normal    Pulling             pod/ts-route-plan-884d95bc6-vz824        Pulling image "codewisdom/ts-route-plan-service:0.0.4"
+trainticket   19m         Warning   Unhealthy           pod/ts-travel-plan-6b75466f77-8bdbp      Startup probe failed: Get "http://10.244.0.163:15021/healthz/ready": dial tcp 10.244.0.163:15021: connect: connection refused
+trainticket   19m         Normal    Pulling             pod/ts-ticketinfo-655f46f6c5-2vhw4       Pulling image "codewisdom/ts-ticketinfo-service:0.0.4"
+trainticket   19m         Normal    Pulled              pod/ts-price-6c47f9cff4-5g5zk            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Started             pod/ts-price-6c47f9cff4-5g5zk            Started container ts-price
+trainticket   19m         Warning   Unhealthy           pod/ts-route-67c8f8786-6zgwg             Startup probe failed: Get "http://10.244.0.164:15021/healthz/ready": dial tcp 10.244.0.164:15021: connect: connection refused
+trainticket   19m         Normal    Pulled              pod/ts-price-6c47f9cff4-5g5zk            Successfully pulled image "codewisdom/ts-price-service:0.0.4" in 285ms (286ms including waiting). Image size: 150723100 bytes.
+trainticket   19m         Normal    Created             pod/ts-price-6c47f9cff4-5g5zk            Created container: ts-price
+trainticket   19m         Normal    Started             pod/ts-route-plan-884d95bc6-vz824        Started container istio-proxy
+trainticket   19m         Normal    Created             pod/ts-route-plan-884d95bc6-vz824        Created container: ts-route-plan
+trainticket   19m         Normal    Pulled              pod/ts-ticketinfo-655f46f6c5-2vhw4       Successfully pulled image "codewisdom/ts-ticketinfo-service:0.0.4" in 344ms (624ms including waiting). Image size: 147584545 bytes.
+trainticket   19m         Normal    Started             pod/ts-ticketinfo-655f46f6c5-2vhw4       Started container istio-proxy
+trainticket   19m         Normal    Created             pod/ts-ticketinfo-655f46f6c5-2vhw4       Created container: ts-ticketinfo
+trainticket   19m         Normal    Started             pod/ts-price-6c47f9cff4-5g5zk            Started container istio-proxy
+trainticket   19m         Normal    Pulled              pod/ts-route-plan-884d95bc6-vz824        Successfully pulled image "codewisdom/ts-route-plan-service:0.0.4" in 296ms (917ms including waiting). Image size: 147600731 bytes.
+trainticket   19m         Normal    Created             pod/ts-route-plan-884d95bc6-vz824        Created container: istio-proxy
+trainticket   19m         Normal    Started             pod/ts-route-plan-884d95bc6-vz824        Started container ts-route-plan
+trainticket   19m         Normal    Pulled              pod/ts-route-plan-884d95bc6-vz824        Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Created             pod/ts-price-6c47f9cff4-5g5zk            Created container: istio-proxy
+trainticket   19m         Normal    Started             pod/ts-ticketinfo-655f46f6c5-2vhw4       Started container ts-ticketinfo
+trainticket   19m         Normal    Pulled              pod/ts-ticketinfo-655f46f6c5-2vhw4       Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   19m         Normal    Created             pod/ts-ticketinfo-655f46f6c5-2vhw4       Created container: istio-proxy
+trainticket   19m         Warning   Unhealthy           pod/ts-travel-8c844df49-qllkw            Startup probe failed: Get "http://10.244.0.167:15021/healthz/ready": dial tcp 10.244.0.167:15021: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-price-6c47f9cff4-5g5zk            Startup probe failed: Get "http://10.244.0.168:15021/healthz/ready": dial tcp 10.244.0.168:15021: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-route-plan-884d95bc6-vz824        Startup probe failed: Get "http://10.244.0.169:15021/healthz/ready": dial tcp 10.244.0.169:15021: connect: connection refused
+trainticket   19m         Warning   Unhealthy           pod/ts-ticketinfo-655f46f6c5-2vhw4       Startup probe failed: Get "http://10.244.0.170:15021/healthz/ready": dial tcp 10.244.0.170:15021: connect: connection refused
+trainticket   15m         Normal    Scheduled           pod/headlight-paper-locust-89kjn         Successfully assigned trainticket/headlight-paper-locust-89kjn to cluster2-control-plane
+trainticket   15m         Normal    SuccessfulCreate    job/headlight-paper-locust               Created pod: headlight-paper-locust-89kjn
+trainticket   15m         Normal    Started             pod/headlight-paper-locust-89kjn         Started container locust
+trainticket   15m         Normal    Created             pod/headlight-paper-locust-89kjn         Created container: locust
+trainticket   15m         Normal    Pulled              pod/headlight-paper-locust-89kjn         Container image "dstefanov46/locust-test:0.66.0" already present on machine
+trainticket   14m         Normal    Completed           job/headlight-paper-locust               Job completed
+trainticket   13m         Normal    Killing             pod/ts-price-6c47f9cff4-5g5zk            Stopping container ts-price
+trainticket   13m         Normal    Killing             pod/ts-station-899c578cf-rlxqt           Stopping container ts-station
+trainticket   13m         Normal    Killing             pod/ts-price-6c47f9cff4-5g5zk            Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-route-67c8f8786-6zgwg             Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-auth-mongo-fdf988687-5hp9m        Stopping container ts-auth-mongo
+trainticket   13m         Normal    Killing             pod/ts-price-mongo-84c7c4fcc-ljh9x       Stopping container ts-price-mongo
+trainticket   13m         Normal    Killing             pod/ts-route-plan-884d95bc6-vz824        Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-route-plan-884d95bc6-vz824        Stopping container ts-route-plan
+trainticket   13m         Normal    Killing             pod/ts-ticketinfo-655f46f6c5-2vhw4       Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-route-67c8f8786-6zgwg             Stopping container ts-route
+trainticket   13m         Normal    Killing             pod/ts-station-mongo-9b987c6cc-d756d     Stopping container ts-station-mongo
+trainticket   13m         Normal    Killing             pod/ts-basic-547d5d898c-kd8hx            Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-basic-547d5d898c-kd8hx            Stopping container ts-basic
+trainticket   13m         Normal    Killing             pod/ts-route-mongo-7f458d6565-9n478      Stopping container ts-route-mongo
+trainticket   13m         Warning   Unhealthy           pod/ts-auth-7f579464f5-4t5s2             Readiness probe failed: Get "http://10.244.0.156:15020/app-health/ts-auth/readyz": dial tcp 10.244.0.156:15020: connect: connection refused
+trainticket   13m         Normal    Killing             pod/ts-auth-7f579464f5-4t5s2             Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-auth-7f579464f5-4t5s2             Stopping container ts-auth
+trainticket   13m         Normal    Killing             pod/ts-station-899c578cf-rlxqt           Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-ticketinfo-655f46f6c5-2vhw4       Stopping container ts-ticketinfo
+trainticket   13m         Normal    Killing             pod/ts-travel-8c844df49-qllkw            Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-travel-mongo-54fb6bd555-shjsm     Stopping container ts-travel-mongo
+trainticket   13m         Warning   Unhealthy           pod/ts-travel2-86bd7c7c67-p6x22          Readiness probe failed: Get "http://10.244.0.161:15020/app-health/ts-travel2/readyz": dial tcp 10.244.0.161:15020: connect: connection refused
+trainticket   13m         Normal    Killing             pod/ts-travel2-86bd7c7c67-p6x22          Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-travel2-86bd7c7c67-p6x22          Stopping container ts-travel2
+trainticket   13m         Normal    Killing             pod/ts-train-mongo-6596b7b8bf-z6wcw      Stopping container ts-train-mongo
+trainticket   13m         Normal    Killing             pod/ts-train-6fd9dc5c5c-2sq2t            Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-travel2-mongo-5c84bcfb97-xqjb5    Stopping container ts-travel2-mongo
+trainticket   13m         Normal    Killing             pod/ts-train-6fd9dc5c5c-2sq2t            Stopping container ts-train
+trainticket   13m         Normal    Killing             pod/ts-travel-plan-6b75466f77-8bdbp      Stopping container istio-proxy
+trainticket   13m         Normal    Killing             pod/ts-travel-plan-6b75466f77-8bdbp      Stopping container ts-travel-plan
+trainticket   13m         Normal    Killing             pod/ts-travel-8c844df49-qllkw            Stopping container ts-travel
+trainticket   13m         Warning   Unhealthy           pod/ts-travel-8c844df49-qllkw            Readiness probe failed: Get "http://10.244.0.167:15020/app-health/ts-travel/readyz": dial tcp 10.244.0.167:15020: connect: connection refused
+trainticket   13m         Warning   Unhealthy           pod/ts-train-6fd9dc5c5c-2sq2t            Readiness probe failed: HTTP probe failed with statuscode: 503
+trainticket   13m         Warning   Unhealthy           pod/ts-travel2-86bd7c7c67-p6x22          Readiness probe failed: HTTP probe failed with statuscode: 503
+trainticket   13m         Warning   Unhealthy           pod/ts-basic-547d5d898c-kd8hx            Readiness probe failed: HTTP probe failed with statuscode: 503
+trainticket   13m         Warning   Unhealthy           pod/ts-travel-plan-6b75466f77-8bdbp      Readiness probe failed: HTTP probe failed with statuscode: 503
+trainticket   13m         Warning   Unhealthy           pod/ts-price-6c47f9cff4-5g5zk            Readiness probe failed: Get "http://10.244.0.168:15020/app-health/ts-price/readyz": dial tcp 10.244.0.168:15020: connect: connection refused
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-auth-mongo                 Scaled up replica set ts-auth-mongo-fdf988687 from 0 to 1
+trainticket   13m         Normal    Scheduled           pod/ts-train-mongo-6596b7b8bf-r6ng6      Successfully assigned trainticket/ts-train-mongo-6596b7b8bf-r6ng6 to cluster2-control-plane
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-train-mongo-6596b7b8bf     Created pod: ts-train-mongo-6596b7b8bf-r6ng6
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-train-mongo                Scaled up replica set ts-train-mongo-6596b7b8bf from 0 to 1
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-auth-mongo-fdf988687       Created pod: ts-auth-mongo-fdf988687-hq9db
+trainticket   13m         Normal    Scheduled           pod/ts-auth-mongo-fdf988687-hq9db        Successfully assigned trainticket/ts-auth-mongo-fdf988687-hq9db to cluster2-control-plane
+trainticket   13m         Normal    Pulled              pod/ts-train-mongo-6596b7b8bf-r6ng6      Container image "mongo:4.0" already present on machine
+trainticket   13m         Normal    Pulled              pod/ts-price-6c47f9cff4-kmzzk            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Created             pod/ts-auth-mongo-fdf988687-hq9db        Created container: ts-auth-mongo
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-price-6c47f9cff4           Created pod: ts-price-6c47f9cff4-kmzzk
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-price                      Scaled up replica set ts-price-6c47f9cff4 from 0 to 1
+trainticket   13m         Normal    Created             pod/ts-price-6c47f9cff4-kmzzk            Created container: istio-init
+trainticket   13m         Normal    Created             pod/ts-train-mongo-6596b7b8bf-r6ng6      Created container: ts-train-mongo
+trainticket   13m         Normal    Started             pod/ts-auth-mongo-fdf988687-hq9db        Started container ts-auth-mongo
+trainticket   13m         Normal    Pulled              pod/ts-auth-mongo-fdf988687-hq9db        Container image "mongo:4.0" already present on machine
+trainticket   13m         Normal    Started             pod/ts-train-mongo-6596b7b8bf-r6ng6      Started container ts-train-mongo
+trainticket   13m         Normal    Scheduled           pod/ts-price-6c47f9cff4-kmzzk            Successfully assigned trainticket/ts-price-6c47f9cff4-kmzzk to cluster2-control-plane
+trainticket   13m         Normal    Started             pod/ts-price-6c47f9cff4-kmzzk            Started container istio-init
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-route-mongo                Scaled up replica set ts-route-mongo-7f458d6565 from 0 to 1
+trainticket   13m         Normal    Scheduled           pod/ts-route-mongo-7f458d6565-9575c      Successfully assigned trainticket/ts-route-mongo-7f458d6565-9575c to cluster2-control-plane
+trainticket   13m         Normal    Pulled              pod/ts-route-67c8f8786-7s4c6             Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Created             pod/ts-route-67c8f8786-7s4c6             Created container: istio-init
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-route-mongo-7f458d6565     Created pod: ts-route-mongo-7f458d6565-9575c
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-route-67c8f8786            Created pod: ts-route-67c8f8786-7s4c6
+trainticket   13m         Normal    Scheduled           pod/ts-route-67c8f8786-7s4c6             Successfully assigned trainticket/ts-route-67c8f8786-7s4c6 to cluster2-control-plane
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-route                      Scaled up replica set ts-route-67c8f8786 from 0 to 1
+trainticket   13m         Normal    Started             pod/ts-route-mongo-7f458d6565-9575c      Started container ts-route-mongo
+trainticket   13m         Normal    Started             pod/ts-price-6c47f9cff4-kmzzk            Started container ts-price
+trainticket   13m         Normal    Started             pod/ts-price-6c47f9cff4-kmzzk            Started container istio-proxy
+trainticket   13m         Normal    Created             pod/ts-price-6c47f9cff4-kmzzk            Created container: istio-proxy
+trainticket   13m         Normal    Created             pod/ts-price-6c47f9cff4-kmzzk            Created container: ts-price
+trainticket   13m         Normal    Created             pod/ts-route-mongo-7f458d6565-9575c      Created container: ts-route-mongo
+trainticket   13m         Normal    Pulled              pod/ts-price-6c47f9cff4-kmzzk            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Started             pod/ts-route-67c8f8786-7s4c6             Started container istio-init
+trainticket   13m         Normal    Pulling             pod/ts-price-6c47f9cff4-kmzzk            Pulling image "codewisdom/ts-price-service:0.0.4"
+trainticket   13m         Normal    Pulled              pod/ts-route-mongo-7f458d6565-9575c      Container image "mongo:4.0" already present on machine
+trainticket   13m         Normal    Pulled              pod/ts-price-6c47f9cff4-kmzzk            Successfully pulled image "codewisdom/ts-price-service:0.0.4" in 293ms (293ms including waiting). Image size: 150723100 bytes.
+trainticket   13m         Normal    Scheduled           pod/ts-basic-547d5d898c-2tzgt            Successfully assigned trainticket/ts-basic-547d5d898c-2tzgt to cluster2-control-plane
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-train                      Scaled up replica set ts-train-6fd9dc5c5c from 0 to 1
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-basic-547d5d898c           Created pod: ts-basic-547d5d898c-2tzgt
+trainticket   13m         Normal    Started             pod/ts-route-67c8f8786-7s4c6             Started container istio-proxy
+trainticket   13m         Normal    Created             pod/ts-route-67c8f8786-7s4c6             Created container: istio-proxy
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-train-6fd9dc5c5c           Created pod: ts-train-6fd9dc5c5c-9kfbz
+trainticket   13m         Normal    Pulled              pod/ts-route-67c8f8786-7s4c6             Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Started             pod/ts-route-67c8f8786-7s4c6             Started container ts-route
+trainticket   13m         Normal    Created             pod/ts-route-67c8f8786-7s4c6             Created container: ts-route
+trainticket   13m         Normal    Pulled              pod/ts-route-67c8f8786-7s4c6             Successfully pulled image "codewisdom/ts-route-service:0.0.4" in 280ms (280ms including waiting). Image size: 150724162 bytes.
+trainticket   13m         Normal    Pulling             pod/ts-route-67c8f8786-7s4c6             Pulling image "codewisdom/ts-route-service:0.0.4"
+trainticket   13m         Normal    Created             pod/ts-basic-547d5d898c-2tzgt            Created container: istio-init
+trainticket   13m         Normal    Pulled              pod/ts-basic-547d5d898c-2tzgt            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Created             pod/ts-train-6fd9dc5c5c-9kfbz            Created container: istio-init
+trainticket   13m         Normal    Pulled              pod/ts-train-6fd9dc5c5c-9kfbz            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Scheduled           pod/ts-train-6fd9dc5c5c-9kfbz            Successfully assigned trainticket/ts-train-6fd9dc5c5c-9kfbz to cluster2-control-plane
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-basic                      Scaled up replica set ts-basic-547d5d898c from 0 to 1
+trainticket   13m         Normal    Pulled              pod/ts-travel-mongo-54fb6bd555-7mt28     Container image "mongo:4.0" already present on machine
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-travel2                    Scaled up replica set ts-travel2-86bd7c7c67 from 0 to 1
+trainticket   13m         Normal    Scheduled           pod/ts-travel-mongo-54fb6bd555-7mt28     Successfully assigned trainticket/ts-travel-mongo-54fb6bd555-7mt28 to cluster2-control-plane
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-station-mongo              Scaled up replica set ts-station-mongo-9b987c6cc from 0 to 1
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-station-mongo-9b987c6cc    Created pod: ts-station-mongo-9b987c6cc-qdjzw
+trainticket   13m         Normal    Started             pod/ts-train-6fd9dc5c5c-9kfbz            Started container istio-init
+trainticket   13m         Normal    Created             pod/ts-station-mongo-9b987c6cc-qdjzw     Created container: ts-station-mongo
+trainticket   13m         Normal    Pulled              pod/ts-travel2-86bd7c7c67-ttvj2          Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Created             pod/ts-travel2-86bd7c7c67-ttvj2          Created container: istio-init
+trainticket   13m         Warning   Unhealthy           pod/ts-price-6c47f9cff4-kmzzk            Startup probe failed: Get "http://10.244.0.174:15021/healthz/ready": dial tcp 10.244.0.174:15021: connect: connection refused
+trainticket   13m         Normal    Started             pod/ts-basic-547d5d898c-2tzgt            Started container istio-init
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-travel-mongo-54fb6bd555    Created pod: ts-travel-mongo-54fb6bd555-7mt28
+trainticket   13m         Normal    Pulled              pod/ts-station-mongo-9b987c6cc-qdjzw     Container image "mongo:4.0" already present on machine
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-travel-mongo               Scaled up replica set ts-travel-mongo-54fb6bd555 from 0 to 1
+trainticket   13m         Normal    Scheduled           pod/ts-station-mongo-9b987c6cc-qdjzw     Successfully assigned trainticket/ts-station-mongo-9b987c6cc-qdjzw to cluster2-control-plane
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-travel2-86bd7c7c67         Created pod: ts-travel2-86bd7c7c67-ttvj2
+trainticket   13m         Normal    Scheduled           pod/ts-travel2-86bd7c7c67-ttvj2          Successfully assigned trainticket/ts-travel2-86bd7c7c67-ttvj2 to cluster2-control-plane
+trainticket   13m         Normal    Pulled              pod/ts-basic-547d5d898c-2tzgt            Successfully pulled image "codewisdom/ts-basic-service:0.0.4" in 296ms (296ms including waiting). Image size: 147590857 bytes.
+trainticket   13m         Normal    Pulling             pod/ts-basic-547d5d898c-2tzgt            Pulling image "codewisdom/ts-basic-service:0.0.4"
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-travel-plan                Scaled up replica set ts-travel-plan-6b75466f77 from 0 to 1
+trainticket   13m         Normal    Started             pod/ts-basic-547d5d898c-2tzgt            Started container ts-basic
+trainticket   13m         Normal    Pulling             pod/ts-train-6fd9dc5c5c-9kfbz            Pulling image "codewisdom/ts-train-service:0.0.4"
+trainticket   13m         Normal    Pulled              pod/ts-train-6fd9dc5c5c-9kfbz            Successfully pulled image "codewisdom/ts-train-service:0.0.4" in 346ms (639ms including waiting). Image size: 150719167 bytes.
+trainticket   13m         Normal    Created             pod/ts-train-6fd9dc5c5c-9kfbz            Created container: ts-train
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-travel-plan-6b75466f77     Created pod: ts-travel-plan-6b75466f77-gxdp8
+trainticket   13m         Normal    Started             pod/ts-train-6fd9dc5c5c-9kfbz            Started container ts-train
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-auth-7f579464f5            Created pod: ts-auth-7f579464f5-x9kkn
+trainticket   13m         Normal    Pulled              pod/ts-basic-547d5d898c-2tzgt            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Created             pod/ts-basic-547d5d898c-2tzgt            Created container: istio-proxy
+trainticket   13m         Normal    Started             pod/ts-basic-547d5d898c-2tzgt            Started container istio-proxy
+trainticket   13m         Normal    Created             pod/ts-basic-547d5d898c-2tzgt            Created container: ts-basic
+trainticket   13m         Normal    Created             pod/ts-travel-mongo-54fb6bd555-7mt28     Created container: ts-travel-mongo
+trainticket   13m         Normal    Scheduled           pod/ts-travel-8c844df49-lwjmv            Successfully assigned trainticket/ts-travel-8c844df49-lwjmv to cluster2-control-plane
+trainticket   13m         Warning   Unhealthy           pod/ts-route-67c8f8786-7s4c6             Startup probe failed: Get "http://10.244.0.175:15021/healthz/ready": dial tcp 10.244.0.175:15021: connect: connection refused
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-travel                     Scaled up replica set ts-travel-8c844df49 from 0 to 1
+trainticket   13m         Normal    Scheduled           pod/ts-travel-plan-6b75466f77-gxdp8      Successfully assigned trainticket/ts-travel-plan-6b75466f77-gxdp8 to cluster2-control-plane
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-auth                       Scaled up replica set ts-auth-7f579464f5 from 0 to 1
+trainticket   13m         Normal    Started             pod/ts-station-mongo-9b987c6cc-qdjzw     Started container ts-station-mongo
+trainticket   13m         Normal    Scheduled           pod/ts-auth-7f579464f5-x9kkn             Successfully assigned trainticket/ts-auth-7f579464f5-x9kkn to cluster2-control-plane
+trainticket   13m         Normal    Started             pod/ts-travel2-86bd7c7c67-ttvj2          Started container istio-init
+trainticket   13m         Normal    Pulled              pod/ts-auth-7f579464f5-x9kkn             Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Started             pod/ts-travel-mongo-54fb6bd555-7mt28     Started container ts-travel-mongo
+trainticket   13m         Normal    Pulled              pod/ts-train-6fd9dc5c5c-9kfbz            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-travel-8c844df49           Created pod: ts-travel-8c844df49-lwjmv
+trainticket   13m         Normal    Created             pod/ts-auth-7f579464f5-x9kkn             Created container: istio-init
+trainticket   13m         Normal    Created             pod/ts-train-6fd9dc5c5c-9kfbz            Created container: istio-proxy
+trainticket   13m         Normal    Created             pod/ts-travel-8c844df49-lwjmv            Created container: istio-init
+trainticket   13m         Normal    Pulling             pod/ts-travel2-86bd7c7c67-ttvj2          Pulling image "codewisdom/ts-travel2-service:0.0.4"
+trainticket   13m         Normal    Started             pod/ts-train-6fd9dc5c5c-9kfbz            Started container istio-proxy
+trainticket   13m         Normal    Pulled              pod/ts-travel-plan-6b75466f77-gxdp8      Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-route-plan-884d95bc6       Created pod: ts-route-plan-884d95bc6-cpnmm
+trainticket   13m         Normal    Created             pod/ts-route-plan-884d95bc6-cpnmm        Created container: istio-init
+trainticket   13m         Normal    Pulled              pod/ts-travel2-86bd7c7c67-ttvj2          Successfully pulled image "codewisdom/ts-travel2-service:0.0.4" in 283ms (283ms including waiting). Image size: 150751386 bytes.
+trainticket   13m         Normal    Pulled              pod/ts-route-plan-884d95bc6-cpnmm        Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-route-plan                 Scaled up replica set ts-route-plan-884d95bc6 from 0 to 1
+trainticket   13m         Normal    Scheduled           pod/ts-route-plan-884d95bc6-cpnmm        Successfully assigned trainticket/ts-route-plan-884d95bc6-cpnmm to cluster2-control-plane
+trainticket   13m         Normal    Created             pod/ts-travel2-86bd7c7c67-ttvj2          Created container: ts-travel2
+trainticket   13m         Normal    Created             pod/ts-travel-plan-6b75466f77-gxdp8      Created container: istio-init
+trainticket   13m         Normal    Started             pod/ts-travel2-86bd7c7c67-ttvj2          Started container ts-travel2
+trainticket   13m         Normal    Pulled              pod/ts-travel2-86bd7c7c67-ttvj2          Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Started             pod/ts-travel-plan-6b75466f77-gxdp8      Started container istio-init
+trainticket   13m         Normal    Created             pod/ts-travel2-86bd7c7c67-ttvj2          Created container: istio-proxy
+trainticket   13m         Normal    Started             pod/ts-travel-8c844df49-lwjmv            Started container istio-init
+trainticket   13m         Normal    Started             pod/ts-auth-7f579464f5-x9kkn             Started container istio-init
+trainticket   13m         Normal    Pulled              pod/ts-travel-8c844df49-lwjmv            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Created             pod/ts-auth-7f579464f5-x9kkn             Created container: ts-auth
+trainticket   13m         Normal    Created             pod/ts-travel2-mongo-5c84bcfb97-dkfps    Created container: ts-travel2-mongo
+trainticket   13m         Normal    Pulling             pod/ts-auth-7f579464f5-x9kkn             Pulling image "codewisdom/ts-auth-service:0.0.4"
+trainticket   13m         Normal    Pulled              pod/ts-auth-7f579464f5-x9kkn             Successfully pulled image "codewisdom/ts-auth-service:0.0.4" in 296ms (602ms including waiting). Image size: 150735155 bytes.
+trainticket   13m         Warning   Unhealthy           pod/ts-train-6fd9dc5c5c-9kfbz            Startup probe failed: Get "http://10.244.0.177:15021/healthz/ready": dial tcp 10.244.0.177:15021: connect: connection refused
+trainticket   13m         Normal    Started             pod/ts-travel2-86bd7c7c67-ttvj2          Started container istio-proxy
+trainticket   13m         Normal    Scheduled           pod/ts-travel2-mongo-5c84bcfb97-dkfps    Successfully assigned trainticket/ts-travel2-mongo-5c84bcfb97-dkfps to cluster2-control-plane
+trainticket   13m         Normal    Pulled              pod/ts-travel2-mongo-5c84bcfb97-dkfps    Container image "mongo:4.0" already present on machine
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-travel2-mongo              Scaled up replica set ts-travel2-mongo-5c84bcfb97 from 0 to 1
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-travel2-mongo-5c84bcfb97   Created pod: ts-travel2-mongo-5c84bcfb97-dkfps
+trainticket   13m         Warning   Unhealthy           pod/ts-basic-547d5d898c-2tzgt            Startup probe failed: Get "http://10.244.0.178:15021/healthz/ready": dial tcp 10.244.0.178:15021: connect: connection refused
+trainticket   13m         Normal    Started             pod/ts-route-plan-884d95bc6-cpnmm        Started container istio-init
+trainticket   13m         Normal    Pulling             pod/ts-travel-plan-6b75466f77-gxdp8      Pulling image "codewisdom/ts-travel-plan-service:0.0.4"
+trainticket   13m         Normal    Pulled              pod/ts-travel-plan-6b75466f77-gxdp8      Successfully pulled image "codewisdom/ts-travel-plan-service:0.0.4" in 315ms (315ms including waiting). Image size: 147602678 bytes.
+trainticket   13m         Normal    Created             pod/ts-travel-plan-6b75466f77-gxdp8      Created container: ts-travel-plan
+trainticket   13m         Normal    Started             pod/ts-travel-plan-6b75466f77-gxdp8      Started container ts-travel-plan
+trainticket   13m         Normal    Pulled              pod/ts-travel-plan-6b75466f77-gxdp8      Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Created             pod/ts-travel-plan-6b75466f77-gxdp8      Created container: istio-proxy
+trainticket   13m         Normal    Started             pod/ts-travel-plan-6b75466f77-gxdp8      Started container istio-proxy
+trainticket   13m         Normal    Scheduled           pod/ts-price-mongo-84c7c4fcc-hbvt5       Successfully assigned trainticket/ts-price-mongo-84c7c4fcc-hbvt5 to cluster2-control-plane
+trainticket   13m         Normal    Started             pod/ts-travel2-mongo-5c84bcfb97-dkfps    Started container ts-travel2-mongo
+trainticket   13m         Normal    Created             pod/ts-route-plan-884d95bc6-cpnmm        Created container: istio-proxy
+trainticket   13m         Normal    Pulled              pod/ts-route-plan-884d95bc6-cpnmm        Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Started             pod/ts-route-plan-884d95bc6-cpnmm        Started container ts-route-plan
+trainticket   13m         Normal    Created             pod/ts-travel-8c844df49-lwjmv            Created container: ts-travel
+trainticket   13m         Normal    Pulled              pod/ts-travel-8c844df49-lwjmv            Successfully pulled image "codewisdom/ts-travel-service:0.0.4" in 330ms (647ms including waiting). Image size: 150749795 bytes.
+trainticket   13m         Normal    Pulling             pod/ts-travel-8c844df49-lwjmv            Pulling image "codewisdom/ts-travel-service:0.0.4"
+trainticket   13m         Normal    Started             pod/ts-auth-7f579464f5-x9kkn             Started container istio-proxy
+trainticket   13m         Normal    Created             pod/ts-auth-7f579464f5-x9kkn             Created container: istio-proxy
+trainticket   13m         Normal    Pulled              pod/ts-auth-7f579464f5-x9kkn             Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Started             pod/ts-auth-7f579464f5-x9kkn             Started container ts-auth
+trainticket   13m         Normal    Created             pod/ts-route-plan-884d95bc6-cpnmm        Created container: ts-route-plan
+trainticket   13m         Normal    Pulled              pod/ts-route-plan-884d95bc6-cpnmm        Successfully pulled image "codewisdom/ts-route-plan-service:0.0.4" in 323ms (324ms including waiting). Image size: 147600731 bytes.
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-price-mongo                Scaled up replica set ts-price-mongo-84c7c4fcc from 0 to 1
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-price-mongo-84c7c4fcc      Created pod: ts-price-mongo-84c7c4fcc-hbvt5
+trainticket   13m         Normal    Pulling             pod/ts-route-plan-884d95bc6-cpnmm        Pulling image "codewisdom/ts-route-plan-service:0.0.4"
+trainticket   13m         Normal    Created             pod/ts-price-mongo-84c7c4fcc-hbvt5       Created container: ts-price-mongo
+trainticket   13m         Normal    Pulled              pod/ts-price-mongo-84c7c4fcc-hbvt5       Container image "mongo:4.0" already present on machine
+trainticket   13m         Normal    Started             pod/ts-travel-8c844df49-lwjmv            Started container istio-proxy
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-station-899c578cf          Created pod: ts-station-899c578cf-4vhs7
+trainticket   13m         Warning   Unhealthy           pod/ts-travel2-86bd7c7c67-ttvj2          Startup probe failed: Get "http://10.244.0.180:15021/healthz/ready": dial tcp 10.244.0.180:15021: connect: connection refused
+trainticket   13m         Normal    Started             pod/ts-travel-8c844df49-lwjmv            Started container ts-travel
+trainticket   13m         Normal    Started             pod/ts-route-plan-884d95bc6-cpnmm        Started container istio-proxy
+trainticket   13m         Normal    SuccessfulCreate    replicaset/ts-ticketinfo-655f46f6c5      Created pod: ts-ticketinfo-655f46f6c5-h4rrk
+trainticket   13m         Warning   Unhealthy           pod/ts-travel-plan-6b75466f77-gxdp8      Startup probe failed: Get "http://10.244.0.183:15021/healthz/ready": dial tcp 10.244.0.183:15021: connect: connection refused
+trainticket   13m         Normal    Created             pod/ts-travel-8c844df49-lwjmv            Created container: istio-proxy
+trainticket   13m         Normal    Scheduled           pod/ts-ticketinfo-655f46f6c5-h4rrk       Successfully assigned trainticket/ts-ticketinfo-655f46f6c5-h4rrk to cluster2-control-plane
+trainticket   13m         Normal    Pulled              pod/ts-travel-8c844df49-lwjmv            Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Started             pod/ts-price-mongo-84c7c4fcc-hbvt5       Started container ts-price-mongo
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-station                    Scaled up replica set ts-station-899c578cf from 0 to 1
+trainticket   13m         Normal    ScalingReplicaSet   deployment/ts-ticketinfo                 Scaled up replica set ts-ticketinfo-655f46f6c5 from 0 to 1
+trainticket   13m         Warning   Unhealthy           pod/ts-auth-7f579464f5-x9kkn             Startup probe failed: Get "http://10.244.0.182:15021/healthz/ready": dial tcp 10.244.0.182:15021: connect: connection refused
+trainticket   13m         Normal    Scheduled           pod/ts-station-899c578cf-4vhs7           Successfully assigned trainticket/ts-station-899c578cf-4vhs7 to cluster2-control-plane
+trainticket   13m         Normal    Pulled              pod/ts-station-899c578cf-4vhs7           Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Created             pod/ts-station-899c578cf-4vhs7           Created container: istio-init
+trainticket   13m         Normal    Started             pod/ts-station-899c578cf-4vhs7           Started container istio-init
+trainticket   13m         Normal    Started             pod/ts-ticketinfo-655f46f6c5-h4rrk       Started container istio-init
+trainticket   13m         Normal    Created             pod/ts-ticketinfo-655f46f6c5-h4rrk       Created container: istio-init
+trainticket   13m         Normal    Pulled              pod/ts-ticketinfo-655f46f6c5-h4rrk       Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Pulling             pod/ts-station-899c578cf-4vhs7           Pulling image "codewisdom/ts-station-service:0.0.4"
+trainticket   13m         Normal    Started             pod/ts-ticketinfo-655f46f6c5-h4rrk       Started container ts-ticketinfo
+trainticket   13m         Normal    Created             pod/ts-station-899c578cf-4vhs7           Created container: ts-station
+trainticket   13m         Normal    Pulled              pod/ts-station-899c578cf-4vhs7           Successfully pulled image "codewisdom/ts-station-service:0.0.4" in 295ms (621ms including waiting). Image size: 150720695 bytes.
+trainticket   13m         Normal    Pulling             pod/ts-ticketinfo-655f46f6c5-h4rrk       Pulling image "codewisdom/ts-ticketinfo-service:0.0.4"
+trainticket   13m         Warning   Unhealthy           pod/ts-travel-8c844df49-lwjmv            Startup probe failed: Get "http://10.244.0.184:15021/healthz/ready": dial tcp 10.244.0.184:15021: connect: connection refused
+trainticket   13m         Warning   Unhealthy           pod/ts-route-plan-884d95bc6-cpnmm        Startup probe failed: Get "http://10.244.0.185:15021/healthz/ready": dial tcp 10.244.0.185:15021: connect: connection refused
+trainticket   13m         Normal    Created             pod/ts-ticketinfo-655f46f6c5-h4rrk       Created container: istio-proxy
+trainticket   13m         Normal    Pulled              pod/ts-ticketinfo-655f46f6c5-h4rrk       Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Pulled              pod/ts-ticketinfo-655f46f6c5-h4rrk       Successfully pulled image "codewisdom/ts-ticketinfo-service:0.0.4" in 331ms (331ms including waiting). Image size: 147584545 bytes.
+trainticket   13m         Normal    Created             pod/ts-ticketinfo-655f46f6c5-h4rrk       Created container: ts-ticketinfo
+trainticket   13m         Normal    Started             pod/ts-ticketinfo-655f46f6c5-h4rrk       Started container istio-proxy
+trainticket   13m         Normal    Started             pod/ts-station-899c578cf-4vhs7           Started container istio-proxy
+trainticket   13m         Normal    Created             pod/ts-station-899c578cf-4vhs7           Created container: istio-proxy
+trainticket   13m         Normal    Pulled              pod/ts-station-899c578cf-4vhs7           Container image "docker.io/istio/proxyv2:1.22.3" already present on machine
+trainticket   13m         Normal    Started             pod/ts-station-899c578cf-4vhs7           Started container ts-station
+trainticket   13m         Warning   Unhealthy           pod/ts-ticketinfo-655f46f6c5-h4rrk       Startup probe failed: Get "http://10.244.0.189:15021/healthz/ready": dial tcp 10.244.0.189:15021: connect: connection refused
+trainticket   13m         Warning   Unhealthy           pod/ts-station-899c578cf-4vhs7           Startup probe failed: Get "http://10.244.0.188:15021/healthz/ready": dial tcp 10.244.0.188:15021: connect: connection refused
+
+[exit 0]

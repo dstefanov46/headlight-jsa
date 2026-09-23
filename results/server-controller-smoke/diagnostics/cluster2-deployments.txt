@@ -1,0 +1,29 @@
+$ kubectl --context cluster2 get deployments -A -o wide
+NAMESPACE            NAME                                  READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS               IMAGES                                                          SELECTOR
+istio-system         istio-ingressgateway                  1/1     1            1           7h44m   istio-proxy              docker.io/istio/proxyv2:1.22.3                                  app=istio-ingressgateway,istio=ingressgateway
+istio-system         istiod                                1/1     1            1           7h44m   discovery                docker.io/istio/pilot:1.22.3                                    istio=pilot
+kube-system          coredns                               2/2     2            2           7h46m   coredns                  registry.k8s.io/coredns/coredns:v1.11.3                         k8s-app=kube-dns
+kube-system          metrics-server                        1/1     1            1           7h44m   metrics-server           registry.k8s.io/metrics-server/metrics-server:v0.7.2            k8s-app=metrics-server
+local-path-storage   local-path-provisioner                1/1     1            1           7h46m   local-path-provisioner   docker.io/kindest/local-path-provisioner:v20241212-8ac705d0     app=local-path-provisioner
+monitoring           prometheus-kube-prometheus-operator   1/1     1            1           7h18m   kube-prometheus-stack    quay.io/prometheus-operator/prometheus-operator:v0.75.2         app=kube-prometheus-stack-operator,release=prometheus
+monitoring           prometheus-kube-state-metrics         1/1     1            1           7h18m   kube-state-metrics       registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.13.0   app.kubernetes.io/instance=prometheus,app.kubernetes.io/name=kube-state-metrics
+trainticket          ts-auth                               1/1     1            1           13m     ts-auth                  codewisdom/ts-auth-service:0.0.4                                app=ts-auth
+trainticket          ts-auth-mongo                         1/1     1            1           13m     ts-auth-mongo            mongo:4.0                                                       app=ts-auth-mongo
+trainticket          ts-basic                              1/1     1            1           13m     ts-basic                 codewisdom/ts-basic-service:0.0.4                               app=ts-basic
+trainticket          ts-price                              1/1     1            1           13m     ts-price                 codewisdom/ts-price-service:0.0.4                               app=ts-price
+trainticket          ts-price-mongo                        1/1     1            1           13m     ts-price-mongo           mongo:4.0                                                       app=ts-price-mongo
+trainticket          ts-route                              1/1     1            1           13m     ts-route                 codewisdom/ts-route-service:0.0.4                               app=ts-route
+trainticket          ts-route-mongo                        1/1     1            1           13m     ts-route-mongo           mongo:4.0                                                       app=ts-route-mongo
+trainticket          ts-route-plan                         1/1     1            1           13m     ts-route-plan            codewisdom/ts-route-plan-service:0.0.4                          app=ts-route-plan
+trainticket          ts-station                            1/1     1            1           13m     ts-station               codewisdom/ts-station-service:0.0.4                             app=ts-station
+trainticket          ts-station-mongo                      1/1     1            1           13m     ts-station-mongo         mongo:4.0                                                       app=ts-station-mongo
+trainticket          ts-ticketinfo                         1/1     1            1           13m     ts-ticketinfo            codewisdom/ts-ticketinfo-service:0.0.4                          app=ts-ticketinfo
+trainticket          ts-train                              1/1     1            1           13m     ts-train                 codewisdom/ts-train-service:0.0.4                               app=ts-train
+trainticket          ts-train-mongo                        1/1     1            1           13m     ts-train-mongo           mongo:4.0                                                       app=ts-train-mongo
+trainticket          ts-travel                             1/1     1            1           13m     ts-travel                codewisdom/ts-travel-service:0.0.4                              app=ts-travel
+trainticket          ts-travel-mongo                       1/1     1            1           13m     ts-travel-mongo          mongo:4.0                                                       app=ts-travel-mongo
+trainticket          ts-travel-plan                        1/1     1            1           13m     ts-travel-plan           codewisdom/ts-travel-plan-service:0.0.4                         app=ts-travel-plan
+trainticket          ts-travel2                            1/1     1            1           13m     ts-travel2               codewisdom/ts-travel2-service:0.0.4                             app=ts-travel2
+trainticket          ts-travel2-mongo                      1/1     1            1           13m     ts-travel2-mongo         mongo:4.0                                                       app=ts-travel2-mongo
+
+[exit 0]

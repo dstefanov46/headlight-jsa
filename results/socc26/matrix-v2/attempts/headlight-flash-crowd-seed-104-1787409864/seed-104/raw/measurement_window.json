@@ -1,0 +1,10 @@
+{
+  "locust_started_at_unix": 1787410157,
+  "started_at_unix": 1787410637,
+  "finished_at_unix": 1787411837,
+  "locust_finished_at_unix": 1787411843,
+  "warmup_seconds": 480,
+  "measurement_seconds": 1200,
+  "locust_run_seconds": 1680,
+  "cooldown_seconds": 60
+}

@@ -1,0 +1,505 @@
+2026-08-17T12:58:23.872537+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-17T12:58:24.285402+00:00 testbed preflight passed
+2026-08-17T12:58:24.285599+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-17T12:58:24.875034+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-17T13:03:52.349126+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-17T13:09:26.265927+00:00 expected relative capacity knee reached: P95 520.81ms exceeds 2x the baseline 258.40ms
+2026-08-17T13:09:28.613454+00:00 running qualification controller=threshold users=2 seed=11
+2026-08-17T13:23:06.013088+00:00 campaign failed stage=qualification-threshold-starting exit_code=1 error=RuntimeError: command failed (1): bash /home/stefanovaleksandar130/headlight-jsa/ai-module/threshold_controller_setup.sh
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 787, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 591, in run
+    self._run_qualifications()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 583, in _run_qualifications
+    self._execute_manifest(manifest, output)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 423, in _execute_manifest
+    self.execute(manifest, output, self.options.seed, self.options.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1347, in run_one_seed
+    install_controller(manifest, seed_dir)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 633, in install_controller
+    run_cmd(["bash", str(setup)], seed_dir / "logs" / "controller-setup.log", env=env, cwd=setup.parent)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 356, in run_cmd
+    raise RuntimeError(f"command failed ({completed.returncode}): {' '.join(args)}")
+RuntimeError: command failed (1): bash /home/stefanovaleksandar130/headlight-jsa/ai-module/threshold_controller_setup.sh
+2026-08-17T13:23:08.259998+00:00 campaign status persisted success=False exit_code=1
+2026-08-18T20:15:51.496462+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-18T20:15:52.019335+00:00 campaign failed stage=preflight exit_code=1 error=PreflightFailure: missing Prometheus service prometheus-kube-prometheus-prometheus.monitoring in cluster2; run HEADLIGHT_KUBECONFIG=/root/headlight/.kube/headlight-testbed.config ./experiments/install_prometheus_monitoring.sh
+Error from server (NotFound): namespaces "monitoring" not found
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 784, in main
+    preflight["monitoring"] = preflight_monitoring()
+                              ~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 240, in preflight_monitoring
+    raise PreflightFailure(
+    ...<4 lines>...
+    )
+PreflightFailure: missing Prometheus service prometheus-kube-prometheus-prometheus.monitoring in cluster2; run HEADLIGHT_KUBECONFIG=/root/headlight/.kube/headlight-testbed.config ./experiments/install_prometheus_monitoring.sh
+Error from server (NotFound): namespaces "monitoring" not found
+2026-08-18T20:15:53.853120+00:00 campaign status persisted success=False exit_code=1
+2026-08-18T20:25:10.857503+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-18T20:25:11.357052+00:00 campaign failed stage=preflight exit_code=1 error=PreflightFailure: missing Prometheus service prometheus-kube-prometheus-prometheus.monitoring in cluster2; run HEADLIGHT_KUBECONFIG=/root/headlight/.kube/headlight-testbed.config ./experiments/install_prometheus_monitoring.sh
+Error from server (NotFound): namespaces "monitoring" not found
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 784, in main
+    preflight["monitoring"] = preflight_monitoring()
+                              ~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 240, in preflight_monitoring
+    raise PreflightFailure(
+    ...<4 lines>...
+    )
+PreflightFailure: missing Prometheus service prometheus-kube-prometheus-prometheus.monitoring in cluster2; run HEADLIGHT_KUBECONFIG=/root/headlight/.kube/headlight-testbed.config ./experiments/install_prometheus_monitoring.sh
+Error from server (NotFound): namespaces "monitoring" not found
+2026-08-18T20:25:13.211834+00:00 campaign status persisted success=False exit_code=1
+2026-08-18T20:26:17.998585+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-18T20:26:18.496842+00:00 campaign failed stage=preflight exit_code=1 error=PreflightFailure: missing Prometheus service prometheus-kube-prometheus-prometheus.monitoring in cluster2; run HEADLIGHT_KUBECONFIG=/root/headlight/.kube/headlight-testbed.config ./experiments/install_prometheus_monitoring.sh
+Error from server (NotFound): namespaces "monitoring" not found
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 784, in main
+    preflight["monitoring"] = preflight_monitoring()
+                              ~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 240, in preflight_monitoring
+    raise PreflightFailure(
+    ...<4 lines>...
+    )
+PreflightFailure: missing Prometheus service prometheus-kube-prometheus-prometheus.monitoring in cluster2; run HEADLIGHT_KUBECONFIG=/root/headlight/.kube/headlight-testbed.config ./experiments/install_prometheus_monitoring.sh
+Error from server (NotFound): namespaces "monitoring" not found
+2026-08-18T20:26:20.314377+00:00 campaign status persisted success=False exit_code=1
+2026-08-18T20:27:58.365113+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-18T20:27:58.846810+00:00 testbed preflight passed
+2026-08-18T20:27:58.846998+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-18T20:27:59.675633+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T20:35:27.921347+00:00 campaign failed stage=pilot-2-starting exit_code=1 error=BundleQualityError: /home/stefanovaleksandar130/headlight-jsa/results/server-controller-smoke/pilots/2-users/seed-11: request telemetry does not span the expected duration
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 787, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 590, in run
+    self._run_pilots()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 487, in _run_pilots
+    record = self._run_pilot(users, baseline_p95)
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 459, in _run_pilot
+    self._execute_manifest(manifest, output)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 423, in _execute_manifest
+    self.execute(manifest, output, self.options.seed, self.options.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1440, in run_one_seed
+    validate_seed_bundle(seed_dir, dry_run, manifest)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1106, in validate_seed_bundle
+    validate_bundle(seed_dir, manifest, dry_run=dry_run)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/lib/quality.py", line 363, in validate_bundle
+    raise BundleQualityError(seed_dir, issues)
+experiments.lib.quality.BundleQualityError: /home/stefanovaleksandar130/headlight-jsa/results/server-controller-smoke/pilots/2-users/seed-11: request telemetry does not span the expected duration
+2026-08-18T20:35:30.083050+00:00 campaign status persisted success=False exit_code=1
+2026-08-18T20:39:41.725403+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-18T20:39:42.247558+00:00 testbed preflight passed
+2026-08-18T20:39:42.247766+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-18T20:39:43.056218+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T20:45:17.983400+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T20:52:24.692908+00:00 running capacity pilot users=6 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T20:57:57.471858+00:00 expected relative capacity knee reached: P95 1274.28ms exceeds the 1000ms SLA
+2026-08-18T20:57:59.061771+00:00 campaign failed stage=pilot-6-complete exit_code=1 error=PermissionError: [Errno 13] Permission denied: '/home/stefanovaleksandar130/headlight-jsa/results/server-controller-smoke/capacity-contract.json'
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 787, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 590, in run
+    self._run_pilots()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 556, in _run_pilots
+    write_capacity_contract(self.options.output_dir / "capacity-contract.json", contract)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/lib/capacity_contract.py", line 145, in write_capacity_contract
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 557, in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_abc.py", line 651, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 539, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/home/stefanovaleksandar130/headlight-jsa/results/server-controller-smoke/capacity-contract.json'
+2026-08-18T20:58:01.706376+00:00 campaign status persisted success=False exit_code=1
+2026-08-18T20:59:24.873483+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-18T20:59:25.379247+00:00 testbed preflight passed
+2026-08-18T20:59:25.379434+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-18T20:59:26.175763+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T20:59:41.069110+00:00 campaign failed stage=pilot-2-starting exit_code=130 error=InterruptedError: received SIGINT
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 787, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 590, in run
+    self._run_pilots()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 487, in _run_pilots
+    record = self._run_pilot(users, baseline_p95)
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 459, in _run_pilot
+    self._execute_manifest(manifest, output)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 423, in _execute_manifest
+    self.execute(manifest, output, self.options.seed, self.options.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1343, in run_one_seed
+    reset_state(manifest, seed_dir)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 476, in reset_state
+    run_cmd(
+    ~~~~~~~^
+        [
+        ^
+    ...<11 lines>...
+        check=False,
+        ^^^^^^^^^^^^
+    )
+    ^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 335, in run_cmd
+    for chunk in process.stdout:
+                 ^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 767, in handle_signal
+    raise InterruptedError(f"received {interrupted['signal']}")
+InterruptedError: received SIGINT
+2026-08-18T20:59:43.646121+00:00 campaign status persisted success=False exit_code=130
+2026-08-18T21:00:50.615856+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-18T21:00:51.130000+00:00 testbed preflight passed
+2026-08-18T21:00:51.130196+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-18T21:00:51.949381+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T21:04:55.503622+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-18T21:04:55.998341+00:00 testbed preflight passed
+2026-08-18T21:04:55.998639+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-18T21:04:56.821860+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T21:04:58.317306+00:00 campaign failed stage=pilot-2-starting exit_code=1 error=RuntimeError: command failed (1): /home/stefanovaleksandar130/headlight-jsa/experiments/deploy_minimal_trainticket.sh
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 787, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 590, in run
+    self._run_pilots()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 487, in _run_pilots
+    record = self._run_pilot(users, baseline_p95)
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 459, in _run_pilot
+    self._execute_manifest(manifest, output)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 423, in _execute_manifest
+    self.execute(manifest, output, self.options.seed, self.options.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1344, in run_one_seed
+    deploy_workload(manifest, seed_dir)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 540, in deploy_workload
+    run_cmd(
+    ~~~~~~~^
+        [str(REPO_ROOT / "experiments" / "deploy_minimal_trainticket.sh")],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+        },
+        ^^
+    )
+    ^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 356, in run_cmd
+    raise RuntimeError(f"command failed ({completed.returncode}): {' '.join(args)}")
+RuntimeError: command failed (1): /home/stefanovaleksandar130/headlight-jsa/experiments/deploy_minimal_trainticket.sh
+2026-08-18T21:05:01.638388+00:00 campaign status persisted success=False exit_code=1
+2026-08-18T21:10:32.516297+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T21:16:08.217672+00:00 running capacity pilot users=6 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T21:21:44.794592+00:00 expected relative capacity knee reached: P95 1132.21ms exceeds the 1000ms SLA
+2026-08-18T21:21:46.439099+00:00 campaign failed stage=pilot-6-complete exit_code=1 error=PermissionError: [Errno 13] Permission denied: '/home/stefanovaleksandar130/headlight-jsa/results/capacity-qualification/capacity-contract.json'
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 787, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 590, in run
+    self._run_pilots()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 558, in _run_pilots
+    write_capacity_contract(contract_path_from_env(), contract)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/lib/capacity_contract.py", line 145, in write_capacity_contract
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 557, in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_abc.py", line 651, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 539, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/home/stefanovaleksandar130/headlight-jsa/results/capacity-qualification/capacity-contract.json'
+2026-08-18T21:21:50.045635+00:00 campaign status persisted success=False exit_code=1
+2026-08-18T21:36:57.428005+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-18T21:36:57.937082+00:00 testbed preflight passed
+2026-08-18T21:36:57.937273+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-18T21:36:58.764574+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T21:36:58.776706+00:00 reusing validated capacity pilot users=2 seed=11
+2026-08-18T21:36:59.585704+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T21:36:59.597842+00:00 reusing validated capacity pilot users=4 seed=11
+2026-08-18T21:37:00.399572+00:00 running capacity pilot users=6 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-18T21:37:00.411767+00:00 reusing validated capacity pilot users=6 seed=11
+2026-08-18T21:37:00.411905+00:00 expected relative capacity knee reached: P95 1132.21ms exceeds the 1000ms SLA
+2026-08-18T21:37:03.613094+00:00 running qualification controller=threshold users=4 seed=11
+2026-08-18T21:50:33.591012+00:00 campaign failed stage=qualification-threshold-starting exit_code=1 error=RuntimeError: command failed (1): /home/stefanovaleksandar130/headlight-jsa/experiments/deploy_minimal_trainticket.sh
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 833, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 631, in run
+    self._run_qualifications()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 623, in _run_qualifications
+    self._execute_manifest(manifest, output)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 421, in _execute_manifest
+    self.execute(manifest, output, self.options.seed, self.options.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1344, in run_one_seed
+    deploy_workload(manifest, seed_dir)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 540, in deploy_workload
+    run_cmd(
+    ~~~~~~~^
+        [str(REPO_ROOT / "experiments" / "deploy_minimal_trainticket.sh")],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+        },
+        ^^
+    )
+    ^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 356, in run_cmd
+    raise RuntimeError(f"command failed ({completed.returncode}): {' '.join(args)}")
+RuntimeError: command failed (1): /home/stefanovaleksandar130/headlight-jsa/experiments/deploy_minimal_trainticket.sh
+2026-08-18T21:50:36.599470+00:00 campaign status persisted success=False exit_code=1
+2026-08-19T11:09:59.177253+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-19T11:09:59.593446+00:00 campaign failed stage=preflight exit_code=1 error=PreflightFailure: missing Prometheus service prometheus-kube-prometheus-prometheus.monitoring in cluster2; run HEADLIGHT_KUBECONFIG=/root/headlight/.kube/headlight-testbed.config ./experiments/install_prometheus_monitoring.sh
+Error from server (NotFound): namespaces "monitoring" not found
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 830, in main
+    preflight["monitoring"] = preflight_monitoring()
+                              ~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 241, in preflight_monitoring
+    raise PreflightFailure(
+    ...<4 lines>...
+    )
+PreflightFailure: missing Prometheus service prometheus-kube-prometheus-prometheus.monitoring in cluster2; run HEADLIGHT_KUBECONFIG=/root/headlight/.kube/headlight-testbed.config ./experiments/install_prometheus_monitoring.sh
+Error from server (NotFound): namespaces "monitoring" not found
+2026-08-19T11:10:01.176474+00:00 campaign status persisted success=False exit_code=1
+2026-08-19T11:11:58.227117+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-19T11:11:58.643117+00:00 testbed preflight passed
+2026-08-19T11:11:58.643272+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-19T11:11:59.245140+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T11:11:59.260919+00:00 reusing validated capacity pilot users=2 seed=11
+2026-08-19T11:11:59.834983+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T11:11:59.866012+00:00 reusing validated capacity pilot users=4 seed=11
+2026-08-19T11:12:00.453882+00:00 running capacity pilot users=6 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T11:12:00.469990+00:00 reusing validated capacity pilot users=6 seed=11
+2026-08-19T11:12:00.470119+00:00 expected relative capacity knee reached: P95 1132.21ms exceeds the 1000ms SLA
+2026-08-19T11:12:01.617831+00:00 campaign failed stage=pilot-6-starting exit_code=1 error=PermissionError: [Errno 13] Permission denied: '/home/stefanovaleksandar130/headlight-jsa/results/server-controller-smoke/capacity-contract.json'
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 833, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 630, in run
+    self._run_pilots()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 596, in _run_pilots
+    write_capacity_contract(self.options.output_dir / "capacity-contract.json", contract)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/lib/capacity_contract.py", line 145, in write_capacity_contract
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 557, in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_abc.py", line 651, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 539, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/home/stefanovaleksandar130/headlight-jsa/results/server-controller-smoke/capacity-contract.json'
+2026-08-19T11:12:03.220248+00:00 campaign status persisted success=False exit_code=1
+2026-08-19T11:14:09.232636+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-19T11:14:09.639614+00:00 testbed preflight passed
+2026-08-19T11:14:09.639788+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-19T11:14:10.217403+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T11:14:10.226216+00:00 reusing validated capacity pilot users=2 seed=11
+2026-08-19T11:14:10.804261+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T11:14:10.813162+00:00 reusing validated capacity pilot users=4 seed=11
+2026-08-19T11:14:11.390056+00:00 running capacity pilot users=6 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T11:14:11.398836+00:00 reusing validated capacity pilot users=6 seed=11
+2026-08-19T11:14:11.398953+00:00 expected relative capacity knee reached: P95 1132.21ms exceeds the 1000ms SLA
+2026-08-19T11:14:13.685077+00:00 running qualification controller=threshold users=4 seed=11
+2026-08-19T11:24:28.116944+00:00 campaign failed stage=qualification-threshold-starting exit_code=1 error=RuntimeError: command failed (1): /home/stefanovaleksandar130/headlight-jsa/experiments/deploy_minimal_trainticket.sh
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 833, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 631, in run
+    self._run_qualifications()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 623, in _run_qualifications
+    self._execute_manifest(manifest, output)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 421, in _execute_manifest
+    self.execute(manifest, output, self.options.seed, self.options.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1344, in run_one_seed
+    deploy_workload(manifest, seed_dir)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 540, in deploy_workload
+    run_cmd(
+    ~~~~~~~^
+        [str(REPO_ROOT / "experiments" / "deploy_minimal_trainticket.sh")],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+        },
+        ^^
+    )
+    ^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 356, in run_cmd
+    raise RuntimeError(f"command failed ({completed.returncode}): {' '.join(args)}")
+RuntimeError: command failed (1): /home/stefanovaleksandar130/headlight-jsa/experiments/deploy_minimal_trainticket.sh
+2026-08-19T11:24:29.874496+00:00 campaign status persisted success=False exit_code=1
+2026-08-19T11:34:55.840618+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-19T11:34:56.257794+00:00 testbed preflight passed
+2026-08-19T11:34:56.257941+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-19T11:34:56.851113+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T11:34:56.860253+00:00 reusing validated capacity pilot users=2 seed=11
+2026-08-19T11:34:57.455859+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T11:34:57.464813+00:00 reusing validated capacity pilot users=4 seed=11
+2026-08-19T11:34:58.082889+00:00 running capacity pilot users=6 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T11:34:58.092325+00:00 reusing validated capacity pilot users=6 seed=11
+2026-08-19T11:34:58.092438+00:00 expected relative capacity knee reached: P95 1132.21ms exceeds the 1000ms SLA
+2026-08-19T11:35:00.419587+00:00 running qualification controller=threshold users=4 seed=11
+2026-08-19T11:40:34.012205+00:00 campaign failed stage=qualification-threshold-starting exit_code=1 error=BundleQualityError: /home/stefanovaleksandar130/headlight-jsa/results/server-controller-smoke/qualification/threshold/seed-11: request telemetry does not span the expected duration
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 833, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 631, in run
+    self._run_qualifications()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 623, in _run_qualifications
+    self._execute_manifest(manifest, output)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 421, in _execute_manifest
+    self.execute(manifest, output, self.options.seed, self.options.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1440, in run_one_seed
+    validate_seed_bundle(seed_dir, dry_run, manifest)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1106, in validate_seed_bundle
+    validate_bundle(seed_dir, manifest, dry_run=dry_run)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/lib/quality.py", line 363, in validate_bundle
+    raise BundleQualityError(seed_dir, issues)
+experiments.lib.quality.BundleQualityError: /home/stefanovaleksandar130/headlight-jsa/results/server-controller-smoke/qualification/threshold/seed-11: request telemetry does not span the expected duration
+2026-08-19T11:40:36.044002+00:00 campaign status persisted success=False exit_code=1
+2026-08-19T12:01:43.507132+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-19T12:01:43.919558+00:00 testbed preflight passed
+2026-08-19T12:01:43.919746+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-19T12:01:44.480508+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T12:01:44.489344+00:00 reusing validated capacity pilot users=2 seed=11
+2026-08-19T12:01:45.063744+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T12:01:45.074109+00:00 reusing validated capacity pilot users=4 seed=11
+2026-08-19T12:01:45.666207+00:00 running capacity pilot users=6 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T12:01:45.675497+00:00 reusing validated capacity pilot users=6 seed=11
+2026-08-19T12:01:45.675615+00:00 expected relative capacity knee reached: P95 1132.21ms exceeds the 1000ms SLA
+2026-08-19T12:01:48.040826+00:00 running qualification controller=threshold users=4 seed=11
+2026-08-19T12:07:54.065521+00:00 running qualification controller=lstm users=4 seed=11
+2026-08-19T12:07:54.633944+00:00 campaign failed stage=qualification-lstm-starting exit_code=1 error=RuntimeError: command failed (1): /usr/bin/python3 /home/stefanovaleksandar130/headlight-jsa/ai-module/ai-module/validate_model_bundle.py --bundle /home/stefanovaleksandar130/headlight-jsa/results/calibration/lstm-bundle --service-profile /home/stefanovaleksandar130/headlight-jsa/ai-module/configs/service_profiles/advanced-ticket.json --controller lstm --policy-config /home/stefanovaleksandar130/headlight-jsa/ai-module/configs/policies/research-v3-forecast-policy.json
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 842, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 631, in run
+    self._run_qualifications()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 623, in _run_qualifications
+    self._execute_manifest(manifest, output)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 421, in _execute_manifest
+    self.execute(manifest, output, self.options.seed, self.options.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1340, in run_one_seed
+    validate_frozen_controller_bundle(manifest, seed_dir)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 680, in validate_frozen_controller_bundle
+    run_cmd(
+    ~~~~~~~^
+        [
+        ^
+    ...<11 lines>...
+        seed_dir / "logs" / "bundle-preflight.log",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 356, in run_cmd
+    raise RuntimeError(f"command failed ({completed.returncode}): {' '.join(args)}")
+RuntimeError: command failed (1): /usr/bin/python3 /home/stefanovaleksandar130/headlight-jsa/ai-module/ai-module/validate_model_bundle.py --bundle /home/stefanovaleksandar130/headlight-jsa/results/calibration/lstm-bundle --service-profile /home/stefanovaleksandar130/headlight-jsa/ai-module/configs/service_profiles/advanced-ticket.json --controller lstm --policy-config /home/stefanovaleksandar130/headlight-jsa/ai-module/configs/policies/research-v3-forecast-policy.json
+2026-08-19T12:07:56.765876+00:00 campaign status persisted success=False exit_code=1
+2026-08-19T18:08:36.645726+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-19T18:08:37.139068+00:00 testbed preflight passed
+2026-08-19T18:08:37.139292+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-19T18:08:37.780400+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T18:08:37.789740+00:00 reusing validated capacity pilot users=2 seed=11
+2026-08-19T18:08:38.412437+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T18:08:38.421548+00:00 reusing validated capacity pilot users=4 seed=11
+2026-08-19T18:08:39.023376+00:00 running capacity pilot users=6 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T18:08:39.033172+00:00 reusing validated capacity pilot users=6 seed=11
+2026-08-19T18:08:39.033306+00:00 expected relative capacity knee reached: P95 1132.21ms exceeds the 1000ms SLA
+2026-08-19T18:08:41.488023+00:00 running qualification controller=threshold users=4 seed=11
+2026-08-19T18:14:51.054742+00:00 running qualification controller=lstm users=4 seed=11
+2026-08-19T18:28:30.911506+00:00 campaign failed stage=qualification-lstm-starting exit_code=1 error=RuntimeError: command failed (1): bash /home/stefanovaleksandar130/headlight-jsa/ai-module/lstm_autoscaler_setup.sh
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 842, in main
+    campaign.run()
+    ~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 631, in run
+    self._run_qualifications()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 623, in _run_qualifications
+    self._execute_manifest(manifest, output)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_capacity_qualification.py", line 421, in _execute_manifest
+    self.execute(manifest, output, self.options.seed, self.options.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1347, in run_one_seed
+    install_controller(manifest, seed_dir)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 633, in install_controller
+    run_cmd(["bash", str(setup)], seed_dir / "logs" / "controller-setup.log", env=env, cwd=setup.parent)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 356, in run_cmd
+    raise RuntimeError(f"command failed ({completed.returncode}): {' '.join(args)}")
+RuntimeError: command failed (1): bash /home/stefanovaleksandar130/headlight-jsa/ai-module/lstm_autoscaler_setup.sh
+2026-08-19T18:28:33.177372+00:00 campaign status persisted success=False exit_code=1
+2026-08-19T18:41:29.517762+00:00 running testbed preflight kubeconfig=/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-testbed.config
+2026-08-19T18:41:30.025533+00:00 testbed preflight passed
+2026-08-19T18:41:30.025781+00:00 campaign started; no pre-existing experiment process is managed by this campaign
+2026-08-19T18:41:30.703024+00:00 running capacity pilot users=2 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T18:41:30.712851+00:00 reusing validated capacity pilot users=2 seed=11
+2026-08-19T18:41:31.361059+00:00 running capacity pilot users=4 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T18:41:31.370872+00:00 reusing validated capacity pilot users=4 seed=11
+2026-08-19T18:41:32.006590+00:00 running capacity pilot users=6 seed=11 trainticket_path=advanced-ticket locust_mode=advanced-ticket
+2026-08-19T18:41:32.018476+00:00 reusing validated capacity pilot users=6 seed=11
+2026-08-19T18:41:32.018943+00:00 expected relative capacity knee reached: P95 1132.21ms exceeds the 1000ms SLA
+2026-08-19T18:41:34.568105+00:00 running qualification controller=threshold users=4 seed=11
+2026-08-19T18:47:44.541470+00:00 running qualification controller=lstm users=4 seed=11
+2026-08-19T18:54:02.331876+00:00 running qualification controller=headlight users=4 seed=11
+2026-08-19T19:00:33.826019+00:00 campaign status persisted success=True exit_code=0

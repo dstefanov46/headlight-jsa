@@ -1,0 +1,49 @@
+$ bash /home/stefanovaleksandar130/headlight-jsa/ai-module/ai_module_setup.sh
+Creating namespace and enabling Istio injection...
+Error from server (AlreadyExists): namespaces "trainticket" already exists
+namespace/trainticket not labeled
+Skipping SMO graph deployment because HEADLIGHT_SKIP_SMO=1
+Deploying istio gateway...
+Setting up Istio gateway in cluster2...
+gateway.networking.istio.io/ts-gateway unchanged
+virtualservice.networking.istio.io/ts-gateway-service unchanged
+Setting up Istio gateway in cluster3...
+gateway.networking.istio.io/ts-gateway unchanged
+virtualservice.networking.istio.io/ts-gateway-service unchanged
+Applying roles...
+Applying roles in cluster2...
+clusterrolebinding.rbac.authorization.k8s.io/metrics-access-binding unchanged
+clusterrole.rbac.authorization.k8s.io/metrics-access unchanged
+rolebinding.rbac.authorization.k8s.io/extended-access-binding unchanged
+role.rbac.authorization.k8s.io/extended-access unchanged
+Applying roles in cluster3...
+clusterrolebinding.rbac.authorization.k8s.io/metrics-access-binding unchanged
+clusterrole.rbac.authorization.k8s.io/metrics-access unchanged
+rolebinding.rbac.authorization.k8s.io/extended-access-binding unchanged
+role.rbac.authorization.k8s.io/extended-access unchanged
+Skipping legacy Locust Helm deployment because HEADLIGHT_SKIP_LEGACY_LOCUST=1
+Deploying AI module...
+{"bundle_id": "8cfd3f854cd2742e42b2fe25c607cb6a0a9cb663d5fea7ddaa441679cd7d5940", "controller": "headlight", "node_order": ["ts-auth", "ts-auth-mongo", "ts-basic", "ts-price", "ts-price-mongo", "ts-route", "ts-route-mongo", "ts-route-plan", "ts-station", "ts-station-mongo", "ts-ticketinfo", "ts-train", "ts-train-mongo", "ts-travel", "ts-travel-mongo", "ts-travel-plan", "ts-travel2", "ts-travel2-mongo"], "policy_configuration_hash": "897483a50cb10b73be0d64a0106cc7328cf44f1add9f86147c0b895c24fe0b3f", "policy_id": "research-v3-forecast-policy", "profile_hash": "ddd0974573c10108e3148a731230de4bccabc07a5666792bd525e39209e3678f", "valid": true}
+Error from server (AlreadyExists): namespaces "trainticket" already exists
+namespace/trainticket not labeled
+clusterrolebinding.rbac.authorization.k8s.io/metrics-access-binding unchanged
+clusterrole.rbac.authorization.k8s.io/metrics-access unchanged
+rolebinding.rbac.authorization.k8s.io/extended-access-binding unchanged
+role.rbac.authorization.k8s.io/extended-access unchanged
+secret/pod-kubeconfig-trainticket configured
+secret/headlight-model-bundle configured
+configmap/headlight-service-profile configured
+configmap/headlight-policy-config configured
+deployment.apps/ai-module created
+deployment.apps/ai-module image updated
+deployment.apps/ai-module env updated
+deployment.apps/ai-module env updated
+deployment.apps/ai-module restarted
+Waiting for deployment spec update to be observed...
+Waiting for deployment "ai-module" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "ai-module" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ai-module" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ai-module" rollout to finish: 1 old replicas are pending termination...
+deployment "ai-module" successfully rolled out
+Deployment script completed successfully.
+[exit 0]

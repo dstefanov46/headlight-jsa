@@ -1,0 +1,13 @@
+$ kubectl --context karmada-host get deployments -A -o wide
+NAMESPACE            NAME                           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS                     IMAGES                                                        SELECTOR
+crp-system           crp-controller-manager         1/1     1            1           7h44m   manager                        ghcr.io/vidbregar/controlled-replica-propagation:0.2.1        app.kubernetes.io/name=controlled-replica-propagation,control-plane=controller-manager
+karmada-system       karmada-aggregated-apiserver   1/1     1            1           7h45m   karmada-aggregated-apiserver   docker.io/karmada/karmada-aggregated-apiserver:v1.12.0        apiserver=true,app=karmada-aggregated-apiserver
+karmada-system       karmada-apiserver              1/1     1            1           7h45m   karmada-apiserver              registry.k8s.io/kube-apiserver:v1.31.3                        app=karmada-apiserver
+karmada-system       karmada-controller-manager     1/1     1            1           7h45m   karmada-controller-manager     docker.io/karmada/karmada-controller-manager:v1.12.0          app=karmada-controller-manager
+karmada-system       karmada-scheduler              1/1     1            1           7h45m   karmada-scheduler              docker.io/karmada/karmada-scheduler:v1.12.0                   app=karmada-scheduler
+karmada-system       karmada-webhook                1/1     1            1           7h45m   karmada-webhook                docker.io/karmada/karmada-webhook:v1.12.0                     app=karmada-webhook
+karmada-system       kube-controller-manager        1/1     1            1           7h45m   kube-controller-manager        registry.k8s.io/kube-controller-manager:v1.31.3               app=kube-controller-manager
+kube-system          coredns                        2/2     2            2           7h47m   coredns                        registry.k8s.io/coredns/coredns:v1.11.3                       k8s-app=kube-dns
+local-path-storage   local-path-provisioner         1/1     1            1           7h47m   local-path-provisioner         docker.io/kindest/local-path-provisioner:v20241212-8ac705d0   app=local-path-provisioner
+
+[exit 0]

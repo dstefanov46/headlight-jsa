@@ -1,0 +1,28 @@
+{
+  "attempt_registry": "/home/stefanovaleksandar130/headlight-jsa/results/socc26/matrix/attempt-registry.jsonl",
+  "capacity_contract": "/home/stefanovaleksandar130/headlight-jsa/results/capacity-qualification/capacity-contract.json",
+  "captured_at_unix": 1787262279,
+  "commit": "5052bcc261887519b1e4db3dd66675f96cc7e3b2",
+  "diff_status": [],
+  "dirty_override": "",
+  "dirty_status": [],
+  "dirty_worktree": false,
+  "image_digests": {
+    "actions_handler": "",
+    "ai_module": "",
+    "locust": "",
+    "lstm": ""
+  },
+  "image_tags": {
+    "actions_handler": "ghcr.io/vidbregar/actions-handler:0.2.0",
+    "ai_module": "local/headlight-ai-module:dev",
+    "locust": "dstefanov46/locust-test:0.66.0",
+    "lstm": "local/headlight-lstm:dev"
+  },
+  "protocol": {
+    "hash": "833d85432bb646181a173d8991bd9fbfec3558dbb72dda4191891d7e55748545",
+    "path": "experiments/configs/protocols/research-v3.yaml",
+    "version": "research-v3"
+  },
+  "schema_version": "headlight.research-v3.matrix-environment/v1"
+}
