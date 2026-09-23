@@ -1,0 +1,26 @@
+{
+  "captured_at_unix": 1787239892,
+  "repo_root": "/home/stefanovaleksandar130/headlight-jsa",
+  "git_commit": "fda3a756654cf8cacd8ee43158818582434c45c6",
+  "source_tree_sha256": null,
+  "dry_run": false,
+  "required_contexts": [
+    "karmada-apiserver",
+    "karmada-host",
+    "cluster1",
+    "cluster2",
+    "cluster3"
+  ],
+  "available_contexts": [
+    "cluster1",
+    "cluster2",
+    "cluster3",
+    "karmada-apiserver",
+    "karmada-host"
+  ],
+  "image_tags": {
+    "ai_module": "local/headlight-ai-module:dev",
+    "actions_handler": "local/actions-handler:dev",
+    "locust": "local/headlight-locust:dev"
+  }
+}

@@ -4,15 +4,9 @@
 .cache/
 .config/
 
-# Generated experiment outputs. Keep scripts/configs in git; regenerate results.
-results/*
-!results/.gitkeep
-!results/README.md
-!results/UNVALIDATED_ARTIFACTS.md
-results/**/raw/
-results/**/logs/
+# Generated experiment outputs are archived on the paper-results branch so the
+# measured campaign can be cloned and analyzed on another machine.
 results/**/*debug*/
-results/**/*.jsonl
 results/**/*.sqlite
 results/**/*.db
 results/**/*.prof

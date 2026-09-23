@@ -1,0 +1,713 @@
+$ kubectl --context karmada-apiserver -n trainticket get controlledreplicapropagations -o json
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-auth\"},\"name\":\"ts-auth\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-auth\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-auth"
+                },
+                "name": "ts-auth",
+                "namespace": "trainticket",
+                "resourceVersion": "44343",
+                "uid": "61d24d19-d4a3-45a4-a472-67054b99404b"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-auth"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-auth-mongo\"},\"name\":\"ts-auth-mongo\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-auth-mongo\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-auth-mongo"
+                },
+                "name": "ts-auth-mongo",
+                "namespace": "trainticket",
+                "resourceVersion": "44100",
+                "uid": "c9e93716-6863-4752-9957-88377bacd0cf"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-auth-mongo"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-basic\"},\"name\":\"ts-basic\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-basic\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-basic"
+                },
+                "name": "ts-basic",
+                "namespace": "trainticket",
+                "resourceVersion": "44321",
+                "uid": "ad3f0b53-3ada-4984-838c-773724162857"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-basic"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-price\"},\"name\":\"ts-price\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-price\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-price"
+                },
+                "name": "ts-price",
+                "namespace": "trainticket",
+                "resourceVersion": "44373",
+                "uid": "a85bf80b-d42f-4795-9839-680bf7a74c17"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-price"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-price-mongo\"},\"name\":\"ts-price-mongo\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-price-mongo\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-price-mongo"
+                },
+                "name": "ts-price-mongo",
+                "namespace": "trainticket",
+                "resourceVersion": "44289",
+                "uid": "f1859668-1ec1-4217-aaa3-0b704c4cfc07"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-price-mongo"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-route\"},\"name\":\"ts-route\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-route\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-route"
+                },
+                "name": "ts-route",
+                "namespace": "trainticket",
+                "resourceVersion": "44419",
+                "uid": "eefaa547-47d5-483c-85e9-8a7cd87f0041"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-route"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-route-mongo\"},\"name\":\"ts-route-mongo\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-route-mongo\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-route-mongo"
+                },
+                "name": "ts-route-mongo",
+                "namespace": "trainticket",
+                "resourceVersion": "44134",
+                "uid": "65d790e9-4091-490a-80fb-66308761058f"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-route-mongo"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-route-plan\"},\"name\":\"ts-route-plan\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-route-plan\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-route-plan"
+                },
+                "name": "ts-route-plan",
+                "namespace": "trainticket",
+                "resourceVersion": "44395",
+                "uid": "7bc99dfc-8558-4d15-b513-8e91cccf1ccb"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-route-plan"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-station\"},\"name\":\"ts-station\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-station\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-station"
+                },
+                "name": "ts-station",
+                "namespace": "trainticket",
+                "resourceVersion": "44433",
+                "uid": "a37c474a-d061-4dd1-b868-a473b1462c7a"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-station"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-station-mongo\"},\"name\":\"ts-station-mongo\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-station-mongo\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-station-mongo"
+                },
+                "name": "ts-station-mongo",
+                "namespace": "trainticket",
+                "resourceVersion": "44165",
+                "uid": "2931aa6e-c5ba-4dbd-b486-aef6dc28b326"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-station-mongo"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-ticketinfo\"},\"name\":\"ts-ticketinfo\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-ticketinfo\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-ticketinfo"
+                },
+                "name": "ts-ticketinfo",
+                "namespace": "trainticket",
+                "resourceVersion": "44449",
+                "uid": "656a32d7-9677-4ed9-903b-f3d462982175"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-ticketinfo"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-train\"},\"name\":\"ts-train\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-train\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-train"
+                },
+                "name": "ts-train",
+                "namespace": "trainticket",
+                "resourceVersion": "44471",
+                "uid": "5be7f8b0-00e9-4704-8ae2-812fcd1f1660"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-train"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-train-mongo\"},\"name\":\"ts-train-mongo\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-train-mongo\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-train-mongo"
+                },
+                "name": "ts-train-mongo",
+                "namespace": "trainticket",
+                "resourceVersion": "44202",
+                "uid": "92fa5749-c1e6-4a27-b052-bde29ce66fc4"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-train-mongo"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-travel\"},\"name\":\"ts-travel\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-travel\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-travel"
+                },
+                "name": "ts-travel",
+                "namespace": "trainticket",
+                "resourceVersion": "44536",
+                "uid": "7b313cb5-def8-4ff2-aa3a-201d20cdad3e"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-travel"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-travel-mongo\"},\"name\":\"ts-travel-mongo\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-travel-mongo\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-travel-mongo"
+                },
+                "name": "ts-travel-mongo",
+                "namespace": "trainticket",
+                "resourceVersion": "44228",
+                "uid": "fd201935-0d6d-4d55-845f-728eae40fe20"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-travel-mongo"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-travel-plan\"},\"name\":\"ts-travel-plan\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-travel-plan\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-travel-plan"
+                },
+                "name": "ts-travel-plan",
+                "namespace": "trainticket",
+                "resourceVersion": "44513",
+                "uid": "abfb0c9d-c91e-460b-b765-1825223064b3"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-travel-plan"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-travel2\"},\"name\":\"ts-travel2\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-travel2\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-travel2"
+                },
+                "name": "ts-travel2",
+                "namespace": "trainticket",
+                "resourceVersion": "44493",
+                "uid": "1db442a5-0fd8-4acc-a8e3-5374f984d7ca"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-travel2"
+                }
+            }
+        },
+        {
+            "apiVersion": "policy.nephele-project.eu/v1alpha1",
+            "kind": "ControlledReplicaPropagation",
+            "metadata": {
+                "annotations": {
+                    "headlight.nephele-project.eu/reconcile-at": "1787338709932974476",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policy.nephele-project.eu/v1alpha1\",\"kind\":\"ControlledReplicaPropagation\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"ts-travel2-mongo\"},\"name\":\"ts-travel2-mongo\",\"namespace\":\"trainticket\"},\"spec\":{\"placements\":[{\"clusterName\":\"cluster2\",\"replicas\":1},{\"clusterName\":\"cluster3\",\"replicas\":1}],\"strategy\":{\"maxUnavailable\":0},\"targetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"ts-travel2-mongo\"}}}\n"
+                },
+                "creationTimestamp": "2026-08-21T18:58:28Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/name": "ts-travel2-mongo"
+                },
+                "name": "ts-travel2-mongo",
+                "namespace": "trainticket",
+                "resourceVersion": "44255",
+                "uid": "a25635a7-5d70-4f1f-9148-1b34cfbf32ae"
+            },
+            "spec": {
+                "placements": [
+                    {
+                        "clusterName": "cluster2",
+                        "replicas": 1
+                    },
+                    {
+                        "clusterName": "cluster3",
+                        "replicas": 1
+                    }
+                ],
+                "strategy": {
+                    "maxUnavailable": 0
+                },
+                "targetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "ts-travel2-mongo"
+                }
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}
+[exit 0]

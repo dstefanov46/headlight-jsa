@@ -1,0 +1,22 @@
+$ kubectl --context karmada-apiserver get deployments -A -o wide
+NAMESPACE     NAME               READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS         IMAGES                                    SELECTOR
+trainticket   ts-auth            2/2     2            2           13m   ts-auth            codewisdom/ts-auth-service:0.0.4          app=ts-auth
+trainticket   ts-auth-mongo      2/2     2            2           13m   ts-auth-mongo      mongo:4.0                                 app=ts-auth-mongo
+trainticket   ts-basic           2/2     2            2           13m   ts-basic           codewisdom/ts-basic-service:0.0.4         app=ts-basic
+trainticket   ts-price           2/2     2            2           13m   ts-price           codewisdom/ts-price-service:0.0.4         app=ts-price
+trainticket   ts-price-mongo     2/2     2            2           13m   ts-price-mongo     mongo:4.0                                 app=ts-price-mongo
+trainticket   ts-route           2/2     2            2           13m   ts-route           codewisdom/ts-route-service:0.0.4         app=ts-route
+trainticket   ts-route-mongo     2/2     2            2           13m   ts-route-mongo     mongo:4.0                                 app=ts-route-mongo
+trainticket   ts-route-plan      2/2     2            2           13m   ts-route-plan      codewisdom/ts-route-plan-service:0.0.4    app=ts-route-plan
+trainticket   ts-station         2/2     2            2           13m   ts-station         codewisdom/ts-station-service:0.0.4       app=ts-station
+trainticket   ts-station-mongo   2/2     2            2           13m   ts-station-mongo   mongo:4.0                                 app=ts-station-mongo
+trainticket   ts-ticketinfo      2/2     2            2           13m   ts-ticketinfo      codewisdom/ts-ticketinfo-service:0.0.4    app=ts-ticketinfo
+trainticket   ts-train           2/2     2            2           13m   ts-train           codewisdom/ts-train-service:0.0.4         app=ts-train
+trainticket   ts-train-mongo     2/2     2            2           13m   ts-train-mongo     mongo:4.0                                 app=ts-train-mongo
+trainticket   ts-travel          2/2     2            2           13m   ts-travel          codewisdom/ts-travel-service:0.0.4        app=ts-travel
+trainticket   ts-travel-mongo    2/2     2            2           13m   ts-travel-mongo    mongo:4.0                                 app=ts-travel-mongo
+trainticket   ts-travel-plan     2/2     2            2           13m   ts-travel-plan     codewisdom/ts-travel-plan-service:0.0.4   app=ts-travel-plan
+trainticket   ts-travel2         2/2     2            2           13m   ts-travel2         codewisdom/ts-travel2-service:0.0.4       app=ts-travel2
+trainticket   ts-travel2-mongo   2/2     2            2           13m   ts-travel2-mongo   mongo:4.0                                 app=ts-travel2-mongo
+
+[exit 0]

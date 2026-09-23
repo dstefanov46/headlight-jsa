@@ -1,0 +1,4 @@
+$ kubectl --context karmada-host get events -A --sort-by=.lastTimestamp
+No resources found
+
+[exit 0]

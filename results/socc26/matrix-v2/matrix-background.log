@@ -1,0 +1,93 @@
+registered cells: 45
+expected sequential runtime: 96300s (26.75h)
+order rule: research-v3/order/v1: seed-specific random.Random(seed) shuffle of controller-workload cells
+ordinal	seed	controller	workload	run_config
+1	101	threshold	gradual-ramp	experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml
+2	101	threshold	flash-crowd	experiments/configs/runs/threshold-flash-crowd-multi-cluster-headlight.yaml
+3	101	headlight	diurnal	experiments/configs/runs/headlight-diurnal-multi-cluster-headlight.yaml
+4	101	headlight	flash-crowd	experiments/configs/runs/headlight-flash-crowd-multi-cluster-headlight.yaml
+5	101	lstm	flash-crowd	experiments/configs/runs/lstm-flash-crowd-multi-cluster-headlight.yaml
+6	101	headlight	gradual-ramp	experiments/configs/runs/headlight-gradual-ramp-multi-cluster-headlight.yaml
+7	101	threshold	diurnal	experiments/configs/runs/threshold-diurnal-multi-cluster-headlight.yaml
+8	101	lstm	diurnal	experiments/configs/runs/lstm-diurnal-multi-cluster-headlight.yaml
+9	101	lstm	gradual-ramp	experiments/configs/runs/lstm-gradual-ramp-multi-cluster-headlight.yaml
+10	102	headlight	gradual-ramp	experiments/configs/runs/headlight-gradual-ramp-multi-cluster-headlight.yaml
+11	102	threshold	diurnal	experiments/configs/runs/threshold-diurnal-multi-cluster-headlight.yaml
+12	102	lstm	gradual-ramp	experiments/configs/runs/lstm-gradual-ramp-multi-cluster-headlight.yaml
+13	102	threshold	gradual-ramp	experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml
+14	102	threshold	flash-crowd	experiments/configs/runs/threshold-flash-crowd-multi-cluster-headlight.yaml
+15	102	lstm	flash-crowd	experiments/configs/runs/lstm-flash-crowd-multi-cluster-headlight.yaml
+16	102	headlight	flash-crowd	experiments/configs/runs/headlight-flash-crowd-multi-cluster-headlight.yaml
+17	102	lstm	diurnal	experiments/configs/runs/lstm-diurnal-multi-cluster-headlight.yaml
+18	102	headlight	diurnal	experiments/configs/runs/headlight-diurnal-multi-cluster-headlight.yaml
+19	103	threshold	diurnal	experiments/configs/runs/threshold-diurnal-multi-cluster-headlight.yaml
+20	103	headlight	flash-crowd	experiments/configs/runs/headlight-flash-crowd-multi-cluster-headlight.yaml
+21	103	headlight	diurnal	experiments/configs/runs/headlight-diurnal-multi-cluster-headlight.yaml
+22	103	threshold	gradual-ramp	experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml
+23	103	lstm	flash-crowd	experiments/configs/runs/lstm-flash-crowd-multi-cluster-headlight.yaml
+24	103	headlight	gradual-ramp	experiments/configs/runs/headlight-gradual-ramp-multi-cluster-headlight.yaml
+25	103	lstm	diurnal	experiments/configs/runs/lstm-diurnal-multi-cluster-headlight.yaml
+26	103	lstm	gradual-ramp	experiments/configs/runs/lstm-gradual-ramp-multi-cluster-headlight.yaml
+27	103	threshold	flash-crowd	experiments/configs/runs/threshold-flash-crowd-multi-cluster-headlight.yaml
+28	104	threshold	gradual-ramp	experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml
+29	104	lstm	flash-crowd	experiments/configs/runs/lstm-flash-crowd-multi-cluster-headlight.yaml
+30	104	threshold	diurnal	experiments/configs/runs/threshold-diurnal-multi-cluster-headlight.yaml
+31	104	headlight	diurnal	experiments/configs/runs/headlight-diurnal-multi-cluster-headlight.yaml
+32	104	threshold	flash-crowd	experiments/configs/runs/threshold-flash-crowd-multi-cluster-headlight.yaml
+33	104	headlight	flash-crowd	experiments/configs/runs/headlight-flash-crowd-multi-cluster-headlight.yaml
+34	104	lstm	diurnal	experiments/configs/runs/lstm-diurnal-multi-cluster-headlight.yaml
+35	104	lstm	gradual-ramp	experiments/configs/runs/lstm-gradual-ramp-multi-cluster-headlight.yaml
+36	104	headlight	gradual-ramp	experiments/configs/runs/headlight-gradual-ramp-multi-cluster-headlight.yaml
+37	105	lstm	gradual-ramp	experiments/configs/runs/lstm-gradual-ramp-multi-cluster-headlight.yaml
+38	105	threshold	gradual-ramp	experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml
+39	105	threshold	flash-crowd	experiments/configs/runs/threshold-flash-crowd-multi-cluster-headlight.yaml
+40	105	threshold	diurnal	experiments/configs/runs/threshold-diurnal-multi-cluster-headlight.yaml
+41	105	lstm	flash-crowd	experiments/configs/runs/lstm-flash-crowd-multi-cluster-headlight.yaml
+42	105	headlight	diurnal	experiments/configs/runs/headlight-diurnal-multi-cluster-headlight.yaml
+43	105	headlight	gradual-ramp	experiments/configs/runs/headlight-gradual-ramp-multi-cluster-headlight.yaml
+44	105	headlight	flash-crowd	experiments/configs/runs/headlight-flash-crowd-multi-cluster-headlight.yaml
+45	105	lstm	diurnal	experiments/configs/runs/lstm-diurnal-multi-cluster-headlight.yaml
+skip valid registered cell threshold/gradual-ramp/seed-101
+execute 2/45 threshold/flash-crowd/seed-101 attempt=threshold-flash-crowd-seed-101-1787333383
+execute 3/45 headlight/diurnal/seed-101 attempt=headlight-diurnal-seed-101-1787335412
+execute 4/45 headlight/flash-crowd/seed-101 attempt=headlight-flash-crowd-seed-101-1787338651
+execute 5/45 lstm/flash-crowd/seed-101 attempt=lstm-flash-crowd-seed-101-1787340708
+execute 6/45 headlight/gradual-ramp/seed-101 attempt=headlight-gradual-ramp-seed-101-1787342765
+execute 7/45 threshold/diurnal/seed-101 attempt=threshold-diurnal-seed-101-1787344801
+execute 8/45 lstm/diurnal/seed-101 attempt=lstm-diurnal-seed-101-1787348034
+execute 9/45 lstm/gradual-ramp/seed-101 attempt=lstm-gradual-ramp-seed-101-1787351270
+execute 10/45 headlight/gradual-ramp/seed-102 attempt=headlight-gradual-ramp-seed-102-1787353307
+execute 11/45 threshold/diurnal/seed-102 attempt=threshold-diurnal-seed-102-1787355346
+execute 12/45 lstm/gradual-ramp/seed-102 attempt=lstm-gradual-ramp-seed-102-1787358577
+execute 13/45 threshold/gradual-ramp/seed-102 attempt=threshold-gradual-ramp-seed-102-1787360616
+execute 14/45 threshold/flash-crowd/seed-102 attempt=threshold-flash-crowd-seed-102-1787362670
+execute 15/45 lstm/flash-crowd/seed-102 attempt=lstm-flash-crowd-seed-102-1787364702
+execute 16/45 headlight/flash-crowd/seed-102 attempt=headlight-flash-crowd-seed-102-1787366737
+execute 17/45 lstm/diurnal/seed-102 attempt=lstm-diurnal-seed-102-1787368797
+execute 18/45 headlight/diurnal/seed-102 attempt=headlight-diurnal-seed-102-1787372050
+execute 19/45 threshold/diurnal/seed-103 attempt=threshold-diurnal-seed-103-1787375313
+execute 20/45 headlight/flash-crowd/seed-103 attempt=headlight-flash-crowd-seed-103-1787378544
+execute 21/45 headlight/diurnal/seed-103 attempt=headlight-diurnal-seed-103-1787380584
+execute 22/45 threshold/gradual-ramp/seed-103 attempt=threshold-gradual-ramp-seed-103-1787383824
+execute 23/45 lstm/flash-crowd/seed-103 attempt=lstm-flash-crowd-seed-103-1787385849
+execute 24/45 headlight/gradual-ramp/seed-103 attempt=headlight-gradual-ramp-seed-103-1787387880
+execute 25/45 lstm/diurnal/seed-103 attempt=lstm-diurnal-seed-103-1787389914
+execute 26/45 lstm/gradual-ramp/seed-103 attempt=lstm-gradual-ramp-seed-103-1787393153
+execute 27/45 threshold/flash-crowd/seed-103 attempt=threshold-flash-crowd-seed-103-1787395215
+execute 28/45 threshold/gradual-ramp/seed-104 attempt=threshold-gradual-ramp-seed-104-1787397248
+execute 29/45 lstm/flash-crowd/seed-104 attempt=lstm-flash-crowd-seed-104-1787399280
+execute 30/45 threshold/diurnal/seed-104 attempt=threshold-diurnal-seed-104-1787401318
+execute 31/45 headlight/diurnal/seed-104 attempt=headlight-diurnal-seed-104-1787404555
+execute 32/45 threshold/flash-crowd/seed-104 attempt=threshold-flash-crowd-seed-104-1787407812
+execute 33/45 headlight/flash-crowd/seed-104 attempt=headlight-flash-crowd-seed-104-1787409864
+execute 34/45 lstm/diurnal/seed-104 attempt=lstm-diurnal-seed-104-1787411912
+execute 35/45 lstm/gradual-ramp/seed-104 attempt=lstm-gradual-ramp-seed-104-1787415149
+execute 36/45 headlight/gradual-ramp/seed-104 attempt=headlight-gradual-ramp-seed-104-1787417195
+execute 37/45 lstm/gradual-ramp/seed-105 attempt=lstm-gradual-ramp-seed-105-1787419269
+execute 38/45 threshold/gradual-ramp/seed-105 attempt=threshold-gradual-ramp-seed-105-1787421347
+execute 39/45 threshold/flash-crowd/seed-105 attempt=threshold-flash-crowd-seed-105-1787423380
+execute 40/45 threshold/diurnal/seed-105 attempt=threshold-diurnal-seed-105-1787425415
+execute 41/45 lstm/flash-crowd/seed-105 attempt=lstm-flash-crowd-seed-105-1787428648
+execute 42/45 headlight/diurnal/seed-105 attempt=headlight-diurnal-seed-105-1787430691
+execute 43/45 headlight/gradual-ramp/seed-105 attempt=headlight-gradual-ramp-seed-105-1787433931
+execute 44/45 headlight/flash-crowd/seed-105 attempt=headlight-flash-crowd-seed-105-1787435990

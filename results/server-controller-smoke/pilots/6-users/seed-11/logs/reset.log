@@ -1,0 +1,124 @@
+$ kubectl --context karmada-apiserver -n trainticket delete controlledreplicapropagations,propagationpolicies,deployments,services --all --ignore-not-found
+controlledreplicapropagation.policy.nephele-project.eu "ts-auth" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-auth-mongo" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-basic" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-price" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-price-mongo" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-route" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-route-mongo" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-route-plan" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-station" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-station-mongo" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-ticketinfo" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-train" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-train-mongo" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-travel" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-travel-mongo" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-travel-plan" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-travel2" deleted
+controlledreplicapropagation.policy.nephele-project.eu "ts-travel2-mongo" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-basic" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-price" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-price-mongo" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-route" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-route-mongo" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-route-plan" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-station" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-station-mongo" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-ticketinfo" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-train" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-train-mongo" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-travel" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-travel-mongo" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-travel-plan" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-travel2" deleted
+propagationpolicy.policy.karmada.io "crp-owned-ts-travel2-mongo" deleted
+propagationpolicy.policy.karmada.io "ts-auth-mongo" deleted
+propagationpolicy.policy.karmada.io "ts-auth-service" deleted
+propagationpolicy.policy.karmada.io "ts-basic-service" deleted
+propagationpolicy.policy.karmada.io "ts-price-mongo" deleted
+propagationpolicy.policy.karmada.io "ts-price-service" deleted
+propagationpolicy.policy.karmada.io "ts-route-mongo" deleted
+propagationpolicy.policy.karmada.io "ts-route-plan-service" deleted
+propagationpolicy.policy.karmada.io "ts-route-service" deleted
+propagationpolicy.policy.karmada.io "ts-station-mongo" deleted
+propagationpolicy.policy.karmada.io "ts-station-service" deleted
+propagationpolicy.policy.karmada.io "ts-ticketinfo-service" deleted
+propagationpolicy.policy.karmada.io "ts-train-mongo" deleted
+propagationpolicy.policy.karmada.io "ts-train-service" deleted
+propagationpolicy.policy.karmada.io "ts-travel-mongo" deleted
+propagationpolicy.policy.karmada.io "ts-travel-plan-service" deleted
+propagationpolicy.policy.karmada.io "ts-travel-service" deleted
+propagationpolicy.policy.karmada.io "ts-travel2-mongo" deleted
+propagationpolicy.policy.karmada.io "ts-travel2-service" deleted
+deployment.apps "ts-auth" deleted
+deployment.apps "ts-auth-mongo" deleted
+deployment.apps "ts-basic" deleted
+deployment.apps "ts-price" deleted
+deployment.apps "ts-price-mongo" deleted
+deployment.apps "ts-route" deleted
+deployment.apps "ts-route-mongo" deleted
+deployment.apps "ts-route-plan" deleted
+deployment.apps "ts-station" deleted
+deployment.apps "ts-station-mongo" deleted
+deployment.apps "ts-ticketinfo" deleted
+deployment.apps "ts-train" deleted
+deployment.apps "ts-train-mongo" deleted
+deployment.apps "ts-travel" deleted
+deployment.apps "ts-travel-mongo" deleted
+deployment.apps "ts-travel-plan" deleted
+deployment.apps "ts-travel2" deleted
+deployment.apps "ts-travel2-mongo" deleted
+service "ts-auth-mongo" deleted
+service "ts-auth-service" deleted
+service "ts-basic-service" deleted
+service "ts-price-mongo" deleted
+service "ts-price-service" deleted
+service "ts-route-mongo" deleted
+service "ts-route-plan-service" deleted
+service "ts-route-service" deleted
+service "ts-station-mongo" deleted
+service "ts-station-service" deleted
+service "ts-ticketinfo-service" deleted
+service "ts-train-mongo" deleted
+service "ts-train-service" deleted
+service "ts-travel-mongo" deleted
+service "ts-travel-plan-service" deleted
+service "ts-travel-service" deleted
+service "ts-travel2-mongo" deleted
+service "ts-travel2-service" deleted
+[exit 0]
+$ kubectl --context cluster2 -n trainticket delete job headlight-paper-locust --ignore-not-found
+job.batch "headlight-paper-locust" deleted
+[exit 0]
+$ kubectl --context cluster2 -n trainticket delete configmap headlight-paper-locust --ignore-not-found
+configmap "headlight-paper-locust" deleted
+[exit 0]
+$ kubectl --context cluster2 -n trainticket delete deployments --all --ignore-not-found
+No resources found
+[exit 0]
+$ kubectl --context cluster3 -n trainticket delete job headlight-paper-locust --ignore-not-found
+[exit 0]
+$ kubectl --context cluster3 -n trainticket delete configmap headlight-paper-locust --ignore-not-found
+[exit 0]
+$ kubectl --context cluster3 -n trainticket delete deployments --all --ignore-not-found
+No resources found
+[exit 0]
+$ kubectl --context cluster2 -n trainticket delete hpa --all --ignore-not-found
+No resources found
+[exit 0]
+$ kubectl --context cluster2 -n trainticket delete scaledobject --all --ignore-not-found
+error: the server doesn't have a resource type "scaledobject"
+[exit 1]
+$ kubectl --context cluster3 -n trainticket delete hpa --all --ignore-not-found
+No resources found
+[exit 0]
+$ kubectl --context cluster3 -n trainticket delete scaledobject --all --ignore-not-found
+error: the server doesn't have a resource type "scaledobject"
+[exit 1]
+$ kubectl --context cluster1 -n trainticket delete deployment ai-module lstm-autoscaler threshold-autoscaler kubernetes-autoscaler-eval --ignore-not-found
+[exit 0]
+$ kubectl --context cluster2 -n trainticket delete deployment ai-module lstm-autoscaler threshold-autoscaler kubernetes-autoscaler-eval --ignore-not-found
+[exit 0]
+$ kubectl --context cluster3 -n trainticket delete deployment ai-module lstm-autoscaler threshold-autoscaler kubernetes-autoscaler-eval --ignore-not-found
+[exit 0]

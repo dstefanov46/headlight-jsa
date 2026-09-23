@@ -1,0 +1,9 @@
+{
+  "mode": "profile-minimum-fixed-placement",
+  "placements": {
+    "cluster2": 1,
+    "cluster3": 1
+  },
+  "schema_version": "headlight.capacity-pilot-bootstrap/v1",
+  "static_plan_required": false
+}

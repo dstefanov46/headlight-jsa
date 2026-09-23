@@ -1,0 +1,3 @@
+$ kubectl --context cluster3 -n trainticket exec deploy/ai-module -- sh -lc cat /models/bundle/metadata.json
+error: Internal error occurred: unable to upgrade connection: container not found ("ai-module")
+[exit 1]

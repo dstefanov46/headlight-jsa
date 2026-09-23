@@ -1,0 +1,46 @@
+{
+  "status": "success",
+  "completed_stage": "complete",
+  "selected_capacity": 4,
+  "controller_order": [
+    "threshold",
+    "lstm",
+    "headlight"
+  ],
+  "seed": 11,
+  "capacity_seeds": [
+    11
+  ],
+  "calibration_seeds": [
+    12,
+    13,
+    14,
+    15
+  ],
+  "evaluation_seeds_excluded": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "headlight_tuning_seeds": [
+    41,
+    43
+  ],
+  "replica_ceiling_per_service": 14,
+  "cluster_replica_split": {
+    "cluster2": 6,
+    "cluster3": 8
+  },
+  "dry_run": false,
+  "smoke": true,
+  "trainticket_path": "advanced-ticket",
+  "locust_mode": "advanced-ticket",
+  "resource_profile": "capacity-vm",
+  "headlight_candidate": {},
+  "started_at": "2026-08-19T18:41:29.517506+00:00",
+  "finished_at": "2026-08-19T19:00:33.825735+00:00",
+  "exit_code": 0,
+  "error": null
+}

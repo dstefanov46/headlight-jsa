@@ -1,0 +1,4 @@
+$ kubectl --context cluster3 -n trainticket logs -l app=threshold-autoscaler --tail=-1
+No resources found in trainticket namespace.
+
+[exit 0]

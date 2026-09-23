@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1477, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1467, in main
+    run_one_seed(manifest, output_dir, seed, args.dry_run)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1440, in run_one_seed
+    validate_seed_bundle(seed_dir, dry_run, manifest)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/run_experiment.py", line 1106, in validate_seed_bundle
+    validate_bundle(seed_dir, manifest, dry_run=dry_run)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stefanovaleksandar130/headlight-jsa/experiments/lib/quality.py", line 363, in validate_bundle
+    raise BundleQualityError(seed_dir, issues)
+experiments.lib.quality.BundleQualityError: /home/stefanovaleksandar130/headlight-jsa/results/socc26/matrix/attempts/headlight-gradual-ramp-seed-101-1787239891/seed-101: headlight has no model-forward timing rows

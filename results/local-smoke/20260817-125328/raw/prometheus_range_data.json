@@ -1,0 +1,767 @@
+{
+  "up": {
+    "query": "up",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "matrix",
+        "result": [
+          {
+            "metric": {
+              "__name__": "up",
+              "container": "config-reloader",
+              "endpoint": "reloader-web",
+              "instance": "10.244.0.16:8080",
+              "job": "prometheus-kube-prometheus-prometheus",
+              "namespace": "monitoring",
+              "pod": "prometheus-prometheus-kube-prometheus-prometheus-0",
+              "service": "prometheus-kube-prometheus-prometheus"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "container": "coredns",
+              "endpoint": "http-metrics",
+              "instance": "10.244.0.2:9153",
+              "job": "coredns",
+              "namespace": "kube-system",
+              "pod": "coredns-668d6bf9bc-h2qlc",
+              "service": "prometheus-kube-prometheus-coredns"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "container": "coredns",
+              "endpoint": "http-metrics",
+              "instance": "10.244.0.3:9153",
+              "job": "coredns",
+              "namespace": "kube-system",
+              "pod": "coredns-668d6bf9bc-dsj89",
+              "service": "prometheus-kube-prometheus-coredns"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "container": "istio-proxy",
+              "endpoint": "http-envoy-prom",
+              "instance": "10.244.0.10:15090",
+              "job": "monitoring/trainticket-istio-sidecars",
+              "namespace": "trainticket",
+              "pod": "ts-route-66c48647d7-sskjg"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "container": "istio-proxy",
+              "endpoint": "http-envoy-prom",
+              "instance": "10.244.0.9:15090",
+              "job": "monitoring/trainticket-istio-sidecars",
+              "namespace": "trainticket",
+              "pod": "ts-auth-77b7755f5d-b2bxg"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "container": "kube-prometheus-stack",
+              "endpoint": "https",
+              "instance": "10.244.0.13:10250",
+              "job": "prometheus-kube-prometheus-operator",
+              "namespace": "monitoring",
+              "pod": "prometheus-kube-prometheus-operator-bd898b57d-g2qd6",
+              "service": "prometheus-kube-prometheus-operator"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "container": "kube-state-metrics",
+              "endpoint": "http",
+              "instance": "10.244.0.14:8080",
+              "job": "kube-state-metrics",
+              "namespace": "monitoring",
+              "pod": "prometheus-kube-state-metrics-778996d566-b9jrd",
+              "service": "prometheus-kube-state-metrics"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "container": "node-exporter",
+              "endpoint": "http-metrics",
+              "instance": "172.18.0.4:9100",
+              "job": "node-exporter",
+              "namespace": "monitoring",
+              "pod": "prometheus-prometheus-node-exporter-9647p",
+              "service": "prometheus-prometheus-node-exporter"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "container": "prometheus",
+              "endpoint": "http-web",
+              "instance": "10.244.0.16:9090",
+              "job": "prometheus-kube-prometheus-prometheus",
+              "namespace": "monitoring",
+              "pod": "prometheus-prometheus-kube-prometheus-prometheus-0",
+              "service": "prometheus-kube-prometheus-prometheus"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "endpoint": "http-metrics",
+              "instance": "172.18.0.4:10249",
+              "job": "kube-proxy",
+              "namespace": "kube-system",
+              "pod": "kube-proxy-qmfh6",
+              "service": "prometheus-kube-prometheus-kube-proxy"
+            },
+            "values": [
+              [
+                1786971157,
+                "0"
+              ],
+              [
+                1786971172,
+                "0"
+              ],
+              [
+                1786971187,
+                "0"
+              ],
+              [
+                1786971202,
+                "0"
+              ],
+              [
+                1786971217,
+                "0"
+              ],
+              [
+                1786971232,
+                "0"
+              ],
+              [
+                1786971247,
+                "0"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "endpoint": "http-metrics",
+              "instance": "172.18.0.4:10257",
+              "job": "kube-controller-manager",
+              "namespace": "kube-system",
+              "pod": "kube-controller-manager-cluster2-control-plane",
+              "service": "prometheus-kube-prometheus-kube-controller-manager"
+            },
+            "values": [
+              [
+                1786971157,
+                "0"
+              ],
+              [
+                1786971172,
+                "0"
+              ],
+              [
+                1786971187,
+                "0"
+              ],
+              [
+                1786971202,
+                "0"
+              ],
+              [
+                1786971217,
+                "0"
+              ],
+              [
+                1786971232,
+                "0"
+              ],
+              [
+                1786971247,
+                "0"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "endpoint": "http-metrics",
+              "instance": "172.18.0.4:10259",
+              "job": "kube-scheduler",
+              "namespace": "kube-system",
+              "pod": "kube-scheduler-cluster2-control-plane",
+              "service": "prometheus-kube-prometheus-kube-scheduler"
+            },
+            "values": [
+              [
+                1786971157,
+                "0"
+              ],
+              [
+                1786971172,
+                "0"
+              ],
+              [
+                1786971187,
+                "0"
+              ],
+              [
+                1786971202,
+                "0"
+              ],
+              [
+                1786971217,
+                "0"
+              ],
+              [
+                1786971232,
+                "0"
+              ],
+              [
+                1786971247,
+                "0"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "endpoint": "http-metrics",
+              "instance": "172.18.0.4:2381",
+              "job": "kube-etcd",
+              "namespace": "kube-system",
+              "pod": "etcd-cluster2-control-plane",
+              "service": "prometheus-kube-prometheus-kube-etcd"
+            },
+            "values": [
+              [
+                1786971157,
+                "0"
+              ],
+              [
+                1786971172,
+                "0"
+              ],
+              [
+                1786971187,
+                "0"
+              ],
+              [
+                1786971202,
+                "0"
+              ],
+              [
+                1786971217,
+                "0"
+              ],
+              [
+                1786971232,
+                "0"
+              ],
+              [
+                1786971247,
+                "0"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "endpoint": "https",
+              "instance": "172.18.0.4:6443",
+              "job": "apiserver",
+              "namespace": "default",
+              "service": "kubernetes"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "endpoint": "https-metrics",
+              "instance": "172.18.0.4:10250",
+              "job": "kubelet",
+              "metrics_path": "/metrics",
+              "namespace": "kube-system",
+              "node": "cluster2-control-plane",
+              "service": "prometheus-kube-prometheus-kubelet"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "endpoint": "https-metrics",
+              "instance": "172.18.0.4:10250",
+              "job": "kubelet",
+              "metrics_path": "/metrics/cadvisor",
+              "namespace": "kube-system",
+              "node": "cluster2-control-plane",
+              "service": "prometheus-kube-prometheus-kubelet"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "endpoint": "https-metrics",
+              "instance": "172.18.0.4:10250",
+              "job": "kubelet",
+              "metrics_path": "/metrics/probes",
+              "namespace": "kube-system",
+              "node": "cluster2-control-plane",
+              "service": "prometheus-kube-prometheus-kubelet"
+            },
+            "values": [
+              [
+                1786971157,
+                "1"
+              ],
+              [
+                1786971172,
+                "1"
+              ],
+              [
+                1786971187,
+                "1"
+              ],
+              [
+                1786971202,
+                "1"
+              ],
+              [
+                1786971217,
+                "1"
+              ],
+              [
+                1786971232,
+                "1"
+              ],
+              [
+                1786971247,
+                "1"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "istio_request_rate": {
+    "query": "sum(rate(istio_requests_total{destination_workload_namespace=\"trainticket\"}[1m]))",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "matrix",
+        "result": [
+          {
+            "metric": {},
+            "values": [
+              [
+                1786971232,
+                "0.16938666666666669"
+              ],
+              [
+                1786971247,
+                "0.5509488888888888"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "istio_p95_latency_ms": {
+    "query": "histogram_quantile(0.95, sum by (le) (rate(istio_request_duration_milliseconds_bucket{destination_workload_namespace=\"trainticket\"}[1m])))",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "matrix",
+        "result": [
+          {
+            "metric": {},
+            "values": [
+              [
+                1786971232,
+                "972.2167142940457"
+              ],
+              [
+                1786971247,
+                "949.3836905465519"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

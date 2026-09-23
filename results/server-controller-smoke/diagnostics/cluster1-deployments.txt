@@ -1,0 +1,6 @@
+$ kubectl --context cluster1 get deployments -A -o wide
+NAMESPACE            NAME                     READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS               IMAGES                                                        SELECTOR
+kube-system          coredns                  2/2     2            2           7h47m   coredns                  registry.k8s.io/coredns/coredns:v1.11.3                       k8s-app=kube-dns
+local-path-storage   local-path-provisioner   1/1     1            1           7h47m   local-path-provisioner   docker.io/kindest/local-path-provisioner:v20241212-8ac705d0   app=local-path-provisioner
+
+[exit 0]

@@ -1,0 +1,158 @@
+$ /home/stefanovaleksandar130/headlight-jsa/experiments/deploy_minimal_trainticket.sh
+namespace/trainticket unchanged
+deployment.apps/ts-auth-mongo created
+deployment.apps/ts-route-mongo created
+deployment.apps/ts-station-mongo created
+deployment.apps/ts-train-mongo created
+deployment.apps/ts-travel-mongo created
+deployment.apps/ts-travel2-mongo created
+deployment.apps/ts-price-mongo created
+service/ts-auth-mongo created
+service/ts-route-mongo created
+service/ts-station-mongo created
+service/ts-train-mongo created
+service/ts-travel-mongo created
+service/ts-travel2-mongo created
+service/ts-price-mongo created
+deployment.apps/ts-basic created
+deployment.apps/ts-auth created
+deployment.apps/ts-price created
+deployment.apps/ts-route-plan created
+deployment.apps/ts-route created
+deployment.apps/ts-station created
+deployment.apps/ts-ticketinfo created
+deployment.apps/ts-train created
+deployment.apps/ts-travel2 created
+deployment.apps/ts-travel-plan created
+deployment.apps/ts-travel created
+service/ts-basic-service created
+service/ts-price-service created
+service/ts-route-plan-service created
+service/ts-route-service created
+service/ts-auth-service created
+service/ts-station-service created
+service/ts-ticketinfo-service created
+service/ts-train-service created
+service/ts-travel2-service created
+service/ts-travel-plan-service created
+service/ts-travel-service created
+controlledreplicapropagation.policy.nephele-project.eu/ts-auth-mongo created
+controlledreplicapropagation.policy.nephele-project.eu/ts-route-mongo created
+controlledreplicapropagation.policy.nephele-project.eu/ts-station-mongo created
+controlledreplicapropagation.policy.nephele-project.eu/ts-train-mongo created
+controlledreplicapropagation.policy.nephele-project.eu/ts-travel-mongo created
+controlledreplicapropagation.policy.nephele-project.eu/ts-travel2-mongo created
+controlledreplicapropagation.policy.nephele-project.eu/ts-price-mongo created
+controlledreplicapropagation.policy.nephele-project.eu/ts-basic created
+controlledreplicapropagation.policy.nephele-project.eu/ts-auth created
+controlledreplicapropagation.policy.nephele-project.eu/ts-price created
+controlledreplicapropagation.policy.nephele-project.eu/ts-route-plan created
+controlledreplicapropagation.policy.nephele-project.eu/ts-route created
+controlledreplicapropagation.policy.nephele-project.eu/ts-station created
+controlledreplicapropagation.policy.nephele-project.eu/ts-ticketinfo created
+controlledreplicapropagation.policy.nephele-project.eu/ts-train created
+controlledreplicapropagation.policy.nephele-project.eu/ts-travel2 created
+controlledreplicapropagation.policy.nephele-project.eu/ts-travel-plan created
+controlledreplicapropagation.policy.nephele-project.eu/ts-travel created
+propagationpolicy.policy.karmada.io/ts-basic-service created
+propagationpolicy.policy.karmada.io/ts-price-service created
+propagationpolicy.policy.karmada.io/ts-route-plan-service created
+propagationpolicy.policy.karmada.io/ts-route-service created
+propagationpolicy.policy.karmada.io/ts-auth-service created
+propagationpolicy.policy.karmada.io/ts-station-service created
+propagationpolicy.policy.karmada.io/ts-ticketinfo-service created
+propagationpolicy.policy.karmada.io/ts-train-service created
+propagationpolicy.policy.karmada.io/ts-travel2-service created
+propagationpolicy.policy.karmada.io/ts-travel-plan-service created
+propagationpolicy.policy.karmada.io/ts-travel-service created
+propagationpolicy.policy.karmada.io/ts-auth-mongo created
+propagationpolicy.policy.karmada.io/ts-route-mongo created
+propagationpolicy.policy.karmada.io/ts-station-mongo created
+propagationpolicy.policy.karmada.io/ts-train-mongo created
+propagationpolicy.policy.karmada.io/ts-travel-mongo created
+propagationpolicy.policy.karmada.io/ts-travel2-mongo created
+propagationpolicy.policy.karmada.io/ts-price-mongo created
+namespace/trainticket not labeled
+namespace/trainticket not labeled
+deployment "ts-auth-mongo" successfully rolled out
+deployment "ts-route-mongo" successfully rolled out
+deployment "ts-station-mongo" successfully rolled out
+deployment "ts-train-mongo" successfully rolled out
+deployment "ts-travel-mongo" successfully rolled out
+deployment "ts-travel2-mongo" successfully rolled out
+deployment "ts-price-mongo" successfully rolled out
+Waiting for deployment "ts-basic" rollout to finish: 0 of 1 updated replicas are available...
+deployment "ts-basic" successfully rolled out
+Waiting for deployment "ts-auth" rollout to finish: 0 of 1 updated replicas are available...
+deployment "ts-auth" successfully rolled out
+deployment "ts-price" successfully rolled out
+deployment "ts-route-plan" successfully rolled out
+deployment "ts-route" successfully rolled out
+Waiting for deployment "ts-station" rollout to finish: 0 of 1 updated replicas are available...
+deployment "ts-station" successfully rolled out
+deployment "ts-ticketinfo" successfully rolled out
+deployment "ts-train" successfully rolled out
+deployment "ts-travel2" successfully rolled out
+deployment "ts-travel-plan" successfully rolled out
+deployment "ts-travel" successfully rolled out
+Workload pods in cluster2:
+NAME                                 READY       CONTAINERS
+headlight-calibration-locust-82z4c   false       locust
+ts-auth-7f579464f5-wqxkw             true,true   ts-auth,istio-proxy
+ts-auth-mongo-fdf988687-nc9vz        true        ts-auth-mongo
+ts-basic-547d5d898c-j6z5l            true,true   ts-basic,istio-proxy
+ts-price-6c47f9cff4-5rhbf            true,true   ts-price,istio-proxy
+ts-price-mongo-84c7c4fcc-9zkth       true        ts-price-mongo
+ts-route-67c8f8786-822zq             true,true   ts-route,istio-proxy
+ts-route-mongo-7f458d6565-gjkb6      true        ts-route-mongo
+ts-route-plan-884d95bc6-m4hj9        true,true   ts-route-plan,istio-proxy
+ts-station-899c578cf-2k74z           true,true   ts-station,istio-proxy
+ts-station-mongo-9b987c6cc-mnq7n     true        ts-station-mongo
+ts-ticketinfo-655f46f6c5-8jvbq       true,true   ts-ticketinfo,istio-proxy
+ts-train-6fd9dc5c5c-gmfwb            true,true   ts-train,istio-proxy
+ts-train-mongo-6596b7b8bf-bgrl2      true        ts-train-mongo
+ts-travel-8c844df49-c4xrd            true,true   ts-travel,istio-proxy
+ts-travel-mongo-54fb6bd555-ssqlc     true        ts-travel-mongo
+ts-travel-plan-6b75466f77-sbxwq      true,true   ts-travel-plan,istio-proxy
+ts-travel2-86bd7c7c67-nwmcc          true,true   ts-travel2,istio-proxy
+ts-travel2-mongo-5c84bcfb97-rz2rs    true        ts-travel2-mongo
+deployment "ts-auth-mongo" successfully rolled out
+deployment "ts-route-mongo" successfully rolled out
+deployment "ts-station-mongo" successfully rolled out
+deployment "ts-train-mongo" successfully rolled out
+deployment "ts-travel-mongo" successfully rolled out
+deployment "ts-travel2-mongo" successfully rolled out
+deployment "ts-price-mongo" successfully rolled out
+deployment "ts-basic" successfully rolled out
+deployment "ts-auth" successfully rolled out
+deployment "ts-price" successfully rolled out
+deployment "ts-route-plan" successfully rolled out
+deployment "ts-route" successfully rolled out
+deployment "ts-station" successfully rolled out
+deployment "ts-ticketinfo" successfully rolled out
+deployment "ts-train" successfully rolled out
+deployment "ts-travel2" successfully rolled out
+deployment "ts-travel-plan" successfully rolled out
+deployment "ts-travel" successfully rolled out
+Workload pods in cluster3:
+NAME                                READY       CONTAINERS
+ts-auth-7f579464f5-qrfts            true,true   ts-auth,istio-proxy
+ts-auth-mongo-fdf988687-hfts4       true        ts-auth-mongo
+ts-basic-547d5d898c-fqg8g           true,true   ts-basic,istio-proxy
+ts-price-6c47f9cff4-qlt2n           true,true   ts-price,istio-proxy
+ts-price-mongo-84c7c4fcc-bz4n7      true        ts-price-mongo
+ts-route-67c8f8786-8rg5x            true,true   ts-route,istio-proxy
+ts-route-mongo-7f458d6565-hdz4x     true        ts-route-mongo
+ts-route-plan-884d95bc6-49dxp       true,true   ts-route-plan,istio-proxy
+ts-station-899c578cf-8mpq9          true,true   ts-station,istio-proxy
+ts-station-mongo-9b987c6cc-ntb67    true        ts-station-mongo
+ts-ticketinfo-655f46f6c5-4txqb      true,true   ts-ticketinfo,istio-proxy
+ts-train-6fd9dc5c5c-7ppnc           true,true   ts-train,istio-proxy
+ts-train-mongo-6596b7b8bf-hflgn     true        ts-train-mongo
+ts-travel-8c844df49-qprkk           true,true   ts-travel,istio-proxy
+ts-travel-mongo-54fb6bd555-9vdn7    true        ts-travel-mongo
+ts-travel-plan-6b75466f77-x4xbz     true,true   ts-travel-plan,istio-proxy
+ts-travel2-86bd7c7c67-qtw6z         true,true   ts-travel2,istio-proxy
+ts-travel2-mongo-5c84bcfb97-g4n7g   true        ts-travel2-mongo
+Rendered minimal TrainTicket manifest: /home/stefanovaleksandar130/headlight-jsa/results/server-controller-smoke/qualification/headlight/seed-11/raw/rendered-trainticket-advanced-ticket.yaml
+[exit 0]

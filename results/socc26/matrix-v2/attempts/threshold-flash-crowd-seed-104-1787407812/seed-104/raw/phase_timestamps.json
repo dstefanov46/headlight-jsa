@@ -1,0 +1,26 @@
+{
+  "reset_and_deployment": {
+    "started_at_unix": 1787407814,
+    "finished_at_unix": 1787408087
+  },
+  "readiness": {
+    "started_at_unix": 1787408087,
+    "finished_at_unix": 1787408109
+  },
+  "warmup": {
+    "started_at_unix": 1787408109,
+    "finished_at_unix": 1787408589
+  },
+  "measurement": {
+    "started_at_unix": 1787408589,
+    "finished_at_unix": 1787409789
+  },
+  "cooldown": {
+    "started_at_unix": 1787409797,
+    "finished_at_unix": 1787409857
+  },
+  "collection_and_validation": {
+    "started_at_unix": 1787409857,
+    "finished_at_unix": 1787409862
+  }
+}
