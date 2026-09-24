@@ -101,17 +101,23 @@ def v2_multitask_loss(
     demand_target: torch.Tensor,
     *,
     latency_target: torch.Tensor | None = None,
+    latency_weights: torch.Tensor | None = None,
     sla_target: torch.Tensor | None = None,
     demand_weight: float = 1.0,
     performance_weight: float = 1.0,
+    sla_weight: float = 1.0,
     residual_l1_weight: float = 1e-4,
+    demand_scale_rps: float = 1.0,
+    latency_scale_ms: float = 1.0,
 ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
     q50 = output["demand_q50"]
     q90 = output["demand_q90"]
     if q50.shape != demand_target.shape or q90.shape != demand_target.shape:
         raise ValueError("demand target shape must match multi-horizon predictions")
-    demand_q50_loss = pinball_metric(q50, demand_target, 0.50)
-    demand_q90_loss = pinball_metric(q90, demand_target, 0.90)
+    if demand_scale_rps <= 0 or latency_scale_ms <= 0:
+        raise ValueError("training target scales must be positive")
+    demand_q50_loss = pinball_metric(q50 / demand_scale_rps, demand_target / demand_scale_rps, 0.50)
+    demand_q90_loss = pinball_metric(q90 / demand_scale_rps, demand_target / demand_scale_rps, 0.90)
     demand_loss = 0.5 * (demand_q50_loss + demand_q90_loss)
     performance_loss = q50.sum() * 0.0
     latency_loss = q50.sum() * 0.0
@@ -124,19 +130,35 @@ def v2_multitask_loss(
         sla_probability = performance["sla_violation_probability"]
         if latency_prediction.shape != latency_target.shape or sla_probability.shape != sla_target.shape:
             raise ValueError("candidate performance target shapes do not match predictions")
-        predicted_latency, actual_latency = _masked_values(latency_prediction, latency_target)
+        valid_latency = torch.isfinite(latency_target)
+        predicted_latency = latency_prediction[valid_latency]
+        actual_latency = latency_target[valid_latency]
+        if latency_weights is not None and latency_weights.shape != latency_target.shape:
+            raise ValueError("latency weights must match the latency target shape")
         latency_loss = (
-            functional.smooth_l1_loss(predicted_latency, actual_latency)
+            functional.smooth_l1_loss(
+                predicted_latency / latency_scale_ms,
+                actual_latency / latency_scale_ms,
+                reduction="none",
+            )
             if actual_latency.numel()
             else latency_prediction.sum() * 0.0
         )
+        if actual_latency.numel():
+            if latency_weights is None:
+                latency_loss = latency_loss.mean()
+            else:
+                weights = latency_weights[valid_latency]
+                latency_loss = torch.sum(latency_loss * weights) / torch.clamp(
+                    weights.sum(), min=1.0
+                )
         predicted_sla, actual_sla = _masked_values(sla_probability, sla_target)
         sla_loss = (
             functional.binary_cross_entropy(predicted_sla.clamp(1e-6, 1.0 - 1e-6), actual_sla)
             if actual_sla.numel()
             else sla_probability.sum() * 0.0
         )
-        performance_loss = latency_loss + sla_loss
+        performance_loss = latency_loss + float(sla_weight) * sla_loss
     residual_penalty = model.residual_sparsity_loss()
     total = (
         float(demand_weight) * demand_loss

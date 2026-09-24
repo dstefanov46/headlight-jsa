@@ -9,6 +9,11 @@ import torch
 import torch.nn.functional as functional
 from torch import nn
 
+from .contracts_v2 import (
+    DERIVED_REQUEST_FEATURES,
+    REQUIRED_EDGE_FEATURES,
+    REQUIRED_NODE_FEATURES,
+)
 from .graph import ResidualAdjacency, residual_edge_mask
 
 
@@ -18,43 +23,6 @@ HEADLIGHT_V2_VARIANTS = {
     "headlight-v2": "full-action-conditioned",
     "headlight-v2-no-action": "no-action-conditioning",
 }
-
-REQUIRED_NODE_FEATURES = (
-    "request_rate",
-    "cpu_usage_cores",
-    "cpu_utilization",
-    "mean_latency_ms",
-    "p95_latency_ms",
-    "error_rate",
-    "desired_replicas",
-    "ready_replicas",
-    "pending_replicas",
-    "pending_age_seconds",
-    "time_since_last_action_seconds",
-    "request_rate_missing",
-    "cpu_missing",
-    "latency_missing",
-    "error_missing",
-    "request_rate_stale",
-    "cpu_stale",
-    "latency_stale",
-    "error_stale",
-)
-DERIVED_REQUEST_FEATURES = (
-    "request_rate_difference",
-    "request_rate_short_slope",
-    "request_rate_long_slope",
-)
-REQUIRED_EDGE_FEATURES = (
-    "call_rate",
-    "call_ratio",
-    "latency_ms",
-    "error_rate",
-    "cross_cluster",
-    "missing",
-    "stale",
-)
-
 
 def validate_v2_model_config(config: dict[str, Any]) -> None:
     required = {
@@ -450,6 +418,10 @@ class HeadlightV2Model(nn.Module):
         self.sampling_interval_seconds = int(config["sampling_interval_seconds"])
         self.short_slope_window = int(config["short_slope_window"])
         self.long_slope_window = int(config["long_slope_window"])
+        self.demand_output_scale_rps = float(config.get("demand_output_scale_rps", 1.0))
+        self.latency_output_scale_ms = float(config.get("latency_output_scale_ms", 1.0))
+        if self.demand_output_scale_rps <= 0 or self.latency_output_scale_ms <= 0:
+            raise ValueError("HeadLight-v2 output scales must be positive")
         self.request_index = self.node_feature_names.index("request_rate")
 
         residual_mask = residual_edge_mask(
@@ -607,8 +579,8 @@ class HeadlightV2Model(nn.Module):
     def _decode_demand(self, raw: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         shape = (*raw.shape[:-1], len(self.horizons_seconds), 2)
         per_horizon = raw.reshape(shape)
-        q50 = functional.softplus(per_horizon[..., 0])
-        q90 = q50 + functional.softplus(per_horizon[..., 1])
+        q50 = functional.softplus(per_horizon[..., 0]) * self.demand_output_scale_rps
+        q90 = q50 + functional.softplus(per_horizon[..., 1]) * self.demand_output_scale_rps
         return q50, q90
 
     def _learned_candidate_performance(
@@ -651,11 +623,17 @@ class HeadlightV2Model(nn.Module):
         candidate_nodes = self.candidate_node_encoder(
             torch.cat((state, demand, action), dim=-1)
         )
-        pooled = torch.mean(candidate_nodes, dim=2)
         endpoint_ids = torch.arange(len(self.endpoint_names), device=hidden.device)
+        endpoint = self.endpoint_embedding(endpoint_ids)
+        endpoint_attention = torch.softmax(
+            torch.einsum("bcnh,eh->bcen", candidate_nodes, endpoint)
+            / math.sqrt(float(self.hidden_width)),
+            dim=-1,
+        )
+        pooled = torch.einsum("bcen,bcnh->bceh", endpoint_attention, candidate_nodes)
         endpoint_state = (
-            pooled[:, :, None, :]
-            + self.endpoint_embedding(endpoint_ids)[None, None, :, :]
+            pooled
+            + endpoint[None, None, :, :]
         )
         raw = self.performance_output_head(endpoint_state)
         raw = raw.reshape(
@@ -666,7 +644,9 @@ class HeadlightV2Model(nn.Module):
             2,
         )
         return {
-            "predicted_p95_latency_ms": functional.softplus(raw[..., 0]),
+            "predicted_p95_latency_ms": (
+                functional.softplus(raw[..., 0]) * self.latency_output_scale_ms
+            ),
             "sla_violation_probability": torch.sigmoid(raw[..., 1]),
             "source": "learned-action-conditioned",
         }

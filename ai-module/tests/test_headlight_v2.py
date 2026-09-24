@@ -263,6 +263,74 @@ class HeadlightV2ModelTests(unittest.TestCase):
             )
         )
 
+    def test_output_scales_preserve_units_without_changing_backbone(self) -> None:
+        seed_everything(601)
+        unscaled = HeadlightV2Model(
+            model_config(),
+            torch.tensor(adjacency()["matrix"], dtype=torch.float32),
+            torch.tensor(adjacency()["observed_mask"], dtype=torch.float32),
+        )
+        scaled_config = model_config()
+        scaled_config["latency_output_scale_ms"] = 300.0
+        seed_everything(601)
+        scaled = HeadlightV2Model(
+            scaled_config,
+            torch.tensor(adjacency()["matrix"], dtype=torch.float32),
+            torch.tensor(adjacency()["observed_mask"], dtype=torch.float32),
+        )
+        node, edge = inputs()
+        replica, placement, readiness = candidates()
+        plain = unscaled(node, edge, replica, placement, readiness)
+        adjusted = scaled(node, edge, replica, placement, readiness)
+        torch.testing.assert_close(adjusted["demand_q50"], plain["demand_q50"])
+        torch.testing.assert_close(
+            adjusted["candidate_performance"]["predicted_p95_latency_ms"],
+            plain["candidate_performance"]["predicted_p95_latency_ms"] * 300.0,
+        )
+
+        demand_config = model_config()
+        demand_config["demand_output_scale_rps"] = 6.0
+        seed_everything(601)
+        demand_scaled = HeadlightV2Model(
+            demand_config,
+            torch.tensor(adjacency()["matrix"], dtype=torch.float32),
+            torch.tensor(adjacency()["observed_mask"], dtype=torch.float32),
+        )
+        demand_output = demand_scaled(node, edge, replica, placement, readiness)
+        torch.testing.assert_close(demand_output["demand_q50"], plain["demand_q50"] * 6.0)
+
+    def test_latency_weights_emphasize_selected_candidate_targets(self) -> None:
+        model = self._model("headlight-v2")
+        node, edge = inputs()
+        replica, placement, readiness = candidates()
+        output = model(node, edge, replica, placement, readiness)
+        latency = output["candidate_performance"]["predicted_p95_latency_ms"].detach()
+        target = latency.clone()
+        target[..., 0, 0] += 1000.0
+        target[..., 0, 1] += 100.0
+        weights = torch.ones_like(target)
+        weights[..., 0, 0] = 10.0
+        demand_target = output["demand_q50"].detach()
+        sla_target = torch.zeros_like(target)
+        _, plain = v2_multitask_loss(
+            model,
+            output,
+            demand_target,
+            latency_target=target,
+            sla_target=sla_target,
+            latency_scale_ms=1000.0,
+        )
+        _, weighted = v2_multitask_loss(
+            model,
+            output,
+            demand_target,
+            latency_target=target,
+            latency_weights=weights,
+            sla_target=sla_target,
+            latency_scale_ms=1000.0,
+        )
+        self.assertGreater(weighted["p95_latency"], plain["p95_latency"])
+
     def test_candidate_batches_cannot_broadcast_observations(self) -> None:
         full = self._model("headlight-v2")
         ablation = self._model("headlight-v2-no-action")
