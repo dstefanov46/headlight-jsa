@@ -38,6 +38,7 @@ ai-module/ai-module/feature_history/
 ai-module/ai-module/logs/
 ai-module/ai-module/nephele/
 ai-module/baselines/artifacts/
+results/synthetic-headlight-v2/
 
 # Logs and temporary files.
 *.log
