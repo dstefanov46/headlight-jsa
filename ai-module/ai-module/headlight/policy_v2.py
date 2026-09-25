@@ -72,8 +72,10 @@ class PolicyV2Config:
     """Provisional development parameters; Phase 6 must tune and freeze them."""
 
     policy_id: str = "headlight-v2-policy-development"
+    resource_weight: float = 1.0
     sla_risk_weight: float = 1.0
     churn_weight: float = 0.1
+    reliability_weight: float = 0.0
     sla_latency_ms: float = 1000.0
     predictive_scale_out_step: int = 1
     reactive_scale_out_step: int = 1
@@ -98,8 +100,10 @@ class PolicyV2Config:
         if not self.policy_id.strip():
             raise ValueError("Policy-v2 policy_id must be non-empty")
         nonnegative = {
+            "resource_weight": self.resource_weight,
             "sla_risk_weight": self.sla_risk_weight,
             "churn_weight": self.churn_weight,
+            "reliability_weight": self.reliability_weight,
             "sla_latency_ms": self.sla_latency_ms,
             "reactive_cpu_utilization": self.reactive_cpu_utilization,
             "reactive_queue_depth": self.reactive_queue_depth,
@@ -357,6 +361,7 @@ def enumerate_feasible_candidates(
 class CandidatePredictionV2:
     predicted_p95_latency_ms: float
     sla_violation_probability: float
+    success_probability: float | None = None
     calibrated: bool = True
 
     def __post_init__(self) -> None:
@@ -365,6 +370,11 @@ class CandidatePredictionV2:
             0 <= self.sla_violation_probability <= 1
         ):
             raise ValueError("candidate SLA probability must be finite and in [0, 1]")
+        if self.success_probability is not None and (
+            not math.isfinite(float(self.success_probability))
+            or not 0 <= float(self.success_probability) <= 1
+        ):
+            raise ValueError("candidate success probability must be finite and in [0, 1]")
         if not self.calibrated:
             raise ValueError("Policy-v2 accepts only calibrated candidate SLA probabilities")
 
@@ -383,9 +393,11 @@ class ScoredCandidateV2:
     prediction_available: bool
     predicted_p95_latency_ms: float | None
     predicted_sla_probability: float | None
+    predicted_success_probability: float | None
     resource_cost: float
     sla_risk: float
     churn_cost: float
+    reliability_cost: float
     objective: float
 
     def to_decision_candidate(self) -> dict[str, Any]:
@@ -396,10 +408,12 @@ class ScoredCandidateV2:
             "prediction_available": self.prediction_available,
             "predicted_p95_latency_ms": self.predicted_p95_latency_ms,
             "predicted_sla_probability": self.predicted_sla_probability,
+            "predicted_success_probability": self.predicted_success_probability,
             "objective_terms": {
                 "resource": self.resource_cost,
                 "sla_risk": self.sla_risk,
                 "churn": self.churn_cost,
+                "reliability": self.reliability_cost,
             },
         }
 
@@ -409,8 +423,10 @@ class PolicyV2Decision:
     service: str
     controller_id: str
     policy_id: str
+    resource_weight: float
     sla_risk_weight: float
     churn_weight: float
+    reliability_weight: float
     previous_placement: tuple[tuple[str, int], ...]
     candidates: tuple[ScoredCandidateV2, ...]
     selected_candidate_id: str
@@ -513,10 +529,16 @@ class HeadlightPolicyV2:
                 if prediction is not None
                 else self.config.missing_prediction_risk
             )
+            reliability = (
+                1.0 - float(prediction.success_probability)
+                if prediction is not None and prediction.success_probability is not None
+                else 0.0
+            )
             objective = (
-                resource
+                self.config.resource_weight * resource
                 + self.config.sla_risk_weight * risk
                 + self.config.churn_weight * churn
+                + self.config.reliability_weight * reliability
             )
             scored.append(
                 ScoredCandidateV2(
@@ -532,9 +554,15 @@ class HeadlightPolicyV2:
                         if prediction is not None
                         else None
                     ),
+                    predicted_success_probability=(
+                        float(prediction.success_probability)
+                        if prediction is not None and prediction.success_probability is not None
+                        else None
+                    ),
                     resource_cost=float(resource),
                     sla_risk=float(risk),
                     churn_cost=float(churn),
+                    reliability_cost=float(reliability),
                     objective=float(objective),
                 )
             )
@@ -614,8 +642,10 @@ class HeadlightPolicyV2:
             service=node.name,
             controller_id=self.registration.controller_id,
             policy_id=self.config.policy_id,
+            resource_weight=self.config.resource_weight,
             sla_risk_weight=self.config.sla_risk_weight,
             churn_weight=self.config.churn_weight,
+            reliability_weight=self.config.reliability_weight,
             previous_placement=current,
             candidates=scored,
             selected_candidate_id=selected.candidate.candidate_id,
@@ -926,9 +956,11 @@ def build_policy_v2_decision_record(
             "queue_stale": "queue_depth" in state.stale_fields,
             "candidate_readiness": candidate_readiness,
             "objective": {
-                "formula": "resource + lambda*sla_risk + gamma*churn",
+                "formula": "alpha*resource + lambda*sla_risk + gamma*churn + rho*(1-success)",
+                "alpha": decision.resource_weight,
                 "lambda": decision.sla_risk_weight,
                 "gamma": decision.churn_weight,
+                "rho": decision.reliability_weight,
             },
         },
     }
@@ -987,6 +1019,11 @@ def calibrated_predictions_from_model_output(
         performance.get("sla_violation_probability"),
         "sla_violation_probability",
     )
+    success_batches = (
+        _as_nested_list(performance.get("success_probability"), "success_probability")
+        if performance.get("success_probability") is not None
+        else None
+    )
     expected_shape = (
         1,
         len(candidates),
@@ -1008,6 +1045,9 @@ def calibrated_predictions_from_model_output(
         )
     latencies = latency_batches[0]
     risks = risk_batches[0]
+    successes = success_batches[0] if success_batches is not None else None
+    if success_batches is not None and _nested_shape(success_batches, "success_probability") != expected_shape:
+        raise ValueError(f"success_probability must have exact shape {expected_shape}")
 
     predictions: dict[str, CandidatePredictionV2] = {}
     for index, candidate in enumerate(candidates):
@@ -1022,17 +1062,25 @@ def calibrated_predictions_from_model_output(
                 for endpoint in risks[index]
                 for value in endpoint
             ]
+            candidate_successes = (
+                [float(value) for endpoint in successes[index] for value in endpoint]
+                if successes is not None
+                else []
+            )
         except (TypeError, ValueError) as exc:
             raise ValueError("candidate performance contains a non-numeric value") from exc
-        if any(not math.isfinite(value) for value in candidate_latencies + candidate_risks):
+        if any(not math.isfinite(value) for value in candidate_latencies + candidate_risks + candidate_successes):
             raise ValueError("candidate performance must contain only finite values")
         if any(value < 0 for value in candidate_latencies):
             raise ValueError("predicted_p95_latency_ms must be non-negative")
         if any(value < 0 or value > 1 for value in candidate_risks):
             raise ValueError("sla_violation_probability must be in [0, 1]")
+        if any(value < 0 or value > 1 for value in candidate_successes):
+            raise ValueError("success_probability must be in [0, 1]")
         predictions[candidate.candidate_id] = CandidatePredictionV2(
             predicted_p95_latency_ms=max(candidate_latencies),
             sla_violation_probability=max(candidate_risks),
+            success_probability=min(candidate_successes) if candidate_successes else None,
         )
     return predictions
 

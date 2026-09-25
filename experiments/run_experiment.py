@@ -521,7 +521,7 @@ def reset_state(manifest: dict[str, Any], seed_dir: Path) -> None:
         run_cmd(
             [
                 "kubectl", "--context", context, "-n", namespace, "delete", "deployment",
-                "ai-module", "lstm-autoscaler", "threshold-autoscaler", "kubernetes-autoscaler-eval", "--ignore-not-found",
+                "ai-module", "ai-module-v2", "lstm-autoscaler", "threshold-autoscaler", "kubernetes-autoscaler-eval", "--ignore-not-found",
             ],
             log_path,
             check=False,
@@ -576,6 +576,18 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path) -> None:
         "HEADLIGHT_RENDERED_HPA_DIR": str(seed_dir / "raw" / "hpa"),
         "HEADLIGHT_STATIC_PLAN_FILE": os.environ.get("HEADLIGHT_STATIC_PLAN_FILE", str(static_plan_path())),
     }
+    for key in (
+        "HEADLIGHT_V2_IMAGE",
+        "HEADLIGHT_V2_BUNDLE_DIR",
+        "HEADLIGHT_V2_POLICY_CONFIG",
+        "HEADLIGHT_V2_RUNTIME_LOCK",
+        "HEADLIGHT_V2_ENABLE_ACTUATION",
+        "HEADLIGHT_V2_SHADOW_EVIDENCE",
+        "HEADLIGHT_PROMETHEUS_URL",
+        "HEADLIGHT_ACTION_HANDLER_URL",
+    ):
+        if os.environ.get(key):
+            env[key] = os.environ[key]
     workload = manifest["spec"].get("workload", {})
     locust = workload.get("locust", {})
     overrides = manifest["spec"].get("run", {}).get("qualification_overrides", {})
@@ -661,6 +673,42 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path) -> None:
 
 def validate_frozen_controller_bundle(manifest: dict[str, Any], seed_dir: Path) -> None:
     controller = manifest["spec"]["controller"]["controller"]
+    if controller == "headlight-v2":
+        bundle = Path(os.environ["HEADLIGHT_V2_BUNDLE_DIR"])
+        policy_config = Path(os.environ["HEADLIGHT_V2_POLICY_CONFIG"])
+        python = REPO_ROOT / ".venv" / "bin" / "python"
+        if not python.exists():
+            python = Path(sys.executable)
+        run_cmd(
+            [
+                str(python),
+                "-c",
+                "from headlight.bundle_v2 import HeadlightV2Bundle; import sys; HeadlightV2Bundle.load(sys.argv[1], expected_model_type='headlight-v2')",
+                str(bundle),
+            ],
+            seed_dir / "logs" / "bundle-preflight.log",
+            env={"PYTHONPATH": str(REPO_ROOT / "ai-module" / "ai-module")},
+        )
+        metadata = json.loads((bundle / "metadata.json").read_text(encoding="utf-8"))
+        policy_payload = json.loads(policy_config.read_text(encoding="utf-8"))
+        provenance = {
+            "schema_version": "headlight.model-policy-provenance/v2",
+            "controller": controller,
+            "bundle_path": str(bundle),
+            "bundle_id": metadata.get("bundle_id"),
+            "bundle_sha256": directory_sha256(bundle),
+            "bundle_metadata": metadata,
+            "policy_config_path": str(policy_config),
+            "policy_config_sha256": file_sha256(policy_config),
+            "no_online_retraining": metadata.get("runtime_reload") is False,
+        }
+        (seed_dir / "raw" / "model_bundle_provenance.json").write_text(
+            json.dumps(provenance, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        (seed_dir / "raw" / "policy_config.json").write_text(
+            json.dumps(policy_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        return
     if controller not in {"headlight", "lstm"}:
         return
     path = trainticket_path()
@@ -725,7 +773,7 @@ def validate_frozen_controller_bundle(manifest: dict[str, Any], seed_dir: Path) 
 
 def verify_bundle_unchanged(manifest: dict[str, Any], seed_dir: Path) -> None:
     controller = manifest["spec"]["controller"]["controller"]
-    if controller not in {"headlight", "lstm"}:
+    if controller not in {"headlight", "headlight-v2", "lstm"}:
         return
     provenance_path = seed_dir / "raw" / "model_bundle_provenance.json"
     if not provenance_path.exists():
@@ -967,6 +1015,20 @@ def parse_inference_timings(log_text: str, controller: str, variant: str) -> lis
     rows: list[dict[str, str]] = []
     marker = "HEADLIGHT_INFERENCE_TIMING "
     for line in log_text.splitlines():
+        if '"event":"HEADLIGHT_V2_INFERENCE"' in line:
+            try:
+                payload = json.loads(line[line.index("{"):])
+                rows.append({
+                    "timestamp": "",
+                    "controller": controller,
+                    "model_variant": variant,
+                    "service_count": "1",
+                    "duration_ms": str(payload["duration_ms"]),
+                    "applicable": "true",
+                })
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+                pass
+            continue
         if marker not in line:
             continue
         try:
@@ -1000,7 +1062,7 @@ def write_inference_timings(path: Path, log_text: str, controller: str, variant:
                 "applicable": "legacy-uninstrumented",
             }
         ]
-    if controller not in {"headlight", "lstm"}:
+    if controller not in {"headlight", "headlight-v2", "lstm"}:
         rows = [{"timestamp": "", "controller": controller, "model_variant": variant, "service_count": "", "duration_ms": "", "applicable": "false"}]
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -1035,7 +1097,10 @@ def collect_kubernetes_state(manifest: dict[str, Any], seed_dir: Path) -> None:
     variant = manifest["spec"]["controller"].get("controller_variant", controller)
     controller_context = os.environ.get("HEADLIGHT_CONTROLLER_CONTEXT", "cluster3")
     controller_namespace = os.environ.get("HEADLIGHT_CONTROLLER_NAMESPACE", namespace)
-    selector = "app=ai-module" if controller == "headlight" else f"app={controller}-autoscaler"
+    selector = {
+        "headlight": "app=ai-module",
+        "headlight-v2": "app=ai-module-v2",
+    }.get(controller, f"app={controller}-autoscaler")
     ai_logs = run_cmd(
         ["kubectl", "--context", controller_context, "-n", controller_namespace, "logs", "-l", selector, "--tail=-1"],
         seed_dir / "logs" / "controller.log",
@@ -1063,10 +1128,11 @@ def collect_kubernetes_state(manifest: dict[str, Any], seed_dir: Path) -> None:
             ai_logs = ai_logs + "\n" + file_logs
     deployment_name = {
         "headlight": "ai-module",
+        "headlight-v2": "ai-module-v2",
         "lstm": "lstm-autoscaler",
         "threshold": "threshold-autoscaler",
     }.get(controller, "lstm-autoscaler")
-    if controller in {"headlight", "lstm", "threshold"}:
+    if controller in {"headlight", "headlight-v2", "lstm", "threshold"}:
         action_log = run_cmd(
             [
                 "kubectl",
@@ -1079,13 +1145,13 @@ def collect_kubernetes_state(manifest: dict[str, Any], seed_dir: Path) -> None:
                 "--",
                 "sh",
                 "-lc",
-                "cat /artifacts/actions.jsonl 2>/dev/null || true",
+                "cat /artifacts/actions-v2.jsonl 2>/dev/null || cat /artifacts/actions.jsonl 2>/dev/null || true",
             ],
             seed_dir / "logs" / "controller-actions.log",
             check=False,
         ).stdout
         (seed_dir / "raw" / CONTROLLER_ACTIONS_FILE).write_text(action_log, encoding="utf-8")
-        if controller in {"headlight", "lstm"}:
+        if controller in {"headlight", "headlight-v2", "lstm"}:
             bundle_metadata = run_cmd(
                 [
                     "kubectl",

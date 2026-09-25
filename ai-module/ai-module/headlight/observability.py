@@ -22,6 +22,7 @@ FROZEN_RESEARCH_V3_EVALUATION_SEEDS = frozenset({101, 102, 103, 104, 105})
 _OBSERVED_FIELDS = ("demand_rps", "cpu_utilization", "p95_latency_ms", "error_rate")
 _REPLICA_FIELDS = ("ready", "desired", "pending")
 _OBJECTIVE_FIELDS = ("resource", "sla_risk", "churn")
+_OPTIONAL_OBJECTIVE_FIELDS = ("reliability",)
 _ACTION_STATUSES = frozenset({"not_requested", "requested", "acknowledged", "ready", "failed"})
 _ACTION_ORIGINS = frozenset({"profiling_isolated", "model_predictive", "reactive_emergency", "manual"})
 
@@ -181,8 +182,9 @@ def _normalise_candidate(value: Any, path: str) -> dict[str, Any]:
         "predicted_sla_probability",
         "objective_terms",
     }
+    optional = {"predicted_success_probability"}
     _required_fields(candidate, required, path)
-    _only_fields(candidate, required, path)
+    _only_fields(candidate, required | optional, path)
     placement_value = _mapping(candidate["placement"], f"{path}.placement")
     if not placement_value:
         _fail(f"{path}.placement", "must contain at least one cluster")
@@ -196,13 +198,21 @@ def _normalise_candidate(value: Any, path: str) -> dict[str, Any]:
     prediction_available = _boolean(candidate["prediction_available"], f"{path}.prediction_available")
     predicted_p95 = _number(candidate["predicted_p95_latency_ms"], f"{path}.predicted_p95_latency_ms", minimum=0.0, nullable=True)
     predicted_sla = _number(candidate["predicted_sla_probability"], f"{path}.predicted_sla_probability", minimum=0.0, nullable=True)
+    predicted_success = _number(
+        candidate.get("predicted_success_probability"),
+        f"{path}.predicted_success_probability",
+        minimum=0.0,
+        nullable=True,
+    )
     if predicted_sla is not None and predicted_sla > 1.0:
         _fail(f"{path}.predicted_sla_probability", "must not exceed 1")
+    if predicted_success is not None and predicted_success > 1.0:
+        _fail(f"{path}.predicted_success_probability", "must not exceed 1")
     if prediction_available != (predicted_p95 is not None and predicted_sla is not None):
         _fail(path, "prediction_available must match both candidate prediction fields")
     objective = _mapping(candidate["objective_terms"], f"{path}.objective_terms")
     _required_fields(objective, _OBJECTIVE_FIELDS, f"{path}.objective_terms")
-    _only_fields(objective, _OBJECTIVE_FIELDS, f"{path}.objective_terms")
+    _only_fields(objective, _OBJECTIVE_FIELDS + _OPTIONAL_OBJECTIVE_FIELDS, f"{path}.objective_terms")
     return {
         "candidate_id": _string(candidate["candidate_id"], f"{path}.candidate_id"),
         "total_replicas": total,
@@ -210,9 +220,11 @@ def _normalise_candidate(value: Any, path: str) -> dict[str, Any]:
         "prediction_available": prediction_available,
         "predicted_p95_latency_ms": predicted_p95,
         "predicted_sla_probability": predicted_sla,
+        "predicted_success_probability": predicted_success,
         "objective_terms": {
             field: float(_number(objective[field], f"{path}.objective_terms.{field}", minimum=0.0))
-            for field in _OBJECTIVE_FIELDS
+            for field in _OBJECTIVE_FIELDS + _OPTIONAL_OBJECTIVE_FIELDS
+            if field in objective
         },
     }
 

@@ -18,7 +18,7 @@ from experiments.lib.metrics import percentile
 from experiments.lib.protocol import load_protocol
 
 
-PREDICTIVE_CONTROLLERS = {"headlight", "lstm"}
+PREDICTIVE_CONTROLLERS = {"headlight", "headlight-v2", "lstm"}
 REQUIRED_PROMETHEUS_METRICS = {
     "cpu_seconds",
     "memory_working_set_bytes",
@@ -423,14 +423,27 @@ def _validate_bundle_runtime(
         if bundle_provenance.get("no_online_retraining") is not True:
             issues.append(QualityIssue("online_retraining", "bundle metadata does not disable runtime retraining"))
         training = bundle_provenance.get("bundle_metadata", {}).get("training", {})
-        required_training = {
-            "dataset_sha256",
-            "adjacency_sha256",
-            "profile_hash",
-            "sources",
-            "selection_procedure",
-            "created_before_evaluation",
-        }
+        required_training = (
+            {
+                "dataset_hash",
+                "feature_schema_hash",
+                "adjacency_hash",
+                "fitting_seeds",
+                "calibration_seeds",
+                "holdout_seeds",
+                "selection_procedure",
+                "created_before_evaluation",
+            }
+            if controller == "headlight-v2"
+            else {
+                "dataset_sha256",
+                "adjacency_sha256",
+                "profile_hash",
+                "sources",
+                "selection_procedure",
+                "created_before_evaluation",
+            }
+        )
         missing_training = sorted(required_training - set(training if isinstance(training, dict) else {}))
         if missing_training:
             issues.append(
@@ -443,9 +456,15 @@ def _validate_bundle_runtime(
             policy = json.loads((seed_dir / "raw" / "policy_config.json").read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             policy = {}
-        if not policy.get("policy_configuration_hash") or not policy.get("provenance"):
-            issues.append(QualityIssue("policy_provenance", "policy configuration hash/provenance is missing"))
-        policy_seeds = _metadata_seed_set(policy.get("provenance", {}))
+        if controller == "headlight-v2":
+            if policy.get("status") != "frozen-before-evaluation" or not policy.get("artifacts"):
+                issues.append(QualityIssue("policy_provenance", "frozen v2 policy artifacts are missing"))
+            policy_seed_source = policy.get("selection", {})
+        else:
+            if not policy.get("policy_configuration_hash") or not policy.get("provenance"):
+                issues.append(QualityIssue("policy_provenance", "policy configuration hash/provenance is missing"))
+            policy_seed_source = policy.get("provenance", {})
+        policy_seeds = _metadata_seed_set(policy_seed_source)
         leaked = sorted(set(load_protocol()["spec"]["seeds"]["evaluation"]) & policy_seeds)
         if leaked:
             issues.append(QualityIssue("policy_seed_leakage", f"policy metadata references evaluation seeds: {leaked}"))

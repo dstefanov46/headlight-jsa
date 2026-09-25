@@ -24,16 +24,18 @@ PYTHONPATH=ai-module/ai-module python experiments/generate_headlight_v2_syntheti
 ```
 
 The validated local dataset has hash
-`a05f999d8b4a33f957412a7a35157bea90ae7037fcef7c2dbe2767f3c58aaea8`,
+`576cde51cb4f1466d748761eb0f2159b2de77b029de22f64d3e0b76fb504c7ec`,
 548,786 SLA-boundary labels, and 2,888,931 positive SLA labels.
 
 ## Training and gates
 
 The trainer uses the production HeadLight-v2 model, normalized multitask loss,
 endpoint-specific candidate attention, run-level partitions, early stopping,
-and a graph-free ablation. Calibration selects checkpoints; holdout is evaluated
-only after selection. The default fitting loop samples two shuffled batches per
-fitting run per epoch but always evaluates every calibration and holdout window.
+candidate-ranking loss, a learned endpoint-success head, and a graph-free
+ablation. Calibration selects checkpoints; holdout is evaluated only after
+selection. Near-SLA candidate labels receive additional latency weight. The
+default fitting loop samples two shuffled batches per fitting run per epoch but
+always evaluates every calibration and holdout window.
 
 ```bash
 python experiments/train_headlight_v2_synthetic.py --require-acceptance
@@ -55,21 +57,28 @@ heuristic, and fewer than 10% whole-system ceiling events.
 
 ## Validated result
 
-Initialization seed 601 selected epoch 11 and passed all eight gates on 10,400
+Initialization seed 601 passed all eight gates on 10,400
 holdout windows:
 
 | Metric | HeadLight-v2 | Graph-free |
 | --- | ---: | ---: |
-| Demand q50 normalized MAE | 0.1205 | 0.1284 |
-| Candidate p95 relative MAE | 0.3340 | 0.3618 |
-| SLA-boundary p95 MAE | 282.3 ms | 304.7 ms |
-| SLA Brier score | 0.0826 | 0.0800 |
-| q90 empirical coverage | 0.8380 | 0.8629 |
-| Policy-selected SLA rate | 0.8015 | 0.7927 |
-| Policy ceiling-run rate | 0.0001 | 0.0000 |
+| Demand q50 normalized MAE | 0.0908 | 0.1031 |
+| Candidate p95 relative MAE | 0.2992 | 0.3136 |
+| SLA-boundary p95 MAE | 283.4 ms | 281.1 ms |
+| SLA Brier score | 0.0803 | 0.0822 |
+| Reliability Brier score | 0.0145 | 0.0150 |
+| Candidate top-1 accuracy | 0.6652 | 0.6412 |
+| q90 empirical coverage | 0.8722 | 0.8585 |
+| Policy-selected SLA rate | 0.7559 | 0.7561 |
+| Policy ceiling-run rate | 0.0013 | 0.0033 |
 
 The threshold heuristic's SLA rate was 0.8030 and it used 4.34 replicas per
-service on average. HeadLight-v2 used 3.55 while remaining marginally safer.
+service on average. HeadLight-v2 used 3.93 while remaining safer on the
+synthetic counterfactual labels.
 This is a single-initialization engineering result; run the default seeds
 601–603 before making a robustness claim, and do not treat synthetic success as
 a substitute for closed-loop Kubernetes or frozen research-v4 evaluation.
+
+The deterministic controller-level follow-up, including the distinction
+between open-loop and closed-loop trajectories, is documented in
+[`headlight-v2-closed-loop-synthetic.md`](headlight-v2-closed-loop-synthetic.md).

@@ -50,6 +50,14 @@ def _load_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def _resolve_checkpoint(path_value: str, report_path: Path) -> Path:
+    path = Path(path_value)
+    for candidate in (path, REPO_ROOT / path, report_path.parent / path.name):
+        if candidate.is_file():
+            return candidate.resolve()
+    raise FileNotFoundError(f"checkpoint referenced by report does not exist: {path_value}")
+
+
 def _load_run(root: Path, record: Mapping[str, Any]) -> dict[str, np.ndarray]:
     path = root / str(record["path"])
     with np.load(path, allow_pickle=False) as bundle:
@@ -113,11 +121,14 @@ def _loss(
         dict(output),
         batch["demand_target"],
         latency_target=batch["latency_target"],
-        latency_weights=1.0 + 8.0 * batch["boundary_mask"].to(dtype=torch.float32),
+        latency_weights=1.0 + 64.0 * batch["boundary_mask"].to(dtype=torch.float32),
         sla_target=batch["sla_target"],
+        reliability_target=batch["reliability_target"],
         demand_weight=1.0,
         performance_weight=1.0,
         sla_weight=0.5,
+        reliability_weight=0.5,
+        ranking_weight=0.5,
         residual_l1_weight=1e-4,
         demand_scale_rps=6.0,
         latency_scale_ms=1000.0,
@@ -135,6 +146,10 @@ class MetricTotals:
         self.latency_count = 0
         self.sla_squared = 0.0
         self.sla_count = 0
+        self.reliability_squared = 0.0
+        self.reliability_count = 0
+        self.ranking_correct = 0
+        self.ranking_count = 0
         self.boundary_absolute = 0.0
         self.boundary_count = 0
         self.selected_unsafe = 0
@@ -158,8 +173,10 @@ class MetricTotals:
             performance = output["candidate_performance"]
             latency = performance["predicted_p95_latency_ms"]
             probability = performance["sla_violation_probability"]
+            success_probability = performance["success_probability"]
             actual_latency = batch["latency_target"]
             actual_sla = batch["sla_target"]
+            actual_reliability = batch["reliability_target"]
             boundary = batch["boundary_mask"]
             count = int(q50.shape[0])
             self.samples += count
@@ -172,6 +189,10 @@ class MetricTotals:
             self.latency_count += actual_latency.numel()
             self.sla_squared += float(torch.square(probability - actual_sla).sum().item())
             self.sla_count += actual_sla.numel()
+            self.reliability_squared += float(
+                torch.square(success_probability - actual_reliability).sum().item()
+            )
+            self.reliability_count += actual_reliability.numel()
             if torch.any(boundary):
                 self.boundary_absolute += float(torch.abs(latency[boundary] - actual_latency[boundary]).sum().item())
                 self.boundary_count += int(boundary.sum().item())
@@ -180,7 +201,8 @@ class MetricTotals:
             # SLA risk. Oracle labels are used only after selection.
             replicas = batch["candidate_replicas"].mean(dim=-1)
             max_probability = probability.amax(dim=(-1, -2))
-            score = 0.25 * replicas / 14.0 + max_probability
+            reliability_penalty = 1.0 - success_probability.amin(dim=(-1, -2))
+            score = 0.25 * replicas / 14.0 + max_probability + 0.5 * reliability_penalty
             selected = torch.argmin(score, dim=1)
             rows = torch.arange(count, device=selected.device)
             selected_sla = actual_sla[rows, selected].amax(dim=(-1, -2))
@@ -190,6 +212,14 @@ class MetricTotals:
             self.selected_replicas += float(selected_replicas.mean(dim=-1).sum().item())
             ceiling_fraction = (selected_replicas >= 13.5).to(dtype=torch.float32).mean(dim=-1)
             self.selected_ceiling += int((ceiling_fraction >= 0.25).sum().item())
+            actual_cost = (
+                actual_sla.amax(dim=(-1, -2))
+                + 0.25 * (actual_latency / 1000.0).amax(dim=(-1, -2))
+            )
+            self.ranking_correct += int(
+                (selected == torch.argmin(actual_cost, dim=1)).sum().item()
+            )
+            self.ranking_count += count
 
             latest = batch["node_features"][:, -1]
             # Input features are scaled; p95 index 4 and CPU-utilization index 2.
@@ -216,6 +246,10 @@ class MetricTotals:
             "candidate_p95_normalized_mae": self.latency_absolute
             / max(1.0, self.latency_target_total),
             "sla_brier_score": self.sla_squared / max(1, self.sla_count),
+            "reliability_brier_score": self.reliability_squared
+            / max(1, self.reliability_count),
+            "candidate_top1_accuracy": self.ranking_correct
+            / max(1, self.ranking_count),
             "boundary_p95_mae_ms": self.boundary_absolute / max(1, self.boundary_count),
             "boundary_labels": self.boundary_count,
             "policy_selected_sla_rate": self.selected_unsafe / max(1, self.selected_count),
@@ -274,9 +308,12 @@ def _train_one(
     patience: int,
     device: torch.device,
     max_training_batches_per_run: int | None,
+    initial_state: Mapping[str, torch.Tensor] | None = None,
 ) -> tuple[dict[str, Any], dict[str, torch.Tensor]]:
     seed_everything(initialization_seed)
     model, config = _model(root, variant, device)
+    if initial_state is not None:
+        model.load_state_dict(initial_state)
     graph_enabled = variant == "full"
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=1e-5)
     fitting = split_records(manifest, "fitting")
@@ -286,6 +323,25 @@ def _train_one(
     best_epoch = 0
     best_state: dict[str, torch.Tensor] | None = None
     history: list[dict[str, Any]] = []
+    if initial_state is not None:
+        initial_metrics = _evaluate(
+            model,
+            root,
+            calibration,
+            lookback_steps=int(manifest["config"]["lookback_steps"]),
+            batch_size=batch_size,
+            device=device,
+            graph_enabled=graph_enabled,
+            max_batches_per_run=None,
+        )
+        best_loss = float(initial_metrics["loss"])
+        best_state = {
+            name: value.detach().cpu().clone()
+            for name, value in model.state_dict().items()
+        }
+        history.append(
+            {"epoch": 0, "training_loss": None, "calibration": initial_metrics}
+        )
     started = time.perf_counter()
     for epoch in range(1, epochs + 1):
         model.train()
@@ -442,6 +498,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="re-evaluate selected checkpoints from an earlier training output directory",
     )
     parser.add_argument(
+        "--initialize-from-report",
+        type=Path,
+        help="fine-tune from selected checkpoints in a compatible training report",
+    )
+    parser.add_argument(
         "--max-training-batches-per-run",
         type=int,
         default=2,
@@ -517,6 +578,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if acceptance["passed"] or not args.require_acceptance else 2
     runs: list[dict[str, Any]] = []
     states: dict[tuple[str, int], dict[str, torch.Tensor]] = {}
+    initialization_report = (
+        _load_json(args.initialize_from_report.resolve())
+        if args.initialize_from_report is not None
+        else None
+    )
+    if initialization_report is not None and initialization_report.get("dataset_hash") != manifest["dataset_hash"]:
+        raise ValueError("initialization report dataset hash does not match the requested dataset")
     for variant in VARIANTS:
         for seed in args.initialization_seeds:
             print(
@@ -541,7 +609,23 @@ def main(argv: list[str] | None = None) -> int:
                 patience=args.patience,
                 device=device,
                 max_training_batches_per_run=args.max_training_batches_per_run,
+                initial_state=(
+                    torch.load(
+                        _resolve_checkpoint(
+                            str(initialization_report["selected"][variant]["checkpoint"]),
+                            args.initialize_from_report.resolve(),
+                        ),
+                        map_location=device,
+                        weights_only=True,
+                    )
+                    if initialization_report is not None
+                    else None
+                ),
             )
+            if initialization_report is not None:
+                report["initialized_from_report"] = str(
+                    args.initialize_from_report.resolve()
+                )
             runs.append(report)
             states[(variant, seed)] = state
     selected: dict[str, dict[str, Any]] = {}

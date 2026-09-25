@@ -39,6 +39,8 @@ ai-module/ai-module/logs/
 ai-module/ai-module/nephele/
 ai-module/baselines/artifacts/
 results/synthetic-headlight-v2/
+results/headlight-v2-live/bundle-*/
+results/headlight-v2-live/bundle-*.tar.gz
 
 # Logs and temporary files.
 *.log

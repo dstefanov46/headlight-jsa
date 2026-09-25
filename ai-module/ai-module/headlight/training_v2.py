@@ -103,9 +103,12 @@ def v2_multitask_loss(
     latency_target: torch.Tensor | None = None,
     latency_weights: torch.Tensor | None = None,
     sla_target: torch.Tensor | None = None,
+    reliability_target: torch.Tensor | None = None,
     demand_weight: float = 1.0,
     performance_weight: float = 1.0,
     sla_weight: float = 1.0,
+    reliability_weight: float = 0.5,
+    ranking_weight: float = 0.5,
     residual_l1_weight: float = 1e-4,
     demand_scale_rps: float = 1.0,
     latency_scale_ms: float = 1.0,
@@ -122,6 +125,8 @@ def v2_multitask_loss(
     performance_loss = q50.sum() * 0.0
     latency_loss = q50.sum() * 0.0
     sla_loss = q50.sum() * 0.0
+    reliability_loss = q50.sum() * 0.0
+    ranking_loss = q50.sum() * 0.0
     performance = output.get("candidate_performance")
     if latency_target is not None or sla_target is not None:
         if performance is None or latency_target is None or sla_target is None:
@@ -158,7 +163,44 @@ def v2_multitask_loss(
             if actual_sla.numel()
             else sla_probability.sum() * 0.0
         )
-        performance_loss = latency_loss + float(sla_weight) * sla_loss
+        if reliability_target is not None:
+            success_probability = performance["success_probability"]
+            predicted_reliability, actual_reliability = _masked_values(
+                success_probability, reliability_target
+            )
+            reliability_loss = (
+                functional.binary_cross_entropy(
+                    predicted_reliability.clamp(1e-6, 1.0 - 1e-6),
+                    actual_reliability,
+                )
+                if actual_reliability.numel()
+                else success_probability.sum() * 0.0
+            )
+        valid_candidates = torch.isfinite(latency_target).all(dim=(-1, -2))
+        if torch.any(valid_candidates):
+            predicted_candidate_cost = (
+                sla_probability.amax(dim=(-1, -2))
+                + 0.25
+                * (latency_prediction / max(float(latency_scale_ms), 1.0)).amax(dim=(-1, -2))
+            )
+            actual_candidate_cost = (
+                torch.nan_to_num(sla_target, nan=1.0).amax(dim=(-1, -2))
+                + 0.25
+                * torch.nan_to_num(
+                    latency_target / max(float(latency_scale_ms), 1.0), nan=1e6
+                ).amax(dim=(-1, -2))
+            )
+            actual_candidate_cost = torch.where(
+                valid_candidates, actual_candidate_cost, torch.full_like(actual_candidate_cost, 1e6)
+            )
+            best_candidate = torch.argmin(actual_candidate_cost, dim=1)
+            ranking_loss = functional.cross_entropy(-predicted_candidate_cost, best_candidate)
+        performance_loss = (
+            latency_loss
+            + float(sla_weight) * sla_loss
+            + float(reliability_weight) * reliability_loss
+            + float(ranking_weight) * ranking_loss
+        )
     residual_penalty = model.residual_sparsity_loss()
     total = (
         float(demand_weight) * demand_loss
@@ -172,6 +214,8 @@ def v2_multitask_loss(
         "demand_q90_coverage": q90_empirical_coverage(q90, demand_target),
         "p95_latency": latency_loss,
         "sla_bce": sla_loss,
+        "reliability_bce": reliability_loss,
+        "candidate_ranking": ranking_loss,
         "residual_l1": residual_penalty,
     }
 

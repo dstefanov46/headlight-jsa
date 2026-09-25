@@ -58,6 +58,7 @@ class SyntheticV2Tests(unittest.TestCase):
             "candidate_replicas",
             "latency_target",
             "sla_target",
+            "reliability_target",
             "boundary_mask",
         ):
             np.testing.assert_array_equal(first[name], second[name])
@@ -72,6 +73,8 @@ class SyntheticV2Tests(unittest.TestCase):
         valid = first["sample_indices"]
         self.assertGreater(int(first["sla_target"][valid].sum()), 0)
         self.assertGreater(int(first["boundary_mask"][valid].sum()), 0)
+        self.assertTrue(np.all(first["reliability_target"][valid] >= 0.0))
+        self.assertTrue(np.all(first["reliability_target"][valid] <= 1.0))
         self.assertTrue(np.all(np.isfinite(first["node_features"])))
         self.assertTrue(np.all(np.isfinite(first["edge_features"])))
 

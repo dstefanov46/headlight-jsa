@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Execute one frozen HeadLight-v2 live-validation run after shadow approval."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+
+from experiments.run_experiment import environment, run_one_seed  # noqa: E402
+from experiments.validate_headlight_v2_live_configs import main as validate_configs  # noqa: E402
+from experiments.lib.config import write_yaml  # noqa: E402
+
+
+def load_yaml(path: Path) -> dict:
+    value = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"invalid YAML mapping: {path}")
+    return value
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--output-dir", type=Path, help="optional result-directory override")
+    args = parser.parse_args()
+    validate_configs()
+    run_path = args.run if args.run.is_absolute() else REPO_ROOT / args.run
+    live = load_yaml(run_path)
+    spec = live["spec"]
+    if spec["seed"] != 101:
+        raise ValueError("v2 live validation is locked to seed 101")
+    os.environ.setdefault(
+        "HEADLIGHT_V2_BUNDLE_DIR",
+        str(REPO_ROOT / "results/headlight-v2-live/bundle-full-seed-601"),
+    )
+    os.environ.setdefault(
+        "HEADLIGHT_V2_POLICY_CONFIG",
+        str(REPO_ROOT / "experiments/configs/models/headlight-v2-closed-loop-policy.json"),
+    )
+    if not args.dry_run:
+        evidence = Path(os.environ.get(
+            "HEADLIGHT_V2_SHADOW_EVIDENCE",
+            REPO_ROOT / "results/headlight-v2-live/shadow-smoke/shadow-smoke.ok",
+        ))
+        lock = json.loads((REPO_ROOT / "experiments/configs/live-v2/runtime-lock.json").read_text())
+        if not evidence.is_file() or f"bundle_id={lock['bundle']['bundle_id']}" not in evidence.read_text():
+            raise RuntimeError("matching shadow-smoke evidence is required before live actuation")
+        os.environ["HEADLIGHT_V2_ENABLE_ACTUATION"] = "1"
+        os.environ["HEADLIGHT_V2_SHADOW_EVIDENCE"] = str(evidence)
+
+    workload = load_yaml(REPO_ROOT / spec["workload_profile"])["spec"]
+    topology = load_yaml(REPO_ROOT / "experiments/configs/topologies/multi-cluster-headlight.yaml")["spec"]
+    manifest = {
+        "apiVersion": "headlight.experiments/v1alpha1",
+        "kind": "ResolvedExperimentManifest",
+        "metadata": {"name": live["metadata"]["name"]},
+        "spec": {
+            "controller": {
+                "controller": "headlight-v2",
+                "controller_variant": "full-action-conditioned",
+                "setup_script": "experiments/scripts/deploy_headlight_v2_shadow.sh",
+                "actuation_path": "actions-handler",
+            },
+            "topology": topology,
+            "workload": workload,
+            "run": {
+                "seeds": [101],
+                "duration_seconds": int(spec["measurement_seconds"]),
+                "warmup_seconds": int(spec["warmup_seconds"]),
+                "sampling_interval_seconds": int(spec["sampling_interval_seconds"]),
+                "output_dir": spec["output_dir"],
+                "sla": {"p95_latency_ms": 1000, "minimum_success_rate": 0.99},
+                "reset_policy": {
+                    "between_seeds": True,
+                    "delete_pods": True,
+                    "clear_controller_state": True,
+                },
+                "qualification_overrides": {"kind": "headlight-v2-live-validation"},
+                "frozen_inputs": {
+                    "bundle_id": spec["bundle_id"],
+                    "bundle_archive_sha256": spec["bundle_archive_sha256"],
+                    "policy_sha256": spec["policy_sha256"],
+                    "comparator_trace_sha256": spec["comparator_trace_sha256"],
+                },
+            },
+        },
+    }
+    output = args.output_dir or (REPO_ROOT / spec["output_dir"])
+    if not output.is_absolute():
+        output = REPO_ROOT / output
+    output.mkdir(parents=True, exist_ok=True)
+    write_yaml(output / "manifest.yaml", manifest)
+    (output / "environment.json").write_text(
+        json.dumps(environment(args.dry_run), indent=2) + "\n", encoding="utf-8"
+    )
+    run_one_seed(manifest, output, 101, args.dry_run)
+    try:
+        display_output = output.relative_to(REPO_ROOT)
+    except ValueError:
+        display_output = output
+    print(f"HEADLIGHT_V2_LIVE_RUN_OK output={display_output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

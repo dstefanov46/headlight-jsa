@@ -20,10 +20,11 @@ from typing import Any, Iterable, Mapping, Sequence
 import numpy as np
 
 from .contracts_v2 import REQUIRED_EDGE_FEATURES, REQUIRED_NODE_FEATURES
+from .models_v2 import DERIVED_REQUEST_FEATURES
 
 
-SCHEMA_VERSION = "headlight.synthetic-dataset/v1"
-RUN_SCHEMA_VERSION = "headlight.synthetic-run/v1"
+SCHEMA_VERSION = "headlight.synthetic-dataset/v2"
+RUN_SCHEMA_VERSION = "headlight.synthetic-run/v2"
 SCENARIOS = (
     "clean",
     "saturation",
@@ -214,6 +215,7 @@ def feature_schema() -> dict[str, Any]:
         "schema_version": "headlight.features/v2",
         "node_feature_names": list(REQUIRED_NODE_FEATURES),
         "edge_feature_names": list(REQUIRED_EDGE_FEATURES),
+        "derived_request_features": list(DERIVED_REQUEST_FEATURES),
         "node_feature_scales": [NODE_FEATURE_SCALES[name] for name in REQUIRED_NODE_FEATURES],
         "edge_feature_scales": [EDGE_FEATURE_SCALES[name] for name in REQUIRED_EDGE_FEATURES],
         "missing_values": "zero-with-explicit-mask",
@@ -400,6 +402,7 @@ def _service_observations(
 
 def _candidate_arrays(
     desired: np.ndarray,
+    current_placement: np.ndarray,
     ready: np.ndarray,
     pending_age: np.ndarray,
     demand: np.ndarray,
@@ -425,9 +428,12 @@ def _candidate_arrays(
                 total = np.clip(np.rint(blend + offset), 2, 14)
             total[database_indices] = 2
             totals[step, candidate] = total
-            skew = 0.43 + 0.12 * math.sin((step + candidate * 7) / 19.0)
-            left = np.clip(np.rint(total * skew), 1, 6)
-            left = np.minimum(left, total - 1)
+            if candidate == 0:
+                left = current_placement[step, :, 0]
+            else:
+                current_total = np.maximum(current_placement[step].sum(axis=-1), 1.0)
+                current_share = current_placement[step, :, 0] / current_total
+                left = np.clip(np.rint(total * current_share), 1, total - 1)
             placements[step, candidate, :, 0] = left
             placements[step, candidate, :, 1] = total - left
             ready_fraction = np.minimum(ready[step], total) / np.maximum(total, 1.0)
@@ -448,13 +454,14 @@ def _counterfactual_targets(
     per_replica_capacity: np.ndarray,
     horizon_steps: Sequence[int],
     sla_latency_ms: float,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     steps, candidate_count, nodes = candidates.shape
     endpoint_count = len(ENDPOINTS)
     horizon_count = len(horizon_steps)
     demand_target = np.full((steps, nodes, horizon_count), np.nan, dtype=np.float32)
     latency = np.full((steps, candidate_count, endpoint_count, horizon_count), np.nan, dtype=np.float32)
     sla = np.full_like(latency, np.nan)
+    reliability = np.full_like(latency, np.nan)
     boundary = np.zeros_like(latency, dtype=np.uint8)
     node_index = {name: index for index, name in enumerate(NODE_ORDER)}
     for step in range(steps - max(horizon_steps)):
@@ -472,16 +479,26 @@ def _counterfactual_targets(
                 service_latency += cross_cluster.astype(np.float32) * 5.0
                 service_latency += (1.0 - readiness[step, candidate, :, 0]) * 180.0
                 service_latency = np.clip(service_latency, 4.0, 5000.0)
+                service_error = np.clip(
+                    0.001
+                    + 0.18 * np.square(np.maximum(utilization - 0.85, 0.0))
+                    + 0.12 * (1.0 - readiness[step, candidate, :, 0]),
+                    0.0,
+                    1.0,
+                )
                 for endpoint_index, endpoint in enumerate(ENDPOINTS):
                     path = [node_index[name] for name in ENDPOINT_PATHS[endpoint]]
                     value = 35.0 + float(np.sum(service_latency[path]))
                     value *= 1.0 + 0.03 * horizon_index
                     latency[step, candidate, endpoint_index, horizon_index] = value
                     sla[step, candidate, endpoint_index, horizon_index] = float(value > sla_latency_ms)
+                    reliability[step, candidate, endpoint_index, horizon_index] = float(
+                        np.prod(1.0 - service_error[path])
+                    )
                     boundary[step, candidate, endpoint_index, horizon_index] = int(
                         abs(value - sla_latency_ms) <= 200.0
                     )
-    return demand_target, latency, sla, boundary
+    return demand_target, latency, sla, reliability, boundary
 
 
 def _node_features(
@@ -597,6 +614,7 @@ def simulate_run(
     )
     candidate, candidate_placement, readiness = _candidate_arrays(
         desired,
+        placement,
         ready,
         pending_age,
         demand,
@@ -604,7 +622,7 @@ def simulate_run(
         config.candidates_per_step,
         rng,
     )
-    demand_target, latency_target, sla_target, boundary = _counterfactual_targets(
+    demand_target, latency_target, sla_target, reliability_target, boundary = _counterfactual_targets(
         demand,
         candidate,
         candidate_placement,
@@ -649,6 +667,7 @@ def simulate_run(
         "demand_target": demand_target,
         "latency_target": latency_target,
         "sla_target": sla_target,
+        "reliability_target": reliability_target,
         "boundary_mask": boundary,
         "sample_indices": sample_indices,
     }
@@ -846,5 +865,6 @@ def iter_window_batches(
             "demand_target": run["demand_target"][selected],
             "latency_target": run["latency_target"][selected],
             "sla_target": run["sla_target"][selected],
+            "reliability_target": run["reliability_target"][selected],
             "boundary_mask": run["boundary_mask"][selected],
         }

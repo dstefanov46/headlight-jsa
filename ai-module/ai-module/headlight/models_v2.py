@@ -496,7 +496,7 @@ class HeadlightV2Model(nn.Module):
                 nn.GELU(),
             )
             self.endpoint_embedding = nn.Embedding(len(self.endpoint_names), self.hidden_width)
-            self.performance_output_head = nn.Linear(self.hidden_width, horizon_count * 2)
+            self.performance_output_head = nn.Linear(self.hidden_width, horizon_count * 3)
         else:
             calibration = config["capacity_risk_calibration"]
             service_capacity = calibration.get("service_capacity_rps")
@@ -641,13 +641,14 @@ class HeadlightV2Model(nn.Module):
             candidates,
             len(self.endpoint_names),
             len(self.horizons_seconds),
-            2,
+            3,
         )
         return {
             "predicted_p95_latency_ms": (
                 functional.softplus(raw[..., 0]) * self.latency_output_scale_ms
             ),
             "sla_violation_probability": torch.sigmoid(raw[..., 1]),
+            "success_probability": torch.sigmoid(raw[..., 2]),
             "source": "learned-action-conditioned",
         }
 

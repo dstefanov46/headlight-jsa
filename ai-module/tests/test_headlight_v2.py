@@ -242,6 +242,10 @@ class HeadlightV2ModelTests(unittest.TestCase):
         replica, placement, readiness = candidates()
         full_output = full(node, edge, replica, placement, readiness)
         self.assertEqual(full_output["candidate_performance"]["source"], "learned-action-conditioned")
+        self.assertEqual(
+            full_output["candidate_performance"]["success_probability"].shape,
+            full_output["candidate_performance"]["sla_violation_probability"].shape,
+        )
         first = full_output["candidate_performance"]["predicted_p95_latency_ms"][:, 0]
         second = full_output["candidate_performance"]["predicted_p95_latency_ms"][:, 1]
         self.assertFalse(torch.allclose(first, second))
@@ -361,15 +365,20 @@ class HeadlightV2ModelTests(unittest.TestCase):
         sla_target = (
             output["candidate_performance"]["sla_violation_probability"] > 0.5
         ).to(torch.float32)
+        reliability_target = output["candidate_performance"]["success_probability"].detach()
         loss, parts = v2_multitask_loss(
             model,
             output,
             demand_target,
             latency_target=latency_target,
             sla_target=sla_target,
+            reliability_target=reliability_target,
         )
         self.assertTrue(torch.isfinite(loss))
         self.assertIn("demand_wis", parts)
+        self.assertIn("reliability_bce", parts)
+        self.assertIn("candidate_ranking", parts)
+        self.assertTrue(torch.isfinite(parts["candidate_ranking"]))
         metrics = v2_evaluation_metrics(
             output,
             demand_target,
