@@ -1,6 +1,7 @@
 # Local Kubernetes and Karmada state. These contain credentials and private keys.
 .kube/
 .karmada/
+.karmada-*/
 .cache/
 .config/
 
