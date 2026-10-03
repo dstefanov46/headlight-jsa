@@ -1,0 +1,667 @@
+{
+  "schema_version": "headlight.experiment-archive/v1",
+  "description": "Retained September 27 HPA/KEDA and September 28 guarded HeadLight-v2 gradual-ramp seed-101 evidence.",
+  "evaluation_seed": 101,
+  "seed_usage": "Held-out retrospective evidence. Select future controller changes on development seeds 401, 403, and 407.",
+  "analysis": "results/analysis/gradual-ramp-20260927-28/REPORT.md",
+  "reproduce": "python3 results/analysis/gradual-ramp-20260927-28/analyze.py",
+  "scope": "Original run manifests/environment, raw text artifacts, original summaries, controller/action/gateway logs. No model binaries or local Kubernetes/Karmada state.",
+  "source_caveat": "Original provenance is retained as recorded. The implementation commit prepared alongside this archive includes later configuration fixes and is not an exact source snapshot of the measured runs.",
+  "files": [
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/environment.json",
+      "bytes": 638,
+      "sha256": "1cfc7e19424cbb2993e93f79fb0b5140c109b0040f58dd16cf8e00254f5486f9"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/manifest.yaml",
+      "bytes": 3563,
+      "sha256": "8608b59c126ded0d97365d6d79084a6a64143b5945108b7ce38f7f9446468a9c"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/logs/actions-handler.log",
+      "bytes": 5197,
+      "sha256": "327df07712665e66cbb81d296464b6bf912dd63bd0391a3d9fbb5b797f8e237b"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/logs/controller-setup.log",
+      "bytes": 1527,
+      "sha256": "e08de4ac5143852de28bf5d18c432c19e10f022b64e5311b8b522274beddf418"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/logs/controller-stop.log",
+      "bytes": 132,
+      "sha256": "bb38ecbff86872d497b0b02d47ed59812676bedd485b2c007b4cfe303bad926d"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/logs/controller.log",
+      "bytes": 578604,
+      "sha256": "d397fe0ddfeacc8aae17eaecb4f6333d40f8cbf2ca80ece84dd138a4e19b0e2c"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/logs/gateway-log-collection.log",
+      "bytes": 1150850,
+      "sha256": "5f88406fff1244859205398fb604940634d022010ee4ecf39d82285ef0aa8b39"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/logs/gateway-weights.jsonl",
+      "bytes": 27537,
+      "sha256": "8ef815ae6ed0e74152ca2efa2274af43cc3900c07735b6684624353e9bc0ff91"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/actions_handler_batches.json",
+      "bytes": 5724,
+      "sha256": "96adfea148c474e2b269b0fd79a889030176067e0b6546002c70543babce9e2c"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/ai_inference_times.csv",
+      "bytes": 21471,
+      "sha256": "93f4d53856e9bbb830f908716b859c37a5fce18c337e25f63e4c4999505dd850"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/ceiling_binding.json",
+      "bytes": 987,
+      "sha256": "e6b9e61cde959f3e32cd0b2e02a6186aad6382e6e855efd94a778ee123da347f"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/controller_actions.jsonl",
+      "bytes": 925550,
+      "sha256": "575ba635be9192bb5e8a0cc38406c29e1f44e47ee677ecb78cf4809e6b90fe0b"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/crp_transitions.json",
+      "bytes": 28367,
+      "sha256": "8777f3dc1e3fe0f67831af9cc47a8342ee56f870946ee9e5d76a18753b60a411"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/crps_after.json",
+      "bytes": 28367,
+      "sha256": "8777f3dc1e3fe0f67831af9cc47a8342ee56f870946ee9e5d76a18753b60a411"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/crps_before.json",
+      "bytes": 28367,
+      "sha256": "b24b51bd20a1aa1c0f115971ab50265dc6ca5ea7f9abfe87b8888b71c3d8e0b3"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/deployment_status.json",
+      "bytes": 242128,
+      "sha256": "171491c3eba39489582f826f51c32f593a1fbbacf279baa288746cb0b6b0c94a"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/deployments_after.json",
+      "bytes": 242079,
+      "sha256": "d8fe8d4942f18682313f2bd462e438d95f24f8ea555d7d212ef3ccbc327e88c1"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/deployments_before.json",
+      "bytes": 242026,
+      "sha256": "f61bfe73ac2d01164a09b7164fba404f359b9db71b5279d9cbfcb5ae8e4549f6"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/gateway_protocol.json",
+      "bytes": 1484,
+      "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/hpa_controller_metadata.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/kubernetes_events.json",
+      "bytes": 917381,
+      "sha256": "ab6cb33bc345da461923390de8b588da7fadba522ab16308863c05d08f8a9e46"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/load_profile.csv",
+      "bytes": 1202,
+      "sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/locust-job.yaml",
+      "bytes": 1834,
+      "sha256": "ee3afca7b689ea6ecd07145fae288b6593754850f78ee770ddf72f5d14453efd"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/locust_stats.csv",
+      "bytes": 837,
+      "sha256": "2b30911e8ac6349c626a47ba2cbe11cb8f961c77c476e86eb91a5e02e85b053e"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/measurement_window.json",
+      "bytes": 263,
+      "sha256": "a7d83dbc6d5a4fac63c2b1a70e7f14a57b8fa08bb58e66fc075f7ee830ae5e18"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/model_bundle_metadata.json",
+      "bytes": 4088,
+      "sha256": "4c9a5e14bf7591843eab190c2e7484770f8268708e47e35973ab9b84c27d2d04"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/model_bundle_provenance.json",
+      "bytes": 5339,
+      "sha256": "03a3e793ab4016ef55383905d5de7eb6e69fae3a0c81c005d2f2563fd674aea9"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/phase_timestamps.json",
+      "bytes": 682,
+      "sha256": "7ee58743a9b1e1b4f3773d60982d15b326a0e6fc6b3dee2582f8066ca21b544f"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/pod_restarts.json",
+      "bytes": 899301,
+      "sha256": "ace6d4855e44536ba7ee3b03a9a400bcfbb6c0c5c458a2a70501b5af7fd4cc6f"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/pods_after.json",
+      "bytes": 879761,
+      "sha256": "983550aa1e12cd941f79d992c9b01e089d02b6c857c56a11d687fc8397da0e37"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/pods_before.json",
+      "bytes": 561011,
+      "sha256": "46ea504a9c8cbbca56cea11670a9e624cd2c06680b51fde885b596eb5a8aea64"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/policy_config.json",
+      "bytes": 1771,
+      "sha256": "7201bee951154ad21803ac84f975a1cf01dab7c70633f300c841a573c70cb11e"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/prometheus_queries.json",
+      "bytes": 922,
+      "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/prometheus_range_data.json",
+      "bytes": 1285512,
+      "sha256": "2fe057301c4ea6cae08fe5824e2e691769bcd07647d10e3619dec85e94a4c9ae"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/protocol.json",
+      "bytes": 11528,
+      "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/rendered-trainticket-advanced-ticket.yaml",
+      "bytes": 34466,
+      "sha256": "6283b88c36e5f514264fc43e254b9f1890338129204b12ec505fbae5e0c0c0d0"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/request_events.csv",
+      "bytes": 412365,
+      "sha256": "d9ecaf57fe4ade002e04ab80a487b298efefd80e1fa1cf0dfbd36e0650e760bb"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/request_events_measurement.csv",
+      "bytes": 368649,
+      "sha256": "88c1412080a87df6a17ffd440ed29cb35eb86a59ef2a1d1bc3309b556ec2d218"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/resource_calculation.json",
+      "bytes": 699,
+      "sha256": "4d828207884477f196e43797d48f0ff9e804f0367759f5f3a45bde72d89c07eb"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/static_plan.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/topology.json",
+      "bytes": 2396,
+      "sha256": "be52fc59cd0cfc67f2498d923f7b58ccaf2fd8c6fd84d8d653d76a99981d64cb"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/workload_manifest_hashes.json",
+      "bytes": 316,
+      "sha256": "87a31be76e8c925aff2aa36c077eecdd6759574e0be840b5a21d3e7fe991912e"
+    },
+    {
+      "path": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/summaries/summary.csv",
+      "bytes": 1049,
+      "sha256": "56eaf1ab6247d313cb7254289820ff862cd1222edeeeaab7348316826c5d106f"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/environment.json",
+      "bytes": 638,
+      "sha256": "0cce324f8471e105cdf724c1b1249796783f7150379e99959743f7bcd339fc37"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/manifest.yaml",
+      "bytes": 4150,
+      "sha256": "3a531f4d417666411b9896d423507e226876b9d16b7f234c4cdd8fe516a07315"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/logs/actions-handler.log",
+      "bytes": 12070,
+      "sha256": "73f0abfeac8093e41bbfb68f9a3ac122b1baf14ca340e6c86d306a7909adbdbe"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/logs/controller-setup.log",
+      "bytes": 2790,
+      "sha256": "4781e71d117b09f1e986e77a6e014c65610b256ffcbfb8e59621705fbad1d373"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/logs/controller-stop.log",
+      "bytes": 1516,
+      "sha256": "fd0ba4ae897401ed54a6881f1ac3ef493e93b97a876a4e0ff2f4f37d667d694e"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/logs/controller.log",
+      "bytes": 45,
+      "sha256": "eab0eb8ab198ee9468d6eaaf06e24e73d52da6f341e96df308d7d442eff9012d"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/logs/gateway-log-collection.log",
+      "bytes": 1195426,
+      "sha256": "c7ce6f524e0b2b775127b9a25da221dcddbc15d81806b70bf4f9ed6ad80a8f19"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/logs/gateway-weights.jsonl",
+      "bytes": 27537,
+      "sha256": "eddaeb9d6b51dde97e905fc4a328efdab9e12bb302fa7f010ad0c6630142ebbd"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/actions_handler_batches.json",
+      "bytes": 13501,
+      "sha256": "687b21c6e29958464c99ced3d467fc95734e46c3fd62808f6b1daa68e9b78f4c"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/ai_inference_times.csv",
+      "bytes": 98,
+      "sha256": "b387426269d5a0319021f5db207e0b123628cd87d48638097e67ff5edaa247c8"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/ceiling_binding.json",
+      "bytes": 953,
+      "sha256": "ecb71080c7c68746bf46522114d3605714f6566f87ff405fa3a6048731b4bb4d"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/controller_actions.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/crp_transitions.json",
+      "bytes": 105,
+      "sha256": "90fc342f098745bb50dfae4c6eda65e986fd5a807cf01abdf668d8dd03bca0d6"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/crps_after.json",
+      "bytes": 105,
+      "sha256": "90fc342f098745bb50dfae4c6eda65e986fd5a807cf01abdf668d8dd03bca0d6"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/crps_before.json",
+      "bytes": 105,
+      "sha256": "90fc342f098745bb50dfae4c6eda65e986fd5a807cf01abdf668d8dd03bca0d6"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/deployment_status.json",
+      "bytes": 171722,
+      "sha256": "98dbe1fbf6dad691230b6ba5511352f836f738c285b9561a256bbc374b45f4e9"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/deployments_after.json",
+      "bytes": 171722,
+      "sha256": "98dbe1fbf6dad691230b6ba5511352f836f738c285b9561a256bbc374b45f4e9"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/deployments_before.json",
+      "bytes": 171673,
+      "sha256": "72a6560353a9444980135e8a0a5804e402c1f5387e090ef1e57c43faa0251c0b"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/gateway_protocol.json",
+      "bytes": 1484,
+      "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/hpa/hpa-cluster2.yaml",
+      "bytes": 5690,
+      "sha256": "ab937244a6ec2521dccd3d6c32571cf1a98cb6df45de0f35b40b2c83705d390f"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/hpa/hpa-cluster3.yaml",
+      "bytes": 5690,
+      "sha256": "361c561d1b7a90cbcee68981174967ba40b1f65291c0533889615b39d658b82b"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/hpa_controller_metadata.json",
+      "bytes": 638,
+      "sha256": "23c51ec2eae92ea5cea9bc77fa90b699db94cba6711083fe2d607fd921902bdf"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/kubernetes_events.json",
+      "bytes": 883436,
+      "sha256": "55b260768e25089cdc8326912dd45b4e8e92ceb315870370c3ff9037b0f373e8"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/load_profile.csv",
+      "bytes": 1202,
+      "sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/locust-job.yaml",
+      "bytes": 1834,
+      "sha256": "ee3afca7b689ea6ecd07145fae288b6593754850f78ee770ddf72f5d14453efd"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/locust_stats.csv",
+      "bytes": 839,
+      "sha256": "0db97c058e2ed7e7cce0d75f161bb4618a3f4d6efe310c054b67cd6d84526734"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/measurement_window.json",
+      "bytes": 263,
+      "sha256": "5b7dbb14eb3383fe4087237ecf3153ccfd4e9546899757b18a927c49892fd3f0"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/model_bundle_metadata.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/model_bundle_provenance.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/phase_timestamps.json",
+      "bytes": 682,
+      "sha256": "d613d43412c6720af39026810c6dfc3bda145f5effe9f0cd46dfc44f506bcc2a"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/pod_restarts.json",
+      "bytes": 714219,
+      "sha256": "87aed759371ea5a268946fece0f55f8bb9a797f2d402441d2bc2b7537f238616"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/pods_after.json",
+      "bytes": 714219,
+      "sha256": "87aed759371ea5a268946fece0f55f8bb9a797f2d402441d2bc2b7537f238616"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/pods_before.json",
+      "bytes": 512231,
+      "sha256": "f22595ac775ea58a9617cbb79de8c1347316e7bdde318536982603c24ae7f282"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/policy_config.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/prometheus_queries.json",
+      "bytes": 922,
+      "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/prometheus_range_data.json",
+      "bytes": 1156542,
+      "sha256": "91c23c24f813812fd5548ffbacc1c83cfcb969420addd5df7a2af0e4db0143d0"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/protocol.json",
+      "bytes": 11528,
+      "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/rendered-trainticket-advanced-ticket.yaml",
+      "bytes": 21054,
+      "sha256": "f9391e41c8f9033a4bc0c1f8abb99095a854a432e040354b9e822e73e901c314"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/request_events.csv",
+      "bytes": 426061,
+      "sha256": "2ef49c1dfd9b2934232579ae99fec7de202c5d6feb05d082dab4a524303a5fc1"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/request_events_measurement.csv",
+      "bytes": 380336,
+      "sha256": "6606ab6bc3bacb977654ecc776d022a828599876782dac198d604ddf91983085"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/resource_calculation.json",
+      "bytes": 699,
+      "sha256": "1929f73572f712fab0eff2dadad870124920b9c4f40caa2595c01454a46c3f08"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/static_plan.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/topology.json",
+      "bytes": 2494,
+      "sha256": "4dc1fd3afb4dd6efd38cf470aaefaaa2d84bdf74a66d3392cd70db0d2f9c4d7b"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/raw/workload_manifest_hashes.json",
+      "bytes": 316,
+      "sha256": "87a31be76e8c925aff2aa36c077eecdd6759574e0be840b5a21d3e7fe991912e"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/hpa/seed-101/summaries/summary.csv",
+      "bytes": 1057,
+      "sha256": "76dd9eb0c743794f075e1e1a2507e5a78d4856da6f5d43df1a6130d9ca9511f5"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/environment.json",
+      "bytes": 638,
+      "sha256": "9b16baf9a0ba4470265b5ef8c9e8f027806113ff195eb63552e3227294dd1b14"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/manifest.yaml",
+      "bytes": 4078,
+      "sha256": "64ce3a2451dbd41012b8608fdd5435a7df24b793a9394ec8891eac5790504b6a"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/logs/actions-handler.log",
+      "bytes": 12070,
+      "sha256": "73f0abfeac8093e41bbfb68f9a3ac122b1baf14ca340e6c86d306a7909adbdbe"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/logs/controller-setup.log",
+      "bytes": 7472,
+      "sha256": "038e35198aacaaadb47c06d6b89848019c6802bbdaa3344f44f4036916938c44"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/logs/controller-stop.log",
+      "bytes": 1442,
+      "sha256": "ba7863983e5e9d91ff1712e577ce07cf2bcfe0377aa56be43db4f5762f14f1d4"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/logs/controller.log",
+      "bytes": 45,
+      "sha256": "eab0eb8ab198ee9468d6eaaf06e24e73d52da6f341e96df308d7d442eff9012d"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/logs/gateway-log-collection.log",
+      "bytes": 1167440,
+      "sha256": "812dc3f595aedf8e0c1d6fe31cd8dac9ddde4c2510d632fdaaa655d1fe81e36b"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/logs/gateway-weights.jsonl",
+      "bytes": 27537,
+      "sha256": "2899b472aeb81aac2f1ef1d7e6640381f4e2bac86808dc05771e8580c0e17732"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/actions_handler_batches.json",
+      "bytes": 13501,
+      "sha256": "687b21c6e29958464c99ced3d467fc95734e46c3fd62808f6b1daa68e9b78f4c"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/ai_inference_times.csv",
+      "bytes": 100,
+      "sha256": "5d92005accb56316678ae9b1d7b99fa09a88885adb3060bf37c952a7e03a60bb"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/ceiling_binding.json",
+      "bytes": 954,
+      "sha256": "8f8ea49ea96b9ea5ebf50b4c3f7f2bfb46fde3d5982bf2b993e1e60f99674b1a"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/controller_actions.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/crp_transitions.json",
+      "bytes": 105,
+      "sha256": "90fc342f098745bb50dfae4c6eda65e986fd5a807cf01abdf668d8dd03bca0d6"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/crps_after.json",
+      "bytes": 105,
+      "sha256": "90fc342f098745bb50dfae4c6eda65e986fd5a807cf01abdf668d8dd03bca0d6"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/crps_before.json",
+      "bytes": 105,
+      "sha256": "90fc342f098745bb50dfae4c6eda65e986fd5a807cf01abdf668d8dd03bca0d6"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/deployment_status.json",
+      "bytes": 171820,
+      "sha256": "dd628bfe91ad54431e1e7940c19689aa5f7bd3b31e792764858ba7fdc2891859"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/deployments_after.json",
+      "bytes": 171820,
+      "sha256": "dd628bfe91ad54431e1e7940c19689aa5f7bd3b31e792764858ba7fdc2891859"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/deployments_before.json",
+      "bytes": 171673,
+      "sha256": "7e2b164e70b1d894a4968a4c63d5d0e9ca82dc8b08d0032a45575fd6e60dc565"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/gateway_protocol.json",
+      "bytes": 1484,
+      "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/hpa_controller_metadata.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/kubernetes_events.json",
+      "bytes": 1212212,
+      "sha256": "99981fe66e80dfa2b6a3826c275c45a068c561b674173cc15df18386353e9d2b"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/load_profile.csv",
+      "bytes": 1202,
+      "sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/locust-job.yaml",
+      "bytes": 1834,
+      "sha256": "ee3afca7b689ea6ecd07145fae288b6593754850f78ee770ddf72f5d14453efd"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/locust_stats.csv",
+      "bytes": 840,
+      "sha256": "9a52008958212711bdf8f8d6ab5f9ac6d87f6f035bb7967f1901215979e0a957"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/measurement_window.json",
+      "bytes": 263,
+      "sha256": "ebdbd7858790a2c80645dcecd8ea64b295f5ca11e036e298f1f1c4ed5f79d30c"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/model_bundle_metadata.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/model_bundle_provenance.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/phase_timestamps.json",
+      "bytes": 682,
+      "sha256": "1f046df4dd8364090b85c35dad3e38b579938224f62d958d7d8a858795029dbb"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/pod_restarts.json",
+      "bytes": 835710,
+      "sha256": "6968dfa5ba1255e37ae896867944fd205931f27261cd669209130a94c7b9e251"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/pods_after.json",
+      "bytes": 835736,
+      "sha256": "01fd12dd0b72c73a4935e1c4e6e0706d4681ffb837d1d9d0058f08a5ee873f45"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/pods_before.json",
+      "bytes": 512231,
+      "sha256": "7fab15205cb792163763d3179118398715ff7a57691a37fd2622fd63b0902ba3"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/policy_config.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/prometheus_queries.json",
+      "bytes": 922,
+      "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/prometheus_range_data.json",
+      "bytes": 1250519,
+      "sha256": "149526e440ff131ea57e329c4fe953db32d024a516f34259fd7895bf257e33bc"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/protocol.json",
+      "bytes": 11528,
+      "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/rendered-trainticket-advanced-ticket.yaml",
+      "bytes": 21054,
+      "sha256": "f9391e41c8f9033a4bc0c1f8abb99095a854a432e040354b9e822e73e901c314"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/request_events.csv",
+      "bytes": 415865,
+      "sha256": "1a87f1dbc7720e5c3bd83ca22bef39b44d9970715782915427396a4a8c1f9b60"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/request_events_measurement.csv",
+      "bytes": 376009,
+      "sha256": "33b85286a5fc4123df875bf83167b678c9dd6343780b50c22213c186fafcfaa1"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/resource_calculation.json",
+      "bytes": 699,
+      "sha256": "b6e8f97298a10ae06280c2a8639a8b085a9cc7e0ea963f49ae0d12dc2d52c64e"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/static_plan.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/topology.json",
+      "bytes": 2395,
+      "sha256": "62c32a8119a79bcc1376c61aa0d4309309cf7ae0d1ff4f47788cce41f3a2b447"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/raw/workload_manifest_hashes.json",
+      "bytes": 316,
+      "sha256": "87a31be76e8c925aff2aa36c077eecdd6759574e0be840b5a21d3e7fe991912e"
+    },
+    {
+      "path": "results/headlight-v2-live/paper-grid-candidate-gradual-ramp-seed-101-20260927/keda/seed-101/summaries/summary.csv",
+      "bytes": 1057,
+      "sha256": "c2fc342b72d0c9eeff32adc4c28952a50fae37d7ca6ce936438e7cde4dfbc22f"
+    }
+  ]
+}

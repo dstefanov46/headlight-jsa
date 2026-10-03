@@ -1,0 +1,25 @@
+$ bash /home/stefanovaleksandar130/headlight-jsa/experiments/scripts/deploy_headlight_v2_shadow.sh
+partitioned roll out complete: 1 new pods have been updated...
+service/actions-handler-nodeport unchanged
+namespace/trainticket configured
+secret/pod-kubeconfig-trainticket configured
+secret/headlight-v2-model-bundle serverside-applied
+configmap/headlight-v2-policy-config configured
+configmap/headlight-service-profile configured
+configmap/headlight-v2-runtime-lock configured
+deployment.apps/ai-module-v2 created
+deployment.apps/ai-module-v2 patched
+deployment.apps/ai-module-v2 env updated
+deployment.apps/ai-module-v2 env updated
+deployment.apps/ai-module-v2 env updated
+deployment.apps/ai-module-v2 env updated
+deployment.apps/ai-module-v2 env updated
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "ai-module-v2" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "ai-module-v2" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ai-module-v2" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ai-module-v2" rollout to finish: 1 old replicas are pending termination...
+deployment "ai-module-v2" successfully rolled out
+HEADLIGHT_V2_DEPLOYED context=cluster3 image=headlight-ai:v2-live bundle_id=c37050a44dd2fc876bf6523aaeabdd364af7608ffeee5e1586a6cb8bbaaaeb4a actuation=1 action_handler_url=http://172.18.0.2:30780/placements
+[exit 0]

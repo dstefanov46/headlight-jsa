@@ -1,0 +1,3 @@
+$ kubectl --context cluster3 -n trainticket scale deployment ai-module-v2 --replicas=0
+deployment.apps/ai-module-v2 scaled
+[exit 0]
