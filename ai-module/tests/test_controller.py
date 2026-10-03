@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import io
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 try:
@@ -28,6 +30,7 @@ from headlight.features import (
     bounded_forward_fill,
     chronological_split,
     feature_schema,
+    prometheus_queries,
 )
 from headlight.graph import build_static_adjacency, residual_edge_mask
 from headlight.models import build_model, decode_forecasts, multitask_loss
@@ -148,6 +151,88 @@ class ControllerTests(unittest.TestCase):
         self.assertFalse(filled.stale_nodes[auth])
         self.assertTrue(stale.stale_nodes[auth])
         self.assertTrue(np.isnan(stale.values[auth, BASE_FEATURES.index("request_rate")]))
+
+    def test_metric_diagnostics_distinguish_query_error_from_observed_value(self) -> None:
+        cpu_query = prometheus_queries(self.advanced.namespace)["cpu_utilization"]
+
+        def query(promql: str, timestamp: int):
+            if timestamp == 115 and promql == cpu_query:
+                raise TimeoutError("synthetic CPU query timeout")
+            if promql == cpu_query:
+                return [{"metric": {"pod": "ts-auth-abc-def"}, "value": [timestamp, "1.2"]}]
+            return []
+
+        collector = PrometheusMetricCollector(
+            "http://prometheus.invalid",
+            self.advanced,
+            query_function=query,
+            diagnostic_logging=True,
+        )
+        output = io.StringIO()
+        with redirect_stdout(output):
+            first = collector.collect(100)
+            second = collector.collect(115)
+        events = [json.loads(line) for line in output.getvalue().splitlines()]
+        cpu_events = [event for event in events if event["feature"] == "cpu_utilization"]
+        self.assertEqual(len(cpu_events), 2)
+        self.assertEqual(cpu_events[0]["status"], "ok")
+        self.assertEqual(cpu_events[0]["observed_values"]["ts-auth"], first.values[
+            self.advanced.node_order.index("ts-auth"), BASE_FEATURES.index("cpu_utilization")
+        ])
+        self.assertEqual(cpu_events[1]["status"], "error")
+        self.assertEqual(cpu_events[1]["error_type"], "TimeoutError")
+        self.assertEqual(cpu_events[1]["endpoints"][0]["status"], "error")
+        self.assertIn("ts-auth", cpu_events[1]["missing_nodes"])
+        self.assertTrue(second.missing[self.advanced.node_order.index("ts-auth"), BASE_FEATURES.index("cpu_utilization")])
+
+    def test_v2_prometheus_query_options_are_decision_semantic(self) -> None:
+        queries = prometheus_queries(
+            self.advanced.namespace,
+            window="60s",
+            cpu_window="90s",
+            observed_zero_error_rate=True,
+        )
+        self.assertIn("[90s]", queries["cpu_usage_cores"])
+        self.assertIn("[90s]", queries["cpu_utilization"])
+        self.assertIn("[60s]", queries["request_rate"])
+        self.assertIn("[60s]", queries["p95_latency_ms"])
+        self.assertIn("or on (destination_workload)", queries["error_rate"])
+        self.assertIn("0 * sum by (destination_workload)", queries["error_rate"])
+
+        legacy = prometheus_queries(self.advanced.namespace)
+        self.assertIn("[60s]", legacy["cpu_utilization"])
+        self.assertNotIn("or on (destination_workload)", legacy["error_rate"])
+
+    def test_cluster_local_observations_do_not_forward_fill_or_infer_zero(self) -> None:
+        class Response:
+            def __init__(self, result):
+                self.result = result
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"status": "success", "data": {"result": self.result}}
+
+        collector = PrometheusMetricCollector(
+            "http://cluster2.invalid,http://cluster3.invalid",
+            self.advanced,
+            cluster_names=("cluster2", "cluster3"),
+        )
+        def get(url, timeout):
+            if "cluster2.invalid" in url and "istio_requests_total" in url and "time=100" in url:
+                return Response([{"metric": {"destination_workload": "ts-auth"}, "value": [100, "12"]}])
+            return Response([])
+        collector.session.get = get
+        first = collector.collect(100)
+        second = collector.collect(115)
+        self.assertEqual(first.cluster_values["request_rate"]["ts-auth"], {"cluster2": 12.0})
+        self.assertEqual(second.cluster_values, {})
+        with self.assertRaises(ValueError):
+            PrometheusMetricCollector(
+                "http://cluster2.invalid,http://cluster3.invalid", self.advanced,
+                cluster_names=("cluster2",),
+            )
 
     def test_offline_forward_fill_matches_runtime_and_preserves_masks(self) -> None:
         values = np.full((4, 1, 1), np.nan, dtype=np.float32)

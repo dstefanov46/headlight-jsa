@@ -34,6 +34,8 @@ spec:
           value: http://actions-handler.actions-handler-system.svc.cluster.local:8080/placements
         - name: HEADLIGHT_PROMETHEUS_URL
           value: http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        - name: HEADLIGHT_V2_CPU_RATE_WINDOW
+          value: 90s
         - name: HEADLIGHT_V2_BUNDLE_ID
           valueFrom:
             configMapKeyRef:

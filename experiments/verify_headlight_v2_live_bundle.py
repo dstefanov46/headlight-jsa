@@ -36,10 +36,12 @@ def main() -> int:
         edge_window[:, run["edge_source"], run["edge_destination"], :] = run["edge_features"][start:end]
 
     profile = load_service_profile(args.profile)
+    clusters = tuple(profile.cluster_limits)
     runtime = HeadlightV2Runtime.from_bundle(
         args.bundle,
         runtime_profile=profile,
-        prometheus_url="http://unused.invalid",
+        prometheus_url=",".join(f"http://unused-{cluster}.invalid" for cluster in clusters),
+        prometheus_clusters=clusters,
         action_handler_url="http://unused.invalid/placements",
         policy_config=PolicyV2Config(
             policy_id="headlight-v2-live:offline-verification",

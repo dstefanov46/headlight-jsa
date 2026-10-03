@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 try:
+    import numpy as np
     import torch
 except ModuleNotFoundError as exc:
     raise unittest.SkipTest(f"optional AI test dependency is not installed: {exc.name}") from exc
@@ -28,6 +31,7 @@ from headlight.models_v2 import (
     model_parameter_count,
 )
 from headlight.observability import content_sha256
+from headlight.profile import load_service_profile
 from headlight.training import seed_everything
 from headlight.training_v2 import (
     heldout_allocation_boundary_metrics,
@@ -474,6 +478,62 @@ class HeadlightV2ModelTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "feature schema is incompatible"):
                 HeadlightV2Bundle.load(root, expected_feature_schema_hash="0" * 64)
+
+    def test_offline_verifier_loads_bundle_and_emits_shadow_decisions(self) -> None:
+        profile = load_service_profile(
+            REPO_ROOT / "ai-module/configs/service_profiles/advanced-ticket.json"
+        )
+        config = model_config()
+        config.update(
+            num_nodes=len(profile.nodes),
+            node_order=list(profile.node_order),
+            service_type_ids=[int(node.service_type == "database") for node in profile.nodes],
+            lookback_steps=8,
+        )
+        graph = build_static_adjacency(profile.node_order, [])
+        schema = feature_schema()
+        model = build_model(config, graph, torch.device("cpu"))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            create_v2_bundle(
+                root / "bundle",
+                checkpoint_state=model.state_dict(),
+                model_config=config,
+                feature_schema=schema,
+                adjacency=graph,
+                calibration={
+                    "schema_version": "headlight.calibration/identity-v1",
+                    "calibrated": True,
+                },
+                training_metadata=training_metadata(schema, graph),
+            )
+            np.savez(
+                root / "holdout.npz",
+                sample_indices=np.array([7]),
+                node_features=np.zeros((8, len(profile.nodes), len(REQUIRED_NODE_FEATURES)), dtype=np.float32),
+                edge_source=np.array([0]),
+                edge_destination=np.array([1]),
+                edge_features=np.zeros((8, 1, len(REQUIRED_EDGE_FEATURES)), dtype=np.float32),
+            )
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({
+                "config": {"lookback_steps": 8},
+                "runs": [{"split": "holdout", "path": "holdout.npz"}],
+            }), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "experiments/verify_headlight_v2_live_bundle.py"),
+                 "--bundle", str(root / "bundle"), "--dataset-manifest", str(manifest)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            line = next(line for line in result.stdout.splitlines() if line.startswith("HEADLIGHT_V2_OFFLINE_VERIFY_OK "))
+            verified = json.loads(line.split(" ", 1)[1])
+            self.assertEqual(verified["decision_count"], len(profile.nodes))
+            self.assertTrue(verified["shadow_mode"])
+            self.assertFalse(verified["actuator_called"])
 
     def test_bundle_rejects_checkpoint_buffers_from_other_components(self) -> None:
         model = self._model()

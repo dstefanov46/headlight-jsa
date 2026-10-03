@@ -97,6 +97,7 @@ def build_capacity_contract(
     environment: dict[str, Any],
     pilot_results: list[dict[str, Any]],
     workload_manifest_hashes: dict[str, str],
+    gateway_protocol: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     reference = protocol_reference()
     topology = common_topology()
@@ -137,6 +138,14 @@ def build_capacity_contract(
             "workload_manifest_hashes_sha256": _json_hash(workload_manifest_hashes),
         },
     }
+    if gateway_protocol is not None:
+        payload["gateway_protocol"] = gateway_protocol
+        payload["topology"] = {
+            **topology,
+            "ingress_cluster": "cluster1",
+            "load_generator_cluster": "cluster1",
+            "gateway_protocol": gateway_protocol,
+        }
     payload["contract_payload_sha256"] = _json_hash(payload)
     return payload
 
@@ -187,6 +196,7 @@ def validate_capacity_contract(
     *,
     expected_trainticket_path: str | None = None,
     expected_resource_profile: str | None = None,
+    expected_gateway_protocol: dict[str, str] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
     contract_path = path or contract_path_from_env()
     payload = load_capacity_contract(contract_path)
@@ -197,6 +207,8 @@ def validate_capacity_contract(
         issues.append("capacity contract is mutable")
     if payload.get("protocol") != protocol_reference():
         issues.append("capacity contract protocol reference is incompatible")
+    if payload.get("gateway_protocol") != expected_gateway_protocol:
+        issues.append("capacity contract gateway protocol reference is incompatible")
     if int(payload.get("capacity_seed", -1)) in evaluation_seeds():
         issues.append("capacity contract was generated from an evaluation seed")
     if int(payload.get("capacity_seed", -1)) not in capacity_seeds():

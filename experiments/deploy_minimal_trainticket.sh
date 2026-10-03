@@ -55,6 +55,19 @@ with open(sys.argv[1], encoding="utf-8") as handle:
 PY
 )
 
+mapfile -t sidecar_deployments < <(python3 - "$rendered" <<'PY'
+import sys
+import yaml
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    for doc in yaml.safe_load_all(handle):
+        if doc and doc.get("kind") == "Deployment":
+            annotations = doc.get("spec", {}).get("template", {}).get("metadata", {}).get("annotations", {})
+            if annotations.get("sidecar.istio.io/inject") == "true":
+                print(doc["metadata"]["name"])
+PY
+)
+
 refresh_crp_dispatch() {
   if [[ "$deploy_mode" == "single-cluster" ]]; then
     return
@@ -147,6 +160,40 @@ wait_for_workload() {
   done
 }
 
+ensure_istio_sidecars() {
+  local cluster attempt pod_json deployment
+  local -a missing_pods
+  for cluster in $active_clusters; do
+    for attempt in 1 2 3; do
+      pod_json="$(kubectl --context="$cluster" -n "$namespace" get pods -o json)"
+      mapfile -t missing_pods < <(python3 -c '
+import json
+import sys
+
+expected = set(sys.argv[1:])
+for pod in json.load(sys.stdin)["items"]:
+    if pod["metadata"].get("labels", {}).get("app") not in expected:
+        continue
+    if "istio-proxy" not in {container["name"] for container in pod["spec"]["containers"]}:
+        print(pod["metadata"]["name"])
+' "${sidecar_deployments[@]}" <<<"$pod_json")
+      if (( ${#missing_pods[@]} == 0 )); then
+        break
+      fi
+      if (( attempt == 3 )); then
+        echo "Istio injection missing after two repairs in $cluster: ${missing_pods[*]}" >&2
+        return 1
+      fi
+      echo "Recreating pods without required Istio sidecars in $cluster: ${missing_pods[*]}" >&2
+      kubectl --context="$cluster" -n "$namespace" delete pod "${missing_pods[@]}" --wait=true
+      for deployment in "${sidecar_deployments[@]}"; do
+        kubectl --context="$cluster" -n "$namespace" rollout status \
+          "deployment/$deployment" --timeout="${HEADLIGHT_WORKLOAD_WAIT_TIMEOUT:-600s}"
+      done
+    done
+  done
+}
+
 deployment_attempts="${HEADLIGHT_WORKLOAD_DEPLOY_ATTEMPTS:-3}"
 refresh_crp_dispatch
 for attempt in $(seq 1 "$deployment_attempts"); do
@@ -168,6 +215,8 @@ for attempt in $(seq 1 "$deployment_attempts"); do
   refresh_crp_dispatch
   sleep 10
 done
+
+ensure_istio_sidecars
 
 fi
 

@@ -59,7 +59,28 @@ def parser() -> argparse.ArgumentParser:
         ),
     )
     value.add_argument("--namespace", default=os.environ.get("HEADLIGHT_NAMESPACE"))
+    value.add_argument("--prometheus-clusters", default=os.environ.get("HEADLIGHT_V2_PROMETHEUS_CLUSTERS"),
+                       help="comma-separated cluster names corresponding to Prometheus URLs")
+    value.add_argument(
+        "--cpu-rate-window",
+        default=os.environ.get("HEADLIGHT_V2_CPU_RATE_WINDOW", "90s"),
+        help="Prometheus range used for v2 CPU rate features (default: 90s)",
+    )
+    value.add_argument(
+        "--policy-revision",
+        default=os.environ.get(
+            "HEADLIGHT_V2_POLICY_REVISION",
+            "target-pending-readiness-guard-240s-v1",
+        ),
+        help="experimental policy revision appended to the frozen-config identity",
+    )
     value.add_argument("--action-log", default=os.environ.get("HEADLIGHT_ACTION_LOG", "/artifacts/actions-v2.jsonl"))
+    value.add_argument(
+        "--metric-diagnostics",
+        action="store_true",
+        default=os.environ.get("HEADLIGHT_V2_METRIC_DIAGNOSTICS") == "1",
+        help="emit per-feature Prometheus query and missingness diagnostics",
+    )
     value.add_argument("--once", action="store_true")
     value.add_argument(
         "--enable-actuation",
@@ -74,6 +95,9 @@ def main() -> int:
     if not args.bundle or not args.service_profile or not args.policy_config:
         raise SystemExit("--bundle, --service-profile, and --policy-config are required")
     policy, policy_hash = load_policy(args.policy_config)
+    if args.policy_revision:
+        from dataclasses import replace
+        policy = replace(policy, policy_id=f"{policy.policy_id}:{args.policy_revision}")
     if args.expected_policy_sha256 and policy_hash != args.expected_policy_sha256:
         raise ValueError("frozen policy SHA-256 differs from HEADLIGHT_V2_POLICY_SHA256")
     profile = load_service_profile(args.service_profile)
@@ -87,17 +111,25 @@ def main() -> int:
         seed=args.seed,
         namespace=args.namespace,
         shadow_mode=not args.enable_actuation,
+        metric_diagnostics=args.metric_diagnostics,
+        prometheus_clusters=(tuple(item.strip() for item in args.prometheus_clusters.split(","))
+                             if args.prometheus_clusters else None),
+        cpu_rate_window=args.cpu_rate_window,
         action_log=args.action_log,
     )
     if args.expected_bundle_id and runtime.bundle.bundle_id != args.expected_bundle_id:
         raise ValueError("loaded bundle ID differs from HEADLIGHT_V2_BUNDLE_ID")
     print("HEADLIGHT_V2_RUNTIME_READY " + json.dumps({
         "bundle_id": runtime.bundle.bundle_id,
+        "policy_id": policy.policy_id,
         "policy_sha256": policy_hash,
+        "reactive_pending_wait_seconds": policy.reactive_pending_wait_seconds,
         "profile_hash": profile.profile_hash,
         "seed": args.seed,
         "shadow_mode": runtime.shadow_mode,
         "lookback_samples": runtime.lookback,
+        "cpu_rate_window": args.cpu_rate_window,
+        "zero_error_rate_for_observed_traffic": True,
         "runtime_reload": False,
     }, separators=(",", ":")), flush=True)
     if args.once:

@@ -346,9 +346,18 @@ def validate_bundle(seed_dir: Path, manifest: dict[str, Any], *, dry_run: bool =
             "raw/crps_before.json",
             "raw/crps_after.json",
         ]
+    gateway_reference = manifest["spec"]["run"].get("protocol", {}).get("gateway_protocol")
+    if gateway_reference is not None:
+        required.append("raw/gateway_protocol.json")
+        if not dry_run:
+            required.extend(["raw/gateway_requests.log", "logs/gateway-weights.jsonl"])
     missing = [relative for relative in required if not (seed_dir / relative).exists()]
     if missing:
         raise BundleQualityError(seed_dir, [QualityIssue("missing_files", f"missing {', '.join(missing)}")])
+    if gateway_reference is not None:
+        recorded = json.loads((seed_dir / "raw" / "gateway_protocol.json").read_text(encoding="utf-8"))
+        if recorded.get("reference") != gateway_reference:
+            raise BundleQualityError(seed_dir, [QualityIssue("gateway_protocol", "gateway protocol reference differs from the run manifest")])
     if dry_run:
         return {"valid": True, "dry_run": True}
 

@@ -107,9 +107,12 @@ def generate_shape(
     seed: int,
     sampling_interval_seconds: int,
     warmup_seconds: int = 0,
+    duration_seconds: int | None = None,
 ) -> list[ShapePoint]:
     pattern = workload["pattern"]
-    duration = int(workload["duration_seconds"])
+    duration = int(workload["duration_seconds"] if duration_seconds is None else duration_seconds)
+    if duration <= 0:
+        raise ValueError("workload duration must be positive")
     locust = _resolved_locust(workload)
     spawn_rate = int(locust["spawn_rate"])
     rng = random.Random(seed)

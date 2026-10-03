@@ -14,6 +14,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from experiments.lib.capacity_contract import CapacityContractError, contract_path_from_env, validate_capacity_contract
 from experiments.lib.config import REPO_ROOT, resolve_run, write_yaml
 from experiments.lib.freeze import validate_freeze_manifest
+from experiments.lib.gateway_protocol import gateway_protocol_from_env
 from experiments.lib.metrics import compute_summary_metrics
 from experiments.lib.prometheus import export_queries
 from experiments.lib.protocol import (
@@ -49,6 +51,7 @@ from experiments.scripts.render_minimal_trainticket import render as render_trai
 REQUIRED_CONTEXTS = ["karmada-apiserver", "karmada-host", "cluster1", "cluster2", "cluster3"]
 DEFAULT_TRAINTICKET_PATH = "advanced-ticket"
 PROTOCOL = load_protocol()
+GATEWAY_PROTOCOL = gateway_protocol_from_env()
 PRIMARY_CONTROLLERS = primary_controllers(PROTOCOL)
 PRIMARY_WORKLOADS = primary_workloads(PROTOCOL)
 EVALUATION_SEEDS = evaluation_seeds(PROTOCOL)
@@ -69,9 +72,16 @@ CONTROLLER_ACTIONS_FILE = "controller_actions.jsonl"
 DEFAULT_POLICY_CONFIG = REPO_ROOT / "ai-module" / "configs" / "policies" / "research-v3-forecast-policy.json"
 
 
-os.environ.setdefault(
+configured_kubeconfig = os.environ.get(
     "KUBECONFIG",
     os.environ.get("HEADLIGHT_KUBECONFIG", str(REPO_ROOT / ".kube" / "headlight-testbed.config")),
+)
+# Controller setup scripts use their own working directories. Resolve every
+# kubeconfig component before spawning them so relative VM paths stay valid.
+os.environ["KUBECONFIG"] = os.pathsep.join(
+    str(Path(component).expanduser().resolve())
+    for component in configured_kubeconfig.split(os.pathsep)
+    if component
 )
 
 
@@ -87,7 +97,7 @@ def protocol_metadata(manifest: dict[str, Any]) -> dict[str, Any]:
     timing = protocol_timing(PROTOCOL)
     warmup = int(run.get("warmup_seconds", workload.get("warmup_seconds", 0)))
     measurement = int(run["duration_seconds"])
-    return {
+    metadata = {
         "reference": protocol_reference(PROTOCOL),
         "primary_controllers": list(PRIMARY_CONTROLLERS),
         "primary_workloads": list(PRIMARY_WORKLOADS),
@@ -112,6 +122,11 @@ def protocol_metadata(manifest: dict[str, Any]) -> dict[str, Any]:
         "technical_invalidity_only": True,
         "statistical_unit": "seed-run",
     }
+    if GATEWAY_PROTOCOL is not None:
+        metadata["effective_version"] = GATEWAY_PROTOCOL["spec"]["version"]
+        metadata["gateway_protocol"] = GATEWAY_PROTOCOL["reference"]
+        metadata["prior_research_v3_cells_directly_comparable"] = False
+    return metadata
 
 
 def apply_protocol_metadata(manifest: dict[str, Any]) -> None:
@@ -142,17 +157,17 @@ def _resolved_topology(manifest: dict[str, Any], workload_hashes: dict[str, str]
     controller = manifest["spec"]["controller"]["controller"]
     protocol_topology = common_topology(PROTOCOL)
     native_controller = controller in {"hpa", "keda"}
-    return {
+    gateway_spec = GATEWAY_PROTOCOL["spec"] if GATEWAY_PROTOCOL is not None else None
+    topology = {
         "protocol": protocol_reference(PROTOCOL),
         "manifest_topology": manifest["spec"]["topology"],
         "common_topology": protocol_topology,
         "controller": controller,
         "controller_context": os.environ.get("HEADLIGHT_CONTROLLER_CONTEXT", protocol_topology.get("controller_cluster", "cluster3")),
-        "load_generator_cluster": os.environ.get(
-            "HEADLIGHT_LOCUST_CLUSTER",
-            str(protocol_topology["load_generator_cluster"]),
+        "load_generator_cluster": gateway_spec["load_generator_cluster"] if gateway_spec else os.environ.get(
+            "HEADLIGHT_LOCUST_CLUSTER", str(protocol_topology["load_generator_cluster"])
         ),
-        "ingress_cluster": protocol_topology["ingress_cluster"],
+        "ingress_cluster": gateway_spec["gateway_cluster"] if gateway_spec else protocol_topology["ingress_cluster"],
         "deploy_mode": "single-cluster" if native_controller else "karmada",
         "hpa_controller_path_note": (
             "HPA uses native member-cluster kube-controller-manager behavior, not Actions Handler or CRP patches."
@@ -161,6 +176,10 @@ def _resolved_topology(manifest: dict[str, Any], workload_hashes: dict[str, str]
         ),
         "workload_manifest_hashes": workload_hashes,
     }
+    if GATEWAY_PROTOCOL is not None:
+        topology["gateway_protocol"] = GATEWAY_PROTOCOL["reference"]
+        topology["gateway_url"] = gateway_spec["gateway_url"]
+    return topology
 
 
 def _is_primary_evaluation(manifest: dict[str, Any]) -> bool:
@@ -185,6 +204,7 @@ def prepare_capacity_contract(manifest: dict[str, Any], dry_run: bool, seed_dir:
         contract_path_from_env(),
         expected_trainticket_path=path,
         expected_resource_profile=resource_profile,
+        expected_gateway_protocol=GATEWAY_PROTOCOL["reference"] if GATEWAY_PROTOCOL is not None else None,
     )
     configured = os.environ.get("HEADLIGHT_EVALUATION_CAPACITY")
     selected = str(int(contract["selected_capacity"]))
@@ -558,7 +578,7 @@ def deploy_workload(manifest: dict[str, Any], seed_dir: Path) -> None:
     )
 
 
-def install_controller(manifest: dict[str, Any], seed_dir: Path) -> None:
+def install_controller(manifest: dict[str, Any], seed_dir: Path, seed: int | None = None) -> None:
     setup = REPO_ROOT / manifest["spec"]["controller"]["setup_script"]
     topology = manifest["spec"]["topology"]
     env = {
@@ -573,9 +593,15 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path) -> None:
         "HEADLIGHT_KEDA_CONTEXT": topology["active_clusters"][0],
         "HEADLIGHT_SKIP_CONTROLLER_WORKLOAD_DEPLOY": "1",
         "HEADLIGHT_MATCH_TOPOLOGY_CAPACITY": "1",
-        "HEADLIGHT_RENDERED_HPA_DIR": str(seed_dir / "raw" / "hpa"),
+        # Controller setup scripts run with cwd=setup.parent. Keep the output
+        # location absolute so relative experiment output paths don't resolve
+        # under ai-module/ instead of the repository root.
+        "HEADLIGHT_RENDERED_HPA_DIR": str((seed_dir / "raw" / "hpa").resolve()),
         "HEADLIGHT_STATIC_PLAN_FILE": os.environ.get("HEADLIGHT_STATIC_PLAN_FILE", str(static_plan_path())),
     }
+    if seed is not None and manifest["spec"]["controller"]["controller"] == "headlight-v2":
+        env["HEADLIGHT_RUN_ID"] = f"{manifest['metadata']['name']}__seed-{seed}"
+        env["HEADLIGHT_SEED"] = str(seed)
     for key in (
         "HEADLIGHT_V2_IMAGE",
         "HEADLIGHT_V2_BUNDLE_DIR",
@@ -583,6 +609,12 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path) -> None:
         "HEADLIGHT_V2_RUNTIME_LOCK",
         "HEADLIGHT_V2_ENABLE_ACTUATION",
         "HEADLIGHT_V2_SHADOW_EVIDENCE",
+        "HEADLIGHT_CONTROLLER_PROMETHEUS_URL",
+        "HEADLIGHT_V2_PROMETHEUS_CLUSTERS",
+        "HEADLIGHT_V2_METRIC_DIAGNOSTICS",
+        "HEADLIGHT_V2_CPU_RATE_WINDOW",
+        "HEADLIGHT_V2_POLICY_REVISION",
+        "HEADLIGHT_POD_KUBECONFIG",
         "HEADLIGHT_PROMETHEUS_URL",
         "HEADLIGHT_ACTION_HANDLER_URL",
     ):
@@ -669,6 +701,56 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path) -> None:
             + "\n",
             encoding="utf-8",
         )
+
+
+def stop_controller(manifest: dict[str, Any], seed_dir: Path, *, check: bool = True) -> None:
+    """Stop the cell's controller without changing the workload placement."""
+    controller = manifest["spec"]["controller"]["controller"]
+    topology = manifest["spec"]["topology"]
+    namespace = topology["namespace"]
+    log_path = seed_dir / "logs" / "controller-stop.log"
+    deployment = {
+        "headlight": "ai-module",
+        "headlight-v2": "ai-module-v2",
+        "lstm": "lstm-autoscaler",
+        "threshold": "threshold-autoscaler",
+    }.get(controller)
+    if deployment is not None:
+        context = os.environ.get("HEADLIGHT_CONTROLLER_CONTEXT", "cluster3")
+        run_cmd(
+            [
+                "kubectl", "--context", context, "-n", namespace,
+                "scale", "deployment", deployment, "--replicas=0",
+            ],
+            log_path,
+            check=check,
+        )
+        return
+    if controller == "hpa":
+        for context in topology["active_clusters"]:
+            run_cmd(
+                ["kubectl", "--context", context, "-n", namespace, "delete", "hpa", "--all", "--ignore-not-found"],
+                log_path,
+                check=check,
+            )
+        return
+    if controller == "keda":
+        for context in topology["active_clusters"]:
+            run_cmd(
+                [
+                    "kubectl", "--context", context, "-n", namespace,
+                    "delete", "scaledobject", "--all", "--ignore-not-found",
+                ],
+                log_path,
+                check=check,
+            )
+            run_cmd(
+                ["kubectl", "--context", context, "-n", namespace, "delete", "hpa", "--all", "--ignore-not-found"],
+                log_path,
+                check=check,
+            )
+        return
+    log_path.write_text(f"controller={controller} has no active controller resource to stop\n", encoding="utf-8")
 
 
 def validate_frozen_controller_bundle(manifest: dict[str, Any], seed_dir: Path) -> None:
@@ -788,7 +870,22 @@ def verify_bundle_unchanged(manifest: dict[str, Any], seed_dir: Path) -> None:
 
 def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) -> None:
     namespace = manifest["spec"]["topology"]["namespace"]
-    cluster = os.environ.get("HEADLIGHT_LOCUST_CLUSTER", manifest["spec"]["topology"]["active_clusters"][0])
+    default_cluster = (
+        GATEWAY_PROTOCOL["spec"]["load_generator_cluster"]
+        if GATEWAY_PROTOCOL is not None
+        else str(common_topology(PROTOCOL)["load_generator_cluster"])
+    )
+    cluster = os.environ.get("HEADLIGHT_LOCUST_CLUSTER", default_cluster)
+    gateway_url = os.environ.get("HEADLIGHT_TRAINTICKET_GATEWAY_URL", "")
+    if GATEWAY_PROTOCOL is not None:
+        gateway_spec = GATEWAY_PROTOCOL["spec"]
+        if cluster != gateway_spec["load_generator_cluster"]:
+            raise RuntimeError("gateway protocol requires Locust in cluster1")
+        if gateway_url and gateway_url != gateway_spec["gateway_url"]:
+            raise RuntimeError("gateway URL differs from the gateway protocol")
+        gateway_url = gateway_spec["gateway_url"]
+    elif gateway_url:
+        raise RuntimeError("gateway URL requires HEADLIGHT_GATEWAY_PROTOCOL_PATH")
     image = os.environ.get("HEADLIGHT_LOCUST_IMAGE", "dstefanov46/locust-test:0.66.0")
     spawn_rate = str(manifest["spec"]["workload"]["locust"]["spawn_rate"])
     path = trainticket_path()
@@ -796,6 +893,8 @@ def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) 
         "HEADLIGHT_TRAINTICKET_LOCUST_MODE",
         "full-session" if path == "full" else path,
     )
+    if GATEWAY_PROTOCOL is not None and (path != "advanced-ticket" or mode != "advanced-ticket"):
+        raise RuntimeError("gateway protocol requires the advanced-ticket workload and Locust mode")
     wait_timeout = os.environ.get("HEADLIGHT_LOCUST_WAIT_TIMEOUT", f"{duration_seconds + 900}s")
     log_path = seed_dir / "logs" / "locust.log"
     run_cmd(["kubectl", "--context", cluster, "-n", namespace, "delete", "job", "headlight-paper-locust", "--ignore-not-found"], log_path)
@@ -815,6 +914,15 @@ def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) 
         ],
         log_path,
     )
+    locust_env = [
+        {"name": "HEADLIGHT_REQUEST_CSV", "value": "/app/headlight_requests.csv"},
+        {"name": "HEADLIGHT_LOAD_SHAPE", "value": "/app/load_profile.csv"},
+        {"name": "HEADLIGHT_LOAD_SHAPE_DURATION_SECONDS", "value": str(duration_seconds)},
+        {"name": "HEADLIGHT_TRAINTICKET_MODE", "value": mode},
+        {"name": "HEADLIGHT_TRAINTICKET_NAMESPACE", "value": namespace},
+    ]
+    if gateway_url:
+        locust_env.append({"name": "HEADLIGHT_TRAINTICKET_GATEWAY_URL", "value": gateway_url})
     job_manifest = {
         "apiVersion": "batch/v1",
         "kind": "Job",
@@ -848,12 +956,7 @@ def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) 
                                     ]
                                 )
                             ],
-                            "env": [
-                                {"name": "HEADLIGHT_REQUEST_CSV", "value": "/app/headlight_requests.csv"},
-                                {"name": "HEADLIGHT_LOAD_SHAPE", "value": "/app/load_profile.csv"},
-                                {"name": "HEADLIGHT_TRAINTICKET_MODE", "value": mode},
-                                {"name": "HEADLIGHT_TRAINTICKET_NAMESPACE", "value": namespace},
-                            ],
+                            "env": locust_env,
                             "volumeMounts": [
                                 {"name": "locustfile", "mountPath": "/app/trainticket_paper.py", "subPath": "trainticket_paper.py"},
                                 {"name": "locustfile", "mountPath": "/app/load_profile.csv", "subPath": "load_profile.csv"},
@@ -1329,6 +1432,7 @@ def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run:
             "logs/reset.log",
             "logs/deploy-trainticket.log",
             "logs/controller-setup.log",
+            "logs/controller-stop.log",
             "logs/locust.log",
             "logs/locust-pod.log",
             "logs/locust-pod-describe.txt",
@@ -1345,6 +1449,11 @@ def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run:
 
     controller_name = manifest["spec"]["controller"]["controller"]
     if not dry_run and controller_name in PRIMARY_CONTROLLERS and seed in EVALUATION_SEEDS:
+        if GATEWAY_PROTOCOL is not None:
+            raise RuntimeError(
+                "research-v4-gateway is exploratory: evaluation seeds require a separately "
+                "qualified gateway capacity contract and freeze manifest"
+            )
         validate_freeze_manifest()
 
     apply_protocol_metadata(manifest)
@@ -1355,6 +1464,10 @@ def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run:
         json.dumps({"protocol": protocol_reference(PROTOCOL), "spec": PROTOCOL["spec"]}, indent=2) + "\n",
         encoding="utf-8",
     )
+    if GATEWAY_PROTOCOL is not None:
+        (seed_dir / "raw" / "gateway_protocol.json").write_text(
+            json.dumps(GATEWAY_PROTOCOL, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
     (seed_dir / "raw" / "topology.json").write_text(json.dumps(topology_metadata, indent=2) + "\n", encoding="utf-8")
     (seed_dir / "raw" / "workload_manifest_hashes.json").write_text(
         json.dumps(workload_hashes, indent=2) + "\n",
@@ -1365,7 +1478,13 @@ def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run:
             json.dumps(capacity_contract, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
-    points = generate_shape(workload, seed, interval, warmup_seconds=warmup_seconds)
+    points = generate_shape(
+        workload,
+        seed,
+        interval,
+        warmup_seconds=warmup_seconds,
+        duration_seconds=measurement_seconds,
+    )
     write_shape_csv(seed_dir / "raw" / "load_profile.csv", points)
     queries = export_queries(topology["namespace"], f"{interval}s")
     (seed_dir / "raw" / "prometheus_queries.json").write_text(
@@ -1468,20 +1587,74 @@ def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run:
         deploy_workload(manifest, seed_dir)
         mark_phase("reset_and_deployment", "finished_at_unix")
         mark_phase("readiness", "started_at_unix")
-        install_controller(manifest, seed_dir)
-        settle_seconds = int(os.environ.get("HEADLIGHT_PRE_MEASUREMENT_SETTLE_SECONDS", "15"))
-        if settle_seconds:
-            time.sleep(settle_seconds)
-        mark_phase("readiness", "finished_at_unix")
-        collect_workload_snapshot(manifest, seed_dir, "before")
-        locust_started_at = int(time.time())
-        run_locust(manifest, seed_dir, locust_duration_seconds)
-        locust_finished_at = int(time.time())
-        started_at = locust_started_at + warmup_seconds
-        finished_at = min(locust_finished_at, started_at + measurement_seconds)
-        phases["warmup"] = {"started_at_unix": locust_started_at, "finished_at_unix": started_at}
-        phases["measurement"] = {"started_at_unix": started_at, "finished_at_unix": finished_at}
-        collect_workload_snapshot(manifest, seed_dir, "after")
+        try:
+            install_controller(manifest, seed_dir, seed=seed)
+        except Exception:
+            stop_controller(manifest, seed_dir, check=False)
+            raise
+        try:
+            settle_seconds = int(os.environ.get("HEADLIGHT_PRE_MEASUREMENT_SETTLE_SECONDS", "15"))
+            if settle_seconds:
+                time.sleep(settle_seconds)
+            mark_phase("readiness", "finished_at_unix")
+            collect_workload_snapshot(manifest, seed_dir, "before")
+        except Exception:
+            stop_controller(manifest, seed_dir, check=False)
+            raise
+        try:
+            if GATEWAY_PROTOCOL is not None:
+                run_cmd(
+                    [sys.executable, str(REPO_ROOT / "experiments/scripts/gateway_weights.py"), "--once"],
+                    seed_dir / "logs" / "gateway-weights-initial.log",
+                )
+                weight_log_path = seed_dir / "logs" / "gateway-weights.jsonl"
+                with weight_log_path.open("w", encoding="utf-8") as weight_log:
+                    watcher = subprocess.Popen(
+                        [
+                            sys.executable,
+                            str(REPO_ROOT / "experiments/scripts/gateway_weights.py"),
+                            "--interval",
+                            str(GATEWAY_PROTOCOL["spec"]["update_interval_seconds"]),
+                        ],
+                        cwd=REPO_ROOT,
+                        env=os.environ.copy(),
+                        stdout=weight_log,
+                        stderr=subprocess.STDOUT,
+                    )
+                    try:
+                        locust_started_at = int(time.time())
+                        run_locust(manifest, seed_dir, locust_duration_seconds)
+                        locust_finished_at = int(time.time())
+                        watcher_early_exit = watcher.poll()
+                    finally:
+                        if watcher.poll() is None:
+                            watcher.terminate()
+                        watcher.wait(timeout=10)
+                if watcher_early_exit is not None:
+                    raise RuntimeError(f"gateway weight updater exited during workload: {watcher_early_exit}")
+                since_time = datetime.fromtimestamp(locust_started_at, timezone.utc).isoformat()
+                gateway_logs = run_cmd(
+                    [
+                        "kubectl", "--context", "cluster1", "-n", topology["namespace"],
+                        "logs", "deployment/trainticket-gateway", f"--since-time={since_time}",
+                    ],
+                    seed_dir / "logs" / "gateway-log-collection.log",
+                )
+                (seed_dir / "raw" / "gateway_requests.log").write_text(gateway_logs.stdout, encoding="utf-8")
+            else:
+                locust_started_at = int(time.time())
+                run_locust(manifest, seed_dir, locust_duration_seconds)
+                locust_finished_at = int(time.time())
+            started_at = locust_started_at + warmup_seconds
+            finished_at = min(locust_finished_at, started_at + measurement_seconds)
+            phases["warmup"] = {"started_at_unix": locust_started_at, "finished_at_unix": started_at}
+            phases["measurement"] = {"started_at_unix": started_at, "finished_at_unix": finished_at}
+            collect_workload_snapshot(manifest, seed_dir, "after")
+            collect_kubernetes_state(manifest, seed_dir)
+        finally:
+            mark_phase("controller_shutdown", "started_at_unix")
+            stop_controller(manifest, seed_dir, check=sys.exc_info()[0] is None)
+            mark_phase("controller_shutdown", "finished_at_unix")
         mark_phase("cooldown", "started_at_unix")
         if cooldown_seconds:
             time.sleep(cooldown_seconds)
@@ -1510,7 +1683,6 @@ def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run:
             started_at,
             finished_at,
         )
-        collect_kubernetes_state(manifest, seed_dir)
         verify_bundle_unchanged(manifest, seed_dir)
         collect_prometheus(manifest, seed_dir, started_at, finished_at, interval)
         queries = export_queries(topology["namespace"], f"{interval}s")

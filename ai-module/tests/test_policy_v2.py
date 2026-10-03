@@ -53,6 +53,8 @@ class PolicyV2Tests(unittest.TestCase):
         stale: frozenset[str] = frozenset(),
         recency: float | None = 600.0,
         exists: bool = True,
+        cluster_requests: dict[str, float] | None = None,
+        cluster_cpu: dict[str, float] | None = None,
     ) -> ServiceRuntimeStateV2:
         desired = desired or {"cluster2": 1, "cluster3": 1}
         ready = ready or dict(desired)
@@ -73,6 +75,8 @@ class PolicyV2Tests(unittest.TestCase):
             stale_fields=stale,
             time_since_last_action_seconds=recency,
             exists=exists,
+            cluster_request_rate={"cluster2": demand} if cluster_requests is None else cluster_requests,
+            cluster_cpu_utilization={"cluster2": cpu} if cluster_cpu is None else cluster_cpu,
         )
 
     @staticmethod
@@ -219,8 +223,115 @@ class PolicyV2Tests(unittest.TestCase):
         self.assertTrue(fallback.changed)
         self.assertEqual(fallback.selected.candidate.total_replicas, 4)
         self.assertEqual(fallback.action_origin, "reactive_emergency")
-        self.assertIn("deterministic-fallback", fallback.reason)
+        self.assertIn("route-aware-fallback", fallback.reason)
         self.assertEqual(scorer_calls, [])
+
+    def test_emergency_placement_follows_cluster_local_hotspot(self) -> None:
+        for hot_cluster, expected in (
+            ("cluster2", {"cluster2": 2, "cluster3": 1}),
+            ("cluster3", {"cluster2": 1, "cluster3": 2}),
+        ):
+            with self.subTest(hot_cluster=hot_cluster):
+                state = self.state(
+                    cpu=0.95,
+                    cluster_cpu={hot_cluster: 0.95},
+                    cluster_requests={hot_cluster: 50.0},
+                )
+                decision = HeadlightPolicyV2(self.profile).decide("ts-auth", state, None)
+                self.assertEqual(decision.desired_placement, expected)
+                self.assertTrue(decision.changed)
+
+    def test_emergency_waits_for_pending_replica_in_hot_cluster(self) -> None:
+        state = self.state(
+            desired={"cluster2": 2, "cluster3": 1},
+            ready={"cluster2": 1, "cluster3": 1},
+            pending={"cluster2": 1, "cluster3": 0},
+            pending_age={"cluster2": 30.0, "cluster3": 0.0},
+            cpu=0.99,
+            cluster_cpu={"cluster2": 0.99},
+            cluster_requests={"cluster2": 50.0},
+        )
+        decision = HeadlightPolicyV2(self.profile).decide("ts-auth", state, None)
+        self.assertFalse(decision.changed)
+        self.assertEqual(decision.desired_placement, state.desired_replicas)
+        self.assertEqual(
+            decision.reason,
+            "reactive-emergency:cpu_utilization:route-aware-fallback:pending-readiness:cluster2",
+        )
+        self.assertTrue(decision.readiness_delay)
+
+    def test_pending_in_other_cluster_does_not_block_hot_cluster_scaleout(self) -> None:
+        state = self.state(
+            desired={"cluster2": 1, "cluster3": 2},
+            ready={"cluster2": 1, "cluster3": 1},
+            pending={"cluster2": 0, "cluster3": 1},
+            pending_age={"cluster2": 0.0, "cluster3": 30.0},
+            cpu=0.99,
+            cluster_cpu={"cluster2": 0.99},
+            cluster_requests={"cluster2": 50.0},
+        )
+        decision = HeadlightPolicyV2(self.profile).decide("ts-auth", state, None)
+        self.assertEqual(decision.desired_placement, {"cluster2": 2, "cluster3": 2})
+        self.assertTrue(decision.changed)
+
+    def test_pending_timeout_allows_one_guarded_scaleout_per_wait_window(self) -> None:
+        policy = HeadlightPolicyV2(self.profile)
+
+        def state_at(age: float) -> ServiceRuntimeStateV2:
+            return self.state(
+                desired={"cluster2": 2, "cluster3": 1},
+                ready={"cluster2": 1, "cluster3": 1},
+                pending={"cluster2": 1, "cluster3": 0},
+                pending_age={"cluster2": age, "cluster3": 0.0},
+                cpu=0.99,
+                cluster_cpu={"cluster2": 0.99},
+                cluster_requests={"cluster2": 50.0},
+            )
+
+        before_timeout = policy.decide("ts-auth", state_at(239.0), None)
+        self.assertFalse(before_timeout.changed)
+        self.assertIn("pending-readiness:cluster2", before_timeout.reason)
+
+        after_timeout = policy.decide("ts-auth", state_at(240.0), None)
+        self.assertTrue(after_timeout.changed)
+        self.assertIn("pending-timeout:cluster2", after_timeout.reason)
+
+        within_timeout_bucket = policy.decide("ts-auth", state_at(255.0), None)
+        self.assertFalse(within_timeout_bucket.changed)
+        self.assertIn("pending-timeout-cooldown:cluster2", within_timeout_bucket.reason)
+
+        next_timeout_bucket = policy.decide("ts-auth", state_at(480.0), None)
+        self.assertTrue(next_timeout_bucket.changed)
+        self.assertIn("pending-timeout:cluster2", next_timeout_bucket.reason)
+
+    def test_emergency_without_cluster_evidence_holds(self) -> None:
+        state = self.state(cpu=0.95, cluster_cpu={}, cluster_requests={})
+        decision = HeadlightPolicyV2(self.profile).decide("ts-auth", state, None)
+        self.assertFalse(decision.changed)
+        self.assertEqual(decision.desired_placement, {"cluster2": 1, "cluster3": 1})
+        self.assertIn("placement-unknown", decision.reason)
+
+    def test_latency_emergency_follows_receiving_cluster(self) -> None:
+        state = self.state(
+            cpu=0.2, latency=1200.0,
+            cluster_cpu={"cluster2": 0.2, "cluster3": 0.2},
+            cluster_requests={"cluster3": 30.0},
+        )
+        decision = HeadlightPolicyV2(self.profile).decide("ts-auth", state, None)
+        self.assertEqual(decision.desired_placement, {"cluster2": 1, "cluster3": 2})
+        self.assertIn("p95_latency_ms", decision.reason)
+
+    def test_hot_cluster_at_capacity_does_not_use_unroutable_cluster(self) -> None:
+        maximum = int(self.profile.cluster_limits["cluster2"]["max_replicas"])
+        state = self.state(
+            desired={"cluster2": maximum, "cluster3": 1},
+            ready={"cluster2": maximum, "cluster3": 1},
+            cpu=0.95, cluster_cpu={"cluster2": 0.95},
+            cluster_requests={"cluster2": 30.0},
+        )
+        decision = HeadlightPolicyV2(self.profile).decide("ts-auth", state, None)
+        self.assertFalse(decision.changed)
+        self.assertIn("local-capacity-unavailable", decision.reason)
 
     def test_predictive_scale_out_uses_calibrated_candidate_risk(self) -> None:
         policy = HeadlightPolicyV2(
@@ -268,6 +379,54 @@ class PolicyV2Tests(unittest.TestCase):
         self.assertFalse(decisions[1].changed)
         self.assertEqual(decisions[2].reason, "utilization-aware-scale-in")
         self.assertEqual(decisions[2].selected.candidate.total_replicas, 4)
+
+    def test_live_scale_in_does_not_require_uncollected_queue_depth(self) -> None:
+        policy = HeadlightPolicyV2(
+            self.profile,
+            config=PolicyV2Config(
+                scale_down_healthy_windows=3,
+                cooldown_seconds=60,
+            ),
+        )
+        state = self.state(
+            desired={"cluster2": 2, "cluster3": 3},
+            ready={"cluster2": 2, "cluster3": 3},
+            cpu=0.15,
+            queue=None,
+            latency=250.0,
+            error=0.0,
+            missing=frozenset({"queue_depth"}),
+            recency=600.0,
+        )
+        scorer = self.scorer_for(
+            lambda total: 0.001 if total >= 4 else 0.9,
+            lambda total: 400.0 if total >= 4 else 1500.0,
+        )
+        decisions = [policy.decide("ts-auth", state, scorer) for _ in range(3)]
+        self.assertEqual(decisions[-1].reason, "utilization-aware-scale-in")
+
+        queue_required = HeadlightPolicyV2(
+            self.profile,
+            config=PolicyV2Config(
+                scale_in_telemetry_fields=(
+                    "cpu_utilization",
+                    "queue_depth",
+                    "p95_latency_ms",
+                    "error_rate",
+                ),
+            ),
+        )
+        held = [queue_required.decide("ts-auth", state, scorer) for _ in range(3)]
+        self.assertEqual(held[-1].reason, "scale-in-safety-hold")
+
+    def test_scale_in_rejects_fields_without_health_thresholds(self) -> None:
+        for fields in (("demand_rps",), ("cpu_utilization", "demand_rps")):
+            with self.subTest(fields=fields):
+                with self.assertRaisesRegex(ValueError, "scale-in telemetry fields"):
+                    HeadlightPolicyV2(
+                        self.profile,
+                        config=PolicyV2Config(scale_in_telemetry_fields=fields),
+                    )
 
     def test_scale_in_requires_cooldown_and_no_pending(self) -> None:
         policy = HeadlightPolicyV2(self.profile)

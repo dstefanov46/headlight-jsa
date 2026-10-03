@@ -3,7 +3,7 @@ set -euo pipefail
 
 namespace=${HEADLIGHT_NAMESPACE:-trainticket}
 artifact_dir=${HEADLIGHT_PREFLIGHT_ARTIFACT_DIR:-results/headlight-v2-live/preflight}
-prometheus_url=${HEADLIGHT_PROMETHEUS_URL:-}
+prometheus_url=${HEADLIGHT_PREFLIGHT_PROMETHEUS_URL:-}
 mkdir -p "$artifact_dir"
 report="$artifact_dir/preflight-$(date -u +%Y%m%dT%H%M%SZ).log"
 exec 3>&1 4>&2
@@ -38,7 +38,7 @@ check actions-handler kubectl --context=karmada-host -n actions-handler-system r
 check actions-handler-service kubectl --context=karmada-host -n actions-handler-system get service/actions-handler
 
 if [[ -z "$prometheus_url" ]]; then
-  echo "HEADLIGHT_PROMETHEUS_URL must point to a VM-reachable Prometheus endpoint" >&2
+  echo "HEADLIGHT_PREFLIGHT_PROMETHEUS_URL must point to a VM-reachable Prometheus endpoint" >&2
   exit 1
 fi
 query='count(kube_deployment_status_replicas{namespace="trainticket"})'

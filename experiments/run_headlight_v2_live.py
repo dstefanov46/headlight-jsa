@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute one frozen HeadLight-v2 live-validation run after shadow approval."""
+"""Execute a frozen v2 run, or an exploratory gateway shadow-only replay."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from experiments.run_experiment import environment, run_one_seed  # noqa: E402
+from experiments.run_experiment import GATEWAY_PROTOCOL, apply_protocol_metadata, environment, run_one_seed  # noqa: E402
 from experiments.validate_headlight_v2_live_configs import main as validate_configs  # noqa: E402
 from experiments.lib.config import write_yaml  # noqa: E402
 
@@ -30,6 +30,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--shadow-only",
+        action="store_true",
+        help="run with the opt-in gateway topology and force actuation off",
+    )
     parser.add_argument("--output-dir", type=Path, help="optional result-directory override")
     args = parser.parse_args()
     validate_configs()
@@ -38,6 +43,18 @@ def main() -> int:
     spec = live["spec"]
     if spec["seed"] != 101:
         raise ValueError("v2 live validation is locked to seed 101")
+    if args.shadow_only and GATEWAY_PROTOCOL is None:
+        raise RuntimeError("--shadow-only requires HEADLIGHT_GATEWAY_PROTOCOL_PATH")
+    legacy_output = (REPO_ROOT / spec["output_dir"]).resolve()
+    if GATEWAY_PROTOCOL is not None:
+        requested_output = (
+            args.output_dir if args.output_dir is not None and args.output_dir.is_absolute()
+            else REPO_ROOT / args.output_dir if args.output_dir is not None else None
+        )
+        if requested_output is None or requested_output.resolve() == legacy_output:
+            raise RuntimeError(
+                "gateway topology requires --output-dir distinct from frozen v2 live-validation results"
+            )
     os.environ.setdefault(
         "HEADLIGHT_V2_BUNDLE_DIR",
         str(REPO_ROOT / "results/headlight-v2-live/bundle-full-seed-601"),
@@ -46,7 +63,9 @@ def main() -> int:
         "HEADLIGHT_V2_POLICY_CONFIG",
         str(REPO_ROOT / "experiments/configs/models/headlight-v2-closed-loop-policy.json"),
     )
-    if not args.dry_run:
+    if not args.dry_run and args.shadow_only:
+        os.environ["HEADLIGHT_V2_ENABLE_ACTUATION"] = "0"
+    elif not args.dry_run:
         evidence = Path(os.environ.get(
             "HEADLIGHT_V2_SHADOW_EVIDENCE",
             REPO_ROOT / "results/headlight-v2-live/shadow-smoke/shadow-smoke.ok",
@@ -84,16 +103,27 @@ def main() -> int:
                     "delete_pods": True,
                     "clear_controller_state": True,
                 },
-                "qualification_overrides": {"kind": "headlight-v2-live-validation"},
+                "qualification_overrides": {
+                    "kind": (
+                        "headlight-v2-gateway-shadow"
+                        if args.shadow_only
+                        else "headlight-v2-gateway-exploratory"
+                        if GATEWAY_PROTOCOL is not None
+                        else "headlight-v2-live-validation"
+                    ),
+                    "prior_comparator_traces_directly_comparable": GATEWAY_PROTOCOL is None,
+                },
                 "frozen_inputs": {
                     "bundle_id": spec["bundle_id"],
                     "bundle_archive_sha256": spec["bundle_archive_sha256"],
                     "policy_sha256": spec["policy_sha256"],
-                    "comparator_trace_sha256": spec["comparator_trace_sha256"],
                 },
             },
         },
     }
+    if GATEWAY_PROTOCOL is None:
+        manifest["spec"]["run"]["frozen_inputs"]["comparator_trace_sha256"] = spec["comparator_trace_sha256"]
+    apply_protocol_metadata(manifest)
     output = args.output_dir or (REPO_ROOT / spec["output_dir"])
     if not output.is_absolute():
         output = REPO_ROOT / output

@@ -59,11 +59,24 @@ interval. Other otherwise-valid predictive actions become explicitly reasoned
 holds, allowing re-observation/readiness handling before another predictive
 action. Any emergency decision suppresses predictive actions for the interval,
 including an emergency already at maximum capacity. Pending replicas block
-normal predictive action. Scale-in additionally
-requires fresh healthy utilization, queue, latency, and error telemetry; a safe
-calibrated candidate; zero pending replicas; the configured healthy-window
-count; and cooldown completion. It is not hard-pinned to a replica count derived
-from the demand forecast, so safely scored surplus replicas can be released.
+normal predictive action. Reactive scale-out is also cluster-local with respect
+to readiness: an unready desired replica in the selected hot/receiving cluster
+holds another emergency scale-out into that same cluster, while pending
+replicas in the other cluster do not block it. The hold lasts for 240 seconds
+from the runtime's first observation of pending capacity; after that, one
+additional emergency scale-out may pass per further 240-second age bucket.
+The reason records `pending-readiness`, `pending-timeout`, or
+`pending-timeout-cooldown` with the target cluster. Pending age resets when the
+cluster has no unready desired replicas; a controller restart conservatively
+starts the wait again. This operational safeguard is a separate policy-code
+revision, not a model or bundle change. Scale-in additionally
+requires every configured scale-in telemetry field to be fresh and healthy, a
+safe calibrated candidate, zero pending replicas, the configured healthy-window
+count, and cooldown completion. The live adapter configures CPU utilization,
+latency, and error rate because it has no queue-depth source; queue depth remains
+explicitly missing and can still be required by adapters that actually collect
+it. Scale-in is not hard-pinned to a replica count derived from the demand
+forecast, so safely scored surplus replicas can be released.
 
 Shadow execution records every service decision and exposes the would-actuate
 set but never calls the actuator. Strict decision-record construction emits all

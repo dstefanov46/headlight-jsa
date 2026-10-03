@@ -53,7 +53,7 @@ class HeadlightV2LiveTests(unittest.TestCase):
             env = os.environ.copy()
             env.update(
                 PATH=f"{binaries}:{env['PATH']}",
-                HEADLIGHT_PROMETHEUS_URL="http://prometheus.test",
+                HEADLIGHT_PREFLIGHT_PROMETHEUS_URL="http://prometheus.test",
                 HEADLIGHT_PREFLIGHT_ARTIFACT_DIR=str(artifacts),
             )
             result = subprocess.run(

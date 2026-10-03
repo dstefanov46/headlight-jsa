@@ -373,6 +373,21 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(captured["HEADLIGHT_BOOTSTRAP_HOLD_SECONDS"], "75")
         self.assertEqual(captured["HEADLIGHT_BOOTSTRAP_SPAWN_RATE"], "2")
 
+    def test_headlight_v2_controller_setup_gets_cell_identity(self) -> None:
+        manifest = qualification_manifest("headlight", 20, 300, Path("results/example"), "advanced-ticket")
+        manifest["metadata"]["name"] = "headlight-v2__gradual-ramp"
+        manifest["spec"]["controller"]["controller"] = "headlight-v2"
+        captured: dict[str, str] = {}
+
+        def fake_run_cmd(_command: list[str], _log_path: Path, env: dict[str, str], **_kwargs) -> None:
+            captured.update(env)
+
+        with tempfile.TemporaryDirectory() as tmp, patch("experiments.run_experiment.run_cmd", side_effect=fake_run_cmd):
+            install_controller(manifest, Path(tmp), seed=501)
+
+        self.assertEqual(captured["HEADLIGHT_RUN_ID"], "headlight-v2__gradual-ramp__seed-501")
+        self.assertEqual(captured["HEADLIGHT_SEED"], "501")
+
     def test_status_records_slice_profile_and_order(self) -> None:
         campaign = CapacityCampaign(
             CampaignOptions(

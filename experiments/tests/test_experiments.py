@@ -199,6 +199,19 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(min(point.users for point in first), 2)
         self.assertEqual(max(point.users for point in first), 10)
 
+    def test_workload_shape_honors_run_duration_override(self) -> None:
+        manifest = resolve_run(Path("experiments/configs/runs/headlight-flash-crowd-multi-cluster-headlight.yaml"))
+        workload = manifest["spec"]["workload"]
+        points = generate_shape(
+            workload,
+            101,
+            15,
+            warmup_seconds=360,
+            duration_seconds=360,
+        )
+        self.assertEqual(points[-1].elapsed_seconds, 720)
+        self.assertEqual(len(points), 49)
+
     def test_capacity_normalized_shapes_and_diurnal_cycles(self) -> None:
         gradual = resolve_run(Path("experiments/configs/runs/headlight-gradual-ramp-multi-cluster-headlight.yaml"))["spec"]["workload"]
         flash = resolve_run(Path("experiments/configs/runs/headlight-flash-crowd-multi-cluster-headlight.yaml"))["spec"]["workload"]
@@ -733,7 +746,9 @@ class ExperimentTests(unittest.TestCase):
     def test_keda_installs_into_explicit_context(self) -> None:
         text = (REPO_ROOT / "experiments" / "scripts" / "install_keda_baseline.sh").read_text(encoding="utf-8")
         self.assertIn('context="${HEADLIGHT_KEDA_CONTEXT:-cluster3}"', text)
+        self.assertIn('keda_chart_version="${HEADLIGHT_KEDA_CHART_VERSION:-2.19.0}"', text)
         self.assertIn('helm --kube-context "$context" upgrade --install keda', text)
+        self.assertIn('--version "$keda_chart_version"', text)
         self.assertIn('kubectl --context="$context" -n keda rollout status deployment/keda-operator', text)
 
     def test_keda_cpu_trigger_uses_current_metric_type_schema(self) -> None:

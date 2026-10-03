@@ -43,6 +43,7 @@ from experiments.run_experiment import (
     CALIBRATION_SEEDS,
     DEFAULT_CLUSTER_REPLICA_SPLIT,
     EVALUATION_SEEDS,
+    GATEWAY_PROTOCOL,
     PROTOCOL,
     REPLICA_CEILING,
     TUNING_SEEDS,
@@ -608,6 +609,7 @@ class CapacityCampaign:
             environment=environment(self.options.dry_run),
             pilot_results=pilot_results,
             workload_manifest_hashes=_rendered_workload_hashes(contract_manifest),
+            gateway_protocol=GATEWAY_PROTOCOL["reference"] if GATEWAY_PROTOCOL is not None else None,
         )
         write_capacity_contract(self.options.output_dir / "capacity-contract.json", contract)
         if self.execute is run_one_seed:
@@ -730,7 +732,8 @@ class ShutdownOnce:
 
 def default_output_dir() -> Path:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    return REPO_ROOT / "results" / "capacity-qualification" / stamp
+    branch = "capacity-qualification-gateway" if GATEWAY_PROTOCOL is not None else "capacity-qualification"
+    return REPO_ROOT / "results" / branch / stamp
 
 
 def _record_campaign_failure(
@@ -815,6 +818,15 @@ def main() -> int:
         controllers=controllers,
     )
     kubeconfig = Path(os.environ.get("HEADLIGHT_KUBECONFIG", str(default_kubeconfig()))).resolve()
+    if GATEWAY_PROTOCOL is not None:
+        contract_target = os.environ.get("HEADLIGHT_CAPACITY_CONTRACT")
+        if not contract_target or contract_path_from_env().resolve() == (
+            REPO_ROOT / "results/capacity-qualification/capacity-contract.json"
+        ).resolve():
+            parser.error(
+                "gateway qualification requires HEADLIGHT_CAPACITY_CONTRACT at a separate "
+                "path; the frozen research-v3 contract must not be overwritten"
+            )
     os.environ.update(
         {
             "HEADLIGHT_KUBECONFIG": str(kubeconfig),
@@ -845,7 +857,8 @@ def main() -> int:
     error: str | None = None
     try:
         if not options.dry_run:
-            if evaluation_results_exist():
+            evaluation_root = REPO_ROOT / "results/socc26-gateway" if GATEWAY_PROTOCOL is not None else None
+            if evaluation_results_exist(evaluation_root):
                 raise CampaignFailure(
                     "refusing to recalculate capacity after measured evaluation results exist"
                 )

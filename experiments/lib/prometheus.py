@@ -43,10 +43,14 @@ def pod_count_query(namespace: str) -> str:
 
 
 def request_rate_query(namespace: str, window: str) -> str:
+    # Istio telemetry is scraped every 30s in the testbed. A 15s range can
+    # contain no pair of samples and legitimately return an empty vector.
+    window = _range_at_least(window, 60)
     return f'sum(rate(istio_requests_total{{destination_workload_namespace="{namespace}"}}[{window}]))'
 
 
 def istio_latency_query(namespace: str, quantile: float, window: str) -> str:
+    window = _range_at_least(window, 60)
     return (
         f"histogram_quantile({quantile}, sum by (le, destination_workload) "
         f'(rate(istio_request_duration_milliseconds_bucket{{destination_workload_namespace="{namespace}"}}[{window}])))'
@@ -54,6 +58,7 @@ def istio_latency_query(namespace: str, quantile: float, window: str) -> str:
 
 
 def failure_count_query(namespace: str, window: str) -> str:
+    window = _range_at_least(window, 60)
     return (
         "sum(increase(istio_requests_total"
         f'{{destination_workload_namespace="{namespace}",response_code!~"2..|3.."}}[{window}])) or vector(0)'

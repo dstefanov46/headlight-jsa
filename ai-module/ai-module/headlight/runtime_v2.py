@@ -30,6 +30,7 @@ from .policy_v2 import (
     calibrated_predictions_from_model_output,
 )
 from .profile import ServiceProfile
+from .readiness import PendingAgeTracker
 from .runtime import KubectlStateReader
 
 
@@ -79,6 +80,7 @@ class HeadlightV2Runtime:
         self.node_frames: deque[np.ndarray] = deque(maxlen=self.lookback)
         self.edge_frames: deque[np.ndarray] = deque(maxlen=self.lookback)
         self.last_action_at: dict[str, float] = {}
+        self.pending_age_tracker = PendingAgeTracker()
         self.action_log = Path(action_log) if action_log else None
         if self.action_log:
             self.action_log.parent.mkdir(parents=True, exist_ok=True)
@@ -96,9 +98,28 @@ class HeadlightV2Runtime:
         seed: int,
         namespace: str | None = None,
         shadow_mode: bool = True,
+        metric_diagnostics: bool = False,
+        prometheus_clusters: tuple[str, ...] | None = None,
+        cpu_rate_window: str = "90s",
         action_log: str | Path | None = None,
         device: torch.device | None = None,
     ) -> "HeadlightV2Runtime":
+        if prometheus_clusters is None:
+            raise ValueError(
+                "Prometheus cluster mapping is required for live v2: set "
+                "HEADLIGHT_V2_PROMETHEUS_CLUSTERS and provide one controller-reachable "
+                "Prometheus URL per profile cluster"
+            )
+        collector = PrometheusMetricCollector(
+            prometheus_url,
+            runtime_profile,
+            namespace=namespace or runtime_profile.namespace,
+            forward_fill_seconds=30,
+            diagnostic_logging=metric_diagnostics,
+            cluster_names=prometheus_clusters,
+            cpu_rate_window=cpu_rate_window,
+            observed_zero_error_rate=True,
+        )
         selected_device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
         bundle = HeadlightV2Bundle.load(bundle_path, expected_model_type="headlight-v2")
         static = torch.tensor(bundle.adjacency["matrix"], dtype=torch.float32, device=selected_device)
@@ -117,12 +138,7 @@ class HeadlightV2Runtime:
             profile=runtime_profile,
             model=model,
             device=selected_device,
-            collector=PrometheusMetricCollector(
-                prometheus_url,
-                runtime_profile,
-                namespace=selected_namespace,
-                forward_fill_seconds=30,
-            ),
+            collector=collector,
             state_reader=KubectlStateReader(selected_namespace),
             policy=HeadlightPolicyV2(
                 runtime_profile,
@@ -149,6 +165,7 @@ class HeadlightV2Runtime:
             desired = {cluster: int(raw.placements[cluster]) for cluster in self.profile.cluster_limits}
             ready = {cluster: int(raw.ready_replicas[cluster]) for cluster in self.profile.cluster_limits}
             pending = {cluster: max(0, desired[cluster] - ready[cluster]) for cluster in desired}
+            pending_ages = self.pending_age_tracker.ages(node.name, pending, now)
 
             def metric(name: str) -> float | None:
                 value = float(sample.values[node_index, index[name]])
@@ -175,7 +192,7 @@ class HeadlightV2Runtime:
                 desired_replicas=desired,
                 ready_replicas=ready,
                 pending_replicas=pending,
-                pending_age_seconds=dict.fromkeys(desired, 0.0),
+                pending_age_seconds=pending_ages,
                 demand_rps=metric("request_rate"),
                 cpu_utilization=metric("cpu_utilization"),
                 queue_depth=None,
@@ -190,6 +207,8 @@ class HeadlightV2Runtime:
                     else None
                 ),
                 exists=bool(raw.exists),
+                cluster_request_rate=sample.cluster_values.get("request_rate", {}).get(node.name, {}),
+                cluster_cpu_utilization=sample.cluster_values.get("cpu_utilization", {}).get(node.name, {}),
             )
         return result
 
@@ -402,6 +421,8 @@ class HeadlightV2Runtime:
                     "changed": decision.changed,
                     "selected_candidate_id": decision.selected_candidate_id,
                     "desired_placement": decision.desired_placement,
+                    "pending_replicas": dict(states[decision.service].pending_replicas),
+                    "pending_age_seconds": dict(states[decision.service].pending_age_seconds),
                 }
                 for decision in result.decisions
             ],

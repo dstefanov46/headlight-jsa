@@ -34,6 +34,9 @@ TELEMETRY_FIELDS = (
     "p95_latency_ms",
     "error_rate",
 )
+SCALE_IN_TELEMETRY_FIELDS = frozenset({
+    "cpu_utilization", "queue_depth", "p95_latency_ms", "error_rate",
+})
 
 
 @dataclass(frozen=True)
@@ -79,6 +82,7 @@ class PolicyV2Config:
     sla_latency_ms: float = 1000.0
     predictive_scale_out_step: int = 1
     reactive_scale_out_step: int = 1
+    reactive_pending_wait_seconds: int = 240
     scale_in_step: int = 1
     scale_in_sla_probability: float = 0.01
     reactive_cpu_utilization: float = 0.85
@@ -89,6 +93,11 @@ class PolicyV2Config:
     scale_in_queue_depth: float = 0.0
     scale_in_latency_ms: float = 800.0
     scale_in_error_rate: float = 0.01
+    scale_in_telemetry_fields: tuple[str, ...] = (
+        "cpu_utilization",
+        "p95_latency_ms",
+        "error_rate",
+    )
     scale_down_healthy_windows: int = 3
     cooldown_seconds: int = 60
     missing_prediction_risk: float = 1.0
@@ -119,6 +128,8 @@ class PolicyV2Config:
         for name in ("predictive_scale_out_step", "reactive_scale_out_step", "scale_in_step"):
             if int(getattr(self, name)) <= 0:
                 raise ValueError(f"Policy-v2 {name} must be positive")
+        if int(self.reactive_pending_wait_seconds) <= 0:
+            raise ValueError("Policy-v2 reactive pending wait must be positive")
         if not 0 <= self.scale_in_sla_probability <= 1:
             raise ValueError("Policy-v2 scale-in SLA probability must be in [0, 1]")
         if not 0 <= self.missing_prediction_risk <= 1:
@@ -131,6 +142,15 @@ class PolicyV2Config:
             raise ValueError("Policy-v2 cooldown must be one of 60, 75, or 90 seconds")
         if self.max_candidates_per_service <= 0:
             raise ValueError("Policy-v2 candidate limit must be positive")
+        scale_in_fields = tuple(self.scale_in_telemetry_fields)
+        if not scale_in_fields or len(set(scale_in_fields)) != len(scale_in_fields):
+            raise ValueError("Policy-v2 scale-in telemetry fields must be non-empty and unique")
+        unknown_scale_in_fields = set(scale_in_fields) - SCALE_IN_TELEMETRY_FIELDS
+        if unknown_scale_in_fields:
+            raise ValueError(
+                "Policy-v2 scale-in telemetry fields are unsupported: "
+                f"{sorted(unknown_scale_in_fields)}"
+            )
         seeds = {int(seed) for seed in self.tuning_seeds}
         if not seeds or not seeds <= RESEARCH_V4_DEVELOPMENT_SEEDS:
             raise ValueError("Policy-v2 tuning seeds must come only from 401, 403, and 407")
@@ -178,6 +198,8 @@ class ServiceRuntimeStateV2:
     stale_fields: frozenset[str] = field(default_factory=frozenset)
     time_since_last_action_seconds: float | None = None
     exists: bool = True
+    cluster_request_rate: Mapping[str, float] = field(default_factory=dict)
+    cluster_cpu_utilization: Mapping[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         for name in TELEMETRY_FIELDS:
@@ -199,6 +221,11 @@ class ServiceRuntimeStateV2:
                 raise ValueError(f"Policy-v2 {label} replicas must be non-negative")
         if any(not math.isfinite(float(value)) or float(value) < 0 for value in self.pending_age_seconds.values()):
             raise ValueError("Policy-v2 pending ages must be finite and non-negative")
+        for label, observations in (("cluster request rate", self.cluster_request_rate), ("cluster CPU utilization", self.cluster_cpu_utilization)):
+            if set(observations) - set(self.desired_replicas):
+                raise ValueError(f"Policy-v2 {label} has unknown clusters")
+            for value in observations.values():
+                _finite_nonnegative(value, label)
 
     @property
     def total_desired(self) -> int:
@@ -460,6 +487,7 @@ class PolicyV2Decision:
 @dataclass
 class _PolicyV2Memory:
     healthy_windows: int = 0
+    pending_timeout_buckets: dict[str, int] = field(default_factory=dict)
 
 
 class HeadlightPolicyV2:
@@ -615,6 +643,7 @@ class HeadlightPolicyV2:
         telemetry_healthy = all(
             state.is_fresh(name) and float(getattr(state, name)) <= threshold
             for name, threshold in thresholds.items()
+            if name in self.config.scale_in_telemetry_fields
         )
         prediction_healthy = bool(
             candidate.prediction_available
@@ -671,6 +700,9 @@ class HeadlightPolicyV2:
         )
         current = _canonical_placement(state.desired_replicas, self.clusters)
         memory = self.memory[service_name]
+        for cluster in self.clusters:
+            if int(state.pending_replicas.get(cluster, 0)) == 0:
+                memory.pending_timeout_buckets.pop(cluster, None)
 
         if not node.scalable:
             memory.healthy_windows = 0
@@ -704,14 +736,65 @@ class HeadlightPolicyV2:
                     for cluster, replicas in candidate.candidate.placement
                 )
             ]
-            selected = min(emergency, key=self._selection_key) if emergency else hold
+            # Emergency replicas must follow an observed hot or receiving cluster.
+            # A global maximum alone cannot identify where a pod can serve traffic.
+            preferred_cluster = None
+            if "cpu_utilization" in reactive_triggers:
+                hot = {
+                    cluster: value for cluster, value in state.cluster_cpu_utilization.items()
+                    if value >= self.config.reactive_cpu_utilization
+                }
+                if hot:
+                    preferred_cluster = max(hot, key=lambda cluster: (hot[cluster], cluster))
+            if preferred_cluster is None:
+                receiving = {cluster: value for cluster, value in state.cluster_request_rate.items() if value > 0}
+                if receiving:
+                    preferred_cluster = max(receiving, key=lambda cluster: (receiving[cluster], cluster))
+            local_candidates = [
+                candidate for candidate in emergency
+                if preferred_cluster is not None
+                and dict(candidate.candidate.placement)[preferred_cluster] > current_by_cluster[preferred_cluster]
+            ]
+            pending_guard_reason = None
+            pending_timeout_bucket = None
+            if preferred_cluster is not None and state.pending_replicas[preferred_cluster] > 0:
+                pending_age = float(state.pending_age_seconds[preferred_cluster])
+                if pending_age < self.config.reactive_pending_wait_seconds:
+                    local_candidates = []
+                    pending_guard_reason = "pending-readiness"
+                else:
+                    pending_timeout_bucket = int(
+                        pending_age // self.config.reactive_pending_wait_seconds
+                    )
+                    last_bucket = memory.pending_timeout_buckets.get(preferred_cluster, 0)
+                    if pending_timeout_bucket <= last_bucket:
+                        local_candidates = []
+                        pending_guard_reason = "pending-timeout-cooldown"
+                    else:
+                        pending_guard_reason = "pending-timeout"
+            selected = min(
+                local_candidates,
+                key=lambda candidate: (-dict(candidate.candidate.placement)[preferred_cluster], self._selection_key(candidate)),
+            ) if local_candidates else hold
+            if (
+                pending_guard_reason == "pending-timeout"
+                and selected.candidate.placement != current
+                and pending_timeout_bucket is not None
+                and preferred_cluster is not None
+            ):
+                memory.pending_timeout_buckets[preferred_cluster] = pending_timeout_bucket
             reason = (
                 "reactive-emergency:"
                 + ",".join(reactive_triggers)
-                + ":deterministic-fallback"
+                + ":route-aware-fallback"
             )
-            if selected.candidate.placement == current:
-                reason += ":at-maximum"
+            if pending_guard_reason is not None:
+                reason += f":{pending_guard_reason}:{preferred_cluster}"
+            if selected.candidate.placement == current and pending_guard_reason is None:
+                if state.total_desired >= maximum:
+                    reason += ":at-maximum"
+                else:
+                    reason += ":placement-unknown" if preferred_cluster is None else ":local-capacity-unavailable"
             return self._decision(
                 node,
                 current,
