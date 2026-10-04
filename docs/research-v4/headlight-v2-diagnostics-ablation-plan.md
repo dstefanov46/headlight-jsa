@@ -24,8 +24,9 @@ Red/green regressions, default-mode equivalence, sample strict records, replay t
 - No repository `AGENTS.md` was found in this checkout or its parent directories.
 - Kind/Karmada, monitoring, gateway and the original TrainTicket workload have been rebuilt on this host. All 18 workload pod templates and 19 shared deployed container image IDs match the retained September evidence.
 - The seed-401 shadow canary passed: 45 replayable scored records, zero emergency interventions and zero capture/inference/storage errors. Replay reproduced all five model outputs.
-- The one seed-101 full cell is running after the existing reset procedure. Its actual trace matches the September C=4 trace byte-for-byte. No model or policy parameters were tuned.
+- The one seed-101 full cell completed after the existing reset procedure. It produced 6,466 successful requests with p95 147.09 ms and eight requests above 1,000 ms. Its actual trace matches the September C=4 trace byte-for-byte. No model or policy parameters were tuned.
 - All 85 AI-module tests and 153 experiment tests pass. Offline capture overhead and replay evidence are retained under `results/headlight-v2-live/diagnostic-verification-20261004`. The deployed controller source hashes match the built source, and the node container image configuration digest matches the Docker build ID.
+- The derived comparison is in `docs/research-v4/headlight-v2-emergency-disabled-analysis.md` and `results/analysis/emergency-disabled-20261004/`. Three commits preserve implementation, workflow documentation, and selected evidence; unrelated historical result directories remain untouched.
 
 ## Commands used on this host
 

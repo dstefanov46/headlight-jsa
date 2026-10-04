@@ -1,0 +1,22 @@
+{
+  "HEADLIGHT_V2_DISABLE_REACTIVE_EMERGENCY": "1",
+  "HEADLIGHT_V2_IMAGE": "headlight-ai:v2-diag-ablation-1c1d8ea3fe6d",
+  "HEADLIGHT_V2_DIAGNOSTIC_MAX_BYTES": "134217728",
+  "HEADLIGHT_V2_POLICY_REVISION": "target-pending-readiness-guard-240s-v1",
+  "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": "capacity-vm",
+  "HEADLIGHT_PREFLIGHT_PROMETHEUS_URL": "http://172.18.0.4:32695,http://172.18.0.5:32299",
+  "HEADLIGHT_CONTROLLER_PROMETHEUS_URL": "http://172.18.0.4:32695,http://172.18.0.5:32299",
+  "HEADLIGHT_KUBECONFIG": "/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-ablation-20261004.config",
+  "HEADLIGHT_KARMADA_DATA": "/home/stefanovaleksandar130/headlight-jsa/.karmada-ablation-20261004",
+  "HEADLIGHT_V2_DIAGNOSTIC_DIR": "/artifacts/diagnostics",
+  "HEADLIGHT_POD_KUBECONFIG": "/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-ablation-20261004-internal.config",
+  "HEADLIGHT_V2_PROMETHEUS_CLUSTERS": "cluster2,cluster3",
+  "HEADLIGHT_GATEWAY_PROTOCOL_PATH": "/home/stefanovaleksandar130/headlight-jsa/experiments/configs/gateway-protocols/research-v4-gateway.yaml",
+  "HEADLIGHT_MINIMAL_TRAINTICKET_MANIFEST": "/tmp/headlight-ablation-advanced-ticket.yaml",
+  "HEADLIGHT_CODE_REVISION": "2bba204+source.1c1d8ea3fe6d9e9e2c0c1ea8895219f91fb6df1995c6203ba81c4d30ed0d86ad",
+  "HEADLIGHT_EVALUATION_CAPACITY": "4",
+  "HEADLIGHT_TRAINTICKET_PATH": "advanced-ticket",
+  "HEADLIGHT_IMAGE_REVISION": "headlight-ai:v2-diag-ablation-1c1d8ea3fe6d",
+  "HEADLIGHT_V2_CPU_RATE_WINDOW": "90s",
+  "HEADLIGHT_INTERNAL_KUBECONFIG": "/home/stefanovaleksandar130/headlight-jsa/.kube/headlight-ablation-20261004-internal.config"
+}

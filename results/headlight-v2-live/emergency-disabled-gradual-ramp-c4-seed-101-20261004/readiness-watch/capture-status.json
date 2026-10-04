@@ -1,0 +1,10 @@
+{
+  "runner_exit_code": 0,
+  "watchers_exited_during_run": [
+    {
+      "cluster": "cluster2",
+      "resource": "pods",
+      "exit_code": 0
+    }
+  ]
+}

@@ -1,0 +1,2137 @@
+{
+  "actuator": {
+    "acceptance": null,
+    "deployment_confirmed": false,
+    "lifecycle": {
+      "acknowledged_at": null,
+      "readiness_delay_seconds": null,
+      "ready_at": null,
+      "requested_at": null,
+      "status": "not_requested"
+    },
+    "outcome": null,
+    "readiness_confirmed": false
+  },
+  "candidate_axes": {
+    "candidate_ids": [
+      "total=2|cluster2=1|cluster3=1",
+      "total=3|cluster2=1|cluster3=2",
+      "total=3|cluster2=2|cluster3=1",
+      "total=4|cluster2=1|cluster3=3",
+      "total=4|cluster2=2|cluster3=2",
+      "total=4|cluster2=3|cluster3=1",
+      "total=5|cluster2=1|cluster3=4",
+      "total=5|cluster2=2|cluster3=3",
+      "total=5|cluster2=3|cluster3=2",
+      "total=5|cluster2=4|cluster3=1",
+      "total=6|cluster2=1|cluster3=5",
+      "total=6|cluster2=2|cluster3=4",
+      "total=6|cluster2=3|cluster3=3",
+      "total=6|cluster2=4|cluster3=2",
+      "total=6|cluster2=5|cluster3=1",
+      "total=7|cluster2=1|cluster3=6",
+      "total=7|cluster2=2|cluster3=5",
+      "total=7|cluster2=3|cluster3=4",
+      "total=7|cluster2=4|cluster3=3",
+      "total=7|cluster2=5|cluster3=2",
+      "total=7|cluster2=6|cluster3=1",
+      "total=8|cluster2=1|cluster3=7",
+      "total=8|cluster2=2|cluster3=6",
+      "total=8|cluster2=3|cluster3=5",
+      "total=8|cluster2=4|cluster3=4",
+      "total=8|cluster2=5|cluster3=3",
+      "total=8|cluster2=6|cluster3=2",
+      "total=9|cluster2=1|cluster3=8",
+      "total=9|cluster2=2|cluster3=7",
+      "total=9|cluster2=3|cluster3=6",
+      "total=9|cluster2=4|cluster3=5",
+      "total=9|cluster2=5|cluster3=4",
+      "total=9|cluster2=6|cluster3=3",
+      "total=10|cluster2=2|cluster3=8",
+      "total=10|cluster2=3|cluster3=7",
+      "total=10|cluster2=4|cluster3=6",
+      "total=10|cluster2=5|cluster3=5",
+      "total=10|cluster2=6|cluster3=4",
+      "total=11|cluster2=3|cluster3=8",
+      "total=11|cluster2=4|cluster3=7",
+      "total=11|cluster2=5|cluster3=6",
+      "total=11|cluster2=6|cluster3=5",
+      "total=12|cluster2=4|cluster3=8",
+      "total=12|cluster2=5|cluster3=7",
+      "total=12|cluster2=6|cluster3=6",
+      "total=13|cluster2=5|cluster3=8",
+      "total=13|cluster2=6|cluster3=7",
+      "total=14|cluster2=6|cluster3=8"
+    ],
+    "endpoint_names": [
+      "login",
+      "search",
+      "booking"
+    ],
+    "horizons_seconds": [
+      30,
+      60,
+      180
+    ]
+  },
+  "capture_error": null,
+  "cluster_observations": {
+    "cpu_utilization": {
+      "cluster2": 0.95
+    },
+    "request_rate": {}
+  },
+  "code_revision": "unknown",
+  "decision": {
+    "action_origin": "model_predictive",
+    "action_timestamps": {
+      "acknowledged_at": null,
+      "readiness_delay_seconds": null,
+      "ready_at": null,
+      "requested_at": null,
+      "status": "not_requested"
+    },
+    "adjacency_hash": "a678f8b405438a6a98d5c25da9012d61ccd993b07b3a8b3a875bcbe54f6ddf70",
+    "bundle_id": "c37050a44dd2fc876bf6523aaeabdd364af7608ffeee5e1586a6cb8bbaaaeb4a",
+    "candidates": [
+      {
+        "candidate_id": "total=2|cluster2=1|cluster3=1",
+        "objective_terms": {
+          "churn": 0.0,
+          "reliability": 0.04785478115081787,
+          "resource": 0.14285714285714285,
+          "sla_risk": 0.038797810673713684
+        },
+        "placement": {
+          "cluster2": 1,
+          "cluster3": 1
+        },
+        "predicted_p95_latency_ms": 478.11212158203125,
+        "predicted_sla_probability": 0.038797810673713684,
+        "predicted_success_probability": 0.9521452188491821,
+        "prediction_available": true,
+        "total_replicas": 2
+      },
+      {
+        "candidate_id": "total=3|cluster2=1|cluster3=2",
+        "objective_terms": {
+          "churn": 0.03571428571428571,
+          "reliability": 0.0497092604637146,
+          "resource": 0.21428571428571427,
+          "sla_risk": 0.04091845825314522
+        },
+        "placement": {
+          "cluster2": 1,
+          "cluster3": 2
+        },
+        "predicted_p95_latency_ms": 493.8689270019531,
+        "predicted_sla_probability": 0.04091845825314522,
+        "predicted_success_probability": 0.9502907395362854,
+        "prediction_available": true,
+        "total_replicas": 3
+      },
+      {
+        "candidate_id": "total=3|cluster2=2|cluster3=1",
+        "objective_terms": {
+          "churn": 0.03571428571428571,
+          "reliability": 0.049429357051849365,
+          "resource": 0.21428571428571427,
+          "sla_risk": 0.040632545948028564
+        },
+        "placement": {
+          "cluster2": 2,
+          "cluster3": 1
+        },
+        "predicted_p95_latency_ms": 498.2205810546875,
+        "predicted_sla_probability": 0.040632545948028564,
+        "predicted_success_probability": 0.9505706429481506,
+        "prediction_available": true,
+        "total_replicas": 3
+      },
+      {
+        "candidate_id": "total=4|cluster2=1|cluster3=3",
+        "objective_terms": {
+          "churn": 0.07142857142857142,
+          "reliability": 0.08572036027908325,
+          "resource": 0.2857142857142857,
+          "sla_risk": 0.0682881772518158
+        },
+        "placement": {
+          "cluster2": 1,
+          "cluster3": 3
+        },
+        "predicted_p95_latency_ms": 635.6488647460938,
+        "predicted_sla_probability": 0.0682881772518158,
+        "predicted_success_probability": 0.9142796397209167,
+        "prediction_available": true,
+        "total_replicas": 4
+      },
+      {
+        "candidate_id": "total=4|cluster2=2|cluster3=2",
+        "objective_terms": {
+          "churn": 0.07142857142857142,
+          "reliability": 0.07175713777542114,
+          "resource": 0.2857142857142857,
+          "sla_risk": 0.057492852210998535
+        },
+        "placement": {
+          "cluster2": 2,
+          "cluster3": 2
+        },
+        "predicted_p95_latency_ms": 597.4568481445312,
+        "predicted_sla_probability": 0.057492852210998535,
+        "predicted_success_probability": 0.9282428622245789,
+        "prediction_available": true,
+        "total_replicas": 4
+      },
+      {
+        "candidate_id": "total=4|cluster2=3|cluster3=1",
+        "objective_terms": {
+          "churn": 0.07142857142857142,
+          "reliability": 0.06823557615280151,
+          "resource": 0.2857142857142857,
+          "sla_risk": 0.054931189864873886
+        },
+        "placement": {
+          "cluster2": 3,
+          "cluster3": 1
+        },
+        "predicted_p95_latency_ms": 567.4816284179688,
+        "predicted_sla_probability": 0.054931189864873886,
+        "predicted_success_probability": 0.9317644238471985,
+        "prediction_available": true,
+        "total_replicas": 4
+      },
+      {
+        "candidate_id": "total=5|cluster2=1|cluster3=4",
+        "objective_terms": {
+          "churn": 0.10714285714285714,
+          "reliability": 0.198760986328125,
+          "resource": 0.35714285714285715,
+          "sla_risk": 0.2860897183418274
+        },
+        "placement": {
+          "cluster2": 1,
+          "cluster3": 4
+        },
+        "predicted_p95_latency_ms": 894.7711791992188,
+        "predicted_sla_probability": 0.2860897183418274,
+        "predicted_success_probability": 0.801239013671875,
+        "prediction_available": true,
+        "total_replicas": 5
+      },
+      {
+        "candidate_id": "total=5|cluster2=2|cluster3=3",
+        "objective_terms": {
+          "churn": 0.10714285714285714,
+          "reliability": 0.1610245704650879,
+          "resource": 0.35714285714285715,
+          "sla_risk": 0.18883876502513885
+        },
+        "placement": {
+          "cluster2": 2,
+          "cluster3": 3
+        },
+        "predicted_p95_latency_ms": 814.6536254882812,
+        "predicted_sla_probability": 0.18883876502513885,
+        "predicted_success_probability": 0.8389754295349121,
+        "prediction_available": true,
+        "total_replicas": 5
+      },
+      {
+        "candidate_id": "total=5|cluster2=3|cluster3=2",
+        "objective_terms": {
+          "churn": 0.10714285714285714,
+          "reliability": 0.12284111976623535,
+          "resource": 0.35714285714285715,
+          "sla_risk": 0.11202660948038101
+        },
+        "placement": {
+          "cluster2": 3,
+          "cluster3": 2
+        },
+        "predicted_p95_latency_ms": 739.9258422851562,
+        "predicted_sla_probability": 0.11202660948038101,
+        "predicted_success_probability": 0.8771588802337646,
+        "prediction_available": true,
+        "total_replicas": 5
+      },
+      {
+        "candidate_id": "total=5|cluster2=4|cluster3=1",
+        "objective_terms": {
+          "churn": 0.10714285714285714,
+          "reliability": 0.11236274242401123,
+          "resource": 0.35714285714285715,
+          "sla_risk": 0.09932774305343628
+        },
+        "placement": {
+          "cluster2": 4,
+          "cluster3": 1
+        },
+        "predicted_p95_latency_ms": 705.6962280273438,
+        "predicted_sla_probability": 0.09932774305343628,
+        "predicted_success_probability": 0.8876372575759888,
+        "prediction_available": true,
+        "total_replicas": 5
+      },
+      {
+        "candidate_id": "total=6|cluster2=1|cluster3=5",
+        "objective_terms": {
+          "churn": 0.14285714285714285,
+          "reliability": 0.28250652551651,
+          "resource": 0.42857142857142855,
+          "sla_risk": 0.5432379841804504
+        },
+        "placement": {
+          "cluster2": 1,
+          "cluster3": 5
+        },
+        "predicted_p95_latency_ms": 1060.421875,
+        "predicted_sla_probability": 0.5432379841804504,
+        "predicted_success_probability": 0.71749347448349,
+        "prediction_available": true,
+        "total_replicas": 6
+      },
+      {
+        "candidate_id": "total=6|cluster2=2|cluster3=4",
+        "objective_terms": {
+          "churn": 0.14285714285714285,
+          "reliability": 0.2595452070236206,
+          "resource": 0.42857142857142855,
+          "sla_risk": 0.4784792363643646
+        },
+        "placement": {
+          "cluster2": 2,
+          "cluster3": 4
+        },
+        "predicted_p95_latency_ms": 1007.7754516601562,
+        "predicted_sla_probability": 0.4784792363643646,
+        "predicted_success_probability": 0.7404547929763794,
+        "prediction_available": true,
+        "total_replicas": 6
+      },
+      {
+        "candidate_id": "total=6|cluster2=3|cluster3=3",
+        "objective_terms": {
+          "churn": 0.14285714285714285,
+          "reliability": 0.22778862714767456,
+          "resource": 0.42857142857142855,
+          "sla_risk": 0.3915128707885742
+        },
+        "placement": {
+          "cluster2": 3,
+          "cluster3": 3
+        },
+        "predicted_p95_latency_ms": 949.2564697265625,
+        "predicted_sla_probability": 0.3915128707885742,
+        "predicted_success_probability": 0.7722113728523254,
+        "prediction_available": true,
+        "total_replicas": 6
+      },
+      {
+        "candidate_id": "total=6|cluster2=4|cluster3=2",
+        "objective_terms": {
+          "churn": 0.14285714285714285,
+          "reliability": 0.18631160259246826,
+          "resource": 0.42857142857142855,
+          "sla_risk": 0.2796953320503235
+        },
+        "placement": {
+          "cluster2": 4,
+          "cluster3": 2
+        },
+        "predicted_p95_latency_ms": 879.8395385742188,
+        "predicted_sla_probability": 0.2796953320503235,
+        "predicted_success_probability": 0.8136883974075317,
+        "prediction_available": true,
+        "total_replicas": 6
+      },
+      {
+        "candidate_id": "total=6|cluster2=5|cluster3=1",
+        "objective_terms": {
+          "churn": 0.14285714285714285,
+          "reliability": 0.1415870189666748,
+          "resource": 0.42857142857142855,
+          "sla_risk": 0.1791052222251892
+        },
+        "placement": {
+          "cluster2": 5,
+          "cluster3": 1
+        },
+        "predicted_p95_latency_ms": 798.9887084960938,
+        "predicted_sla_probability": 0.1791052222251892,
+        "predicted_success_probability": 0.8584129810333252,
+        "prediction_available": true,
+        "total_replicas": 6
+      },
+      {
+        "candidate_id": "total=7|cluster2=1|cluster3=6",
+        "objective_terms": {
+          "churn": 0.17857142857142858,
+          "reliability": 0.325411856174469,
+          "resource": 0.5,
+          "sla_risk": 0.6675295233726501
+        },
+        "placement": {
+          "cluster2": 1,
+          "cluster3": 6
+        },
+        "predicted_p95_latency_ms": 1128.6746826171875,
+        "predicted_sla_probability": 0.6675295233726501,
+        "predicted_success_probability": 0.674588143825531,
+        "prediction_available": true,
+        "total_replicas": 7
+      },
+      {
+        "candidate_id": "total=7|cluster2=2|cluster3=5",
+        "objective_terms": {
+          "churn": 0.17857142857142858,
+          "reliability": 0.31152230501174927,
+          "resource": 0.5,
+          "sla_risk": 0.6341290473937988
+        },
+        "placement": {
+          "cluster2": 2,
+          "cluster3": 5
+        },
+        "predicted_p95_latency_ms": 1091.304931640625,
+        "predicted_sla_probability": 0.6341290473937988,
+        "predicted_success_probability": 0.6884776949882507,
+        "prediction_available": true,
+        "total_replicas": 7
+      },
+      {
+        "candidate_id": "total=7|cluster2=3|cluster3=4",
+        "objective_terms": {
+          "churn": 0.17857142857142858,
+          "reliability": 0.2949061393737793,
+          "resource": 0.5,
+          "sla_risk": 0.5933480858802795
+        },
+        "placement": {
+          "cluster2": 3,
+          "cluster3": 4
+        },
+        "predicted_p95_latency_ms": 1056.3509521484375,
+        "predicted_sla_probability": 0.5933480858802795,
+        "predicted_success_probability": 0.7050938606262207,
+        "prediction_available": true,
+        "total_replicas": 7
+      },
+      {
+        "candidate_id": "total=7|cluster2=4|cluster3=3",
+        "objective_terms": {
+          "churn": 0.17857142857142858,
+          "reliability": 0.2739012837409973,
+          "resource": 0.5,
+          "sla_risk": 0.5418766736984253
+        },
+        "placement": {
+          "cluster2": 4,
+          "cluster3": 3
+        },
+        "predicted_p95_latency_ms": 1021.8093872070312,
+        "predicted_sla_probability": 0.5418766736984253,
+        "predicted_success_probability": 0.7260987162590027,
+        "prediction_available": true,
+        "total_replicas": 7
+      },
+      {
+        "candidate_id": "total=7|cluster2=5|cluster3=2",
+        "objective_terms": {
+          "churn": 0.17857142857142858,
+          "reliability": 0.24509495496749878,
+          "resource": 0.5,
+          "sla_risk": 0.47119197249412537
+        },
+        "placement": {
+          "cluster2": 5,
+          "cluster3": 2
+        },
+        "predicted_p95_latency_ms": 981.6231079101562,
+        "predicted_sla_probability": 0.47119197249412537,
+        "predicted_success_probability": 0.7549050450325012,
+        "prediction_available": true,
+        "total_replicas": 7
+      },
+      {
+        "candidate_id": "total=7|cluster2=6|cluster3=1",
+        "objective_terms": {
+          "churn": 0.17857142857142858,
+          "reliability": 0.20521998405456543,
+          "resource": 0.5,
+          "sla_risk": 0.36812129616737366
+        },
+        "placement": {
+          "cluster2": 6,
+          "cluster3": 1
+        },
+        "predicted_p95_latency_ms": 926.6367797851562,
+        "predicted_sla_probability": 0.36812129616737366,
+        "predicted_success_probability": 0.7947800159454346,
+        "prediction_available": true,
+        "total_replicas": 7
+      },
+      {
+        "candidate_id": "total=8|cluster2=1|cluster3=7",
+        "objective_terms": {
+          "churn": 0.21428571428571427,
+          "reliability": 0.3444444537162781,
+          "resource": 0.5714285714285714,
+          "sla_risk": 0.7286180853843689
+        },
+        "placement": {
+          "cluster2": 1,
+          "cluster3": 7
+        },
+        "predicted_p95_latency_ms": 1144.116943359375,
+        "predicted_sla_probability": 0.7286180853843689,
+        "predicted_success_probability": 0.6555555462837219,
+        "prediction_available": true,
+        "total_replicas": 8
+      },
+      {
+        "candidate_id": "total=8|cluster2=2|cluster3=6",
+        "objective_terms": {
+          "churn": 0.21428571428571427,
+          "reliability": 0.3331295847892761,
+          "resource": 0.5714285714285714,
+          "sla_risk": 0.7062253952026367
+        },
+        "placement": {
+          "cluster2": 2,
+          "cluster3": 6
+        },
+        "predicted_p95_latency_ms": 1110.7095947265625,
+        "predicted_sla_probability": 0.7062253952026367,
+        "predicted_success_probability": 0.6668704152107239,
+        "prediction_available": true,
+        "total_replicas": 8
+      },
+      {
+        "candidate_id": "total=8|cluster2=3|cluster3=5",
+        "objective_terms": {
+          "churn": 0.21428571428571427,
+          "reliability": 0.320267915725708,
+          "resource": 0.5714285714285714,
+          "sla_risk": 0.6791994571685791
+        },
+        "placement": {
+          "cluster2": 3,
+          "cluster3": 5
+        },
+        "predicted_p95_latency_ms": 1079.0386962890625,
+        "predicted_sla_probability": 0.6791994571685791,
+        "predicted_success_probability": 0.679732084274292,
+        "prediction_available": true,
+        "total_replicas": 8
+      },
+      {
+        "candidate_id": "total=8|cluster2=4|cluster3=4",
+        "objective_terms": {
+          "churn": 0.21428571428571427,
+          "reliability": 0.3057946562767029,
+          "resource": 0.5714285714285714,
+          "sla_risk": 0.6471748352050781
+        },
+        "placement": {
+          "cluster2": 4,
+          "cluster3": 4
+        },
+        "predicted_p95_latency_ms": 1050.5465087890625,
+        "predicted_sla_probability": 0.6471748352050781,
+        "predicted_success_probability": 0.6942053437232971,
+        "prediction_available": true,
+        "total_replicas": 8
+      },
+      {
+        "candidate_id": "total=8|cluster2=5|cluster3=3",
+        "objective_terms": {
+          "churn": 0.21428571428571427,
+          "reliability": 0.2895994782447815,
+          "resource": 0.5714285714285714,
+          "sla_risk": 0.6103659272193909
+        },
+        "placement": {
+          "cluster2": 5,
+          "cluster3": 3
+        },
+        "predicted_p95_latency_ms": 1026.521240234375,
+        "predicted_sla_probability": 0.6103659272193909,
+        "predicted_success_probability": 0.7104005217552185,
+        "prediction_available": true,
+        "total_replicas": 8
+      },
+      {
+        "candidate_id": "total=8|cluster2=6|cluster3=2",
+        "objective_terms": {
+          "churn": 0.21428571428571427,
+          "reliability": 0.2706645131111145,
+          "resource": 0.5714285714285714,
+          "sla_risk": 0.567680835723877
+        },
+        "placement": {
+          "cluster2": 6,
+          "cluster3": 2
+        },
+        "predicted_p95_latency_ms": 1006.052490234375,
+        "predicted_sla_probability": 0.567680835723877,
+        "predicted_success_probability": 0.7293354868888855,
+        "prediction_available": true,
+        "total_replicas": 8
+      },
+      {
+        "candidate_id": "total=9|cluster2=1|cluster3=8",
+        "objective_terms": {
+          "churn": 0.25,
+          "reliability": 0.35542750358581543,
+          "resource": 0.6428571428571429,
+          "sla_risk": 0.7798247933387756
+        },
+        "placement": {
+          "cluster2": 1,
+          "cluster3": 8
+        },
+        "predicted_p95_latency_ms": 1150.0401611328125,
+        "predicted_sla_probability": 0.7798247933387756,
+        "predicted_success_probability": 0.6445724964141846,
+        "prediction_available": true,
+        "total_replicas": 9
+      },
+      {
+        "candidate_id": "total=9|cluster2=2|cluster3=7",
+        "objective_terms": {
+          "churn": 0.25,
+          "reliability": 0.34475648403167725,
+          "resource": 0.6428571428571429,
+          "sla_risk": 0.7622823119163513
+        },
+        "placement": {
+          "cluster2": 2,
+          "cluster3": 7
+        },
+        "predicted_p95_latency_ms": 1117.9398193359375,
+        "predicted_sla_probability": 0.7622823119163513,
+        "predicted_success_probability": 0.6552435159683228,
+        "prediction_available": true,
+        "total_replicas": 9
+      },
+      {
+        "candidate_id": "total=9|cluster2=3|cluster3=6",
+        "objective_terms": {
+          "churn": 0.25,
+          "reliability": 0.3333483934402466,
+          "resource": 0.6428571428571429,
+          "sla_risk": 0.7421110272407532
+        },
+        "placement": {
+          "cluster2": 3,
+          "cluster3": 6
+        },
+        "predicted_p95_latency_ms": 1087.6583251953125,
+        "predicted_sla_probability": 0.7421110272407532,
+        "predicted_success_probability": 0.6666516065597534,
+        "prediction_available": true,
+        "total_replicas": 9
+      },
+      {
+        "candidate_id": "total=9|cluster2=4|cluster3=5",
+        "objective_terms": {
+          "churn": 0.25,
+          "reliability": 0.3207648992538452,
+          "resource": 0.6428571428571429,
+          "sla_risk": 0.7180673480033875
+        },
+        "placement": {
+          "cluster2": 4,
+          "cluster3": 5
+        },
+        "predicted_p95_latency_ms": 1058.936279296875,
+        "predicted_sla_probability": 0.7180673480033875,
+        "predicted_success_probability": 0.6792351007461548,
+        "prediction_available": true,
+        "total_replicas": 9
+      },
+      {
+        "candidate_id": "total=9|cluster2=5|cluster3=4",
+        "objective_terms": {
+          "churn": 0.25,
+          "reliability": 0.30664241313934326,
+          "resource": 0.6428571428571429,
+          "sla_risk": 0.688992440700531
+        },
+        "placement": {
+          "cluster2": 5,
+          "cluster3": 4
+        },
+        "predicted_p95_latency_ms": 1032.11669921875,
+        "predicted_sla_probability": 0.688992440700531,
+        "predicted_success_probability": 0.6933575868606567,
+        "prediction_available": true,
+        "total_replicas": 9
+      },
+      {
+        "candidate_id": "total=9|cluster2=6|cluster3=3",
+        "objective_terms": {
+          "churn": 0.25,
+          "reliability": 0.29089754819869995,
+          "resource": 0.6428571428571429,
+          "sla_risk": 0.6545577049255371
+        },
+        "placement": {
+          "cluster2": 6,
+          "cluster3": 3
+        },
+        "predicted_p95_latency_ms": 1008.45166015625,
+        "predicted_sla_probability": 0.6545577049255371,
+        "predicted_success_probability": 0.7091024518013,
+        "prediction_available": true,
+        "total_replicas": 9
+      },
+      {
+        "candidate_id": "total=10|cluster2=2|cluster3=8",
+        "objective_terms": {
+          "churn": 0.2857142857142857,
+          "reliability": 0.35438448190689087,
+          "resource": 0.7142857142857143,
+          "sla_risk": 0.8130808472633362
+        },
+        "placement": {
+          "cluster2": 2,
+          "cluster3": 8
+        },
+        "predicted_p95_latency_ms": 1139.3814697265625,
+        "predicted_sla_probability": 0.8130808472633362,
+        "predicted_success_probability": 0.6456155180931091,
+        "prediction_available": true,
+        "total_replicas": 10
+      },
+      {
+        "candidate_id": "total=10|cluster2=3|cluster3=7",
+        "objective_terms": {
+          "churn": 0.2857142857142857,
+          "reliability": 0.34247255325317383,
+          "resource": 0.7142857142857143,
+          "sla_risk": 0.7956452369689941
+        },
+        "placement": {
+          "cluster2": 3,
+          "cluster3": 7
+        },
+        "predicted_p95_latency_ms": 1110.585205078125,
+        "predicted_sla_probability": 0.7956452369689941,
+        "predicted_success_probability": 0.6575274467468262,
+        "prediction_available": true,
+        "total_replicas": 10
+      },
+      {
+        "candidate_id": "total=10|cluster2=4|cluster3=6",
+        "objective_terms": {
+          "churn": 0.2857142857142857,
+          "reliability": 0.33031344413757324,
+          "resource": 0.7142857142857143,
+          "sla_risk": 0.7760672569274902
+        },
+        "placement": {
+          "cluster2": 4,
+          "cluster3": 6
+        },
+        "predicted_p95_latency_ms": 1082.13720703125,
+        "predicted_sla_probability": 0.7760672569274902,
+        "predicted_success_probability": 0.6696865558624268,
+        "prediction_available": true,
+        "total_replicas": 10
+      },
+      {
+        "candidate_id": "total=10|cluster2=5|cluster3=5",
+        "objective_terms": {
+          "churn": 0.2857142857142857,
+          "reliability": 0.3175683617591858,
+          "resource": 0.7142857142857143,
+          "sla_risk": 0.7535666823387146
+        },
+        "placement": {
+          "cluster2": 5,
+          "cluster3": 5
+        },
+        "predicted_p95_latency_ms": 1053.364990234375,
+        "predicted_sla_probability": 0.7535666823387146,
+        "predicted_success_probability": 0.6824316382408142,
+        "prediction_available": true,
+        "total_replicas": 10
+      },
+      {
+        "candidate_id": "total=10|cluster2=6|cluster3=4",
+        "objective_terms": {
+          "churn": 0.2857142857142857,
+          "reliability": 0.30366212129592896,
+          "resource": 0.7142857142857143,
+          "sla_risk": 0.7268080711364746
+        },
+        "placement": {
+          "cluster2": 6,
+          "cluster3": 4
+        },
+        "predicted_p95_latency_ms": 1023.30419921875,
+        "predicted_sla_probability": 0.7268080711364746,
+        "predicted_success_probability": 0.696337878704071,
+        "prediction_available": true,
+        "total_replicas": 10
+      },
+      {
+        "candidate_id": "total=11|cluster2=3|cluster3=8",
+        "objective_terms": {
+          "churn": 0.32142857142857145,
+          "reliability": 0.3514637351036072,
+          "resource": 0.7857142857142857,
+          "sla_risk": 0.8381909132003784
+        },
+        "placement": {
+          "cluster2": 3,
+          "cluster3": 8
+        },
+        "predicted_p95_latency_ms": 1148.1151123046875,
+        "predicted_sla_probability": 0.8381909132003784,
+        "predicted_success_probability": 0.6485362648963928,
+        "prediction_available": true,
+        "total_replicas": 11
+      },
+      {
+        "candidate_id": "total=11|cluster2=4|cluster3=7",
+        "objective_terms": {
+          "churn": 0.32142857142857145,
+          "reliability": 0.3381272554397583,
+          "resource": 0.7857142857142857,
+          "sla_risk": 0.8204507231712341
+        },
+        "placement": {
+          "cluster2": 4,
+          "cluster3": 7
+        },
+        "predicted_p95_latency_ms": 1118.7261962890625,
+        "predicted_sla_probability": 0.8204507231712341,
+        "predicted_success_probability": 0.6618727445602417,
+        "prediction_available": true,
+        "total_replicas": 11
+      },
+      {
+        "candidate_id": "total=11|cluster2=5|cluster3=6",
+        "objective_terms": {
+          "churn": 0.32142857142857145,
+          "reliability": 0.32472074031829834,
+          "resource": 0.7857142857142857,
+          "sla_risk": 0.8003107905387878
+        },
+        "placement": {
+          "cluster2": 5,
+          "cluster3": 6
+        },
+        "predicted_p95_latency_ms": 1090.0400390625,
+        "predicted_sla_probability": 0.8003107905387878,
+        "predicted_success_probability": 0.6752792596817017,
+        "prediction_available": true,
+        "total_replicas": 11
+      },
+      {
+        "candidate_id": "total=11|cluster2=6|cluster3=5",
+        "objective_terms": {
+          "churn": 0.32142857142857145,
+          "reliability": 0.311168372631073,
+          "resource": 0.7857142857142857,
+          "sla_risk": 0.7775759696960449
+        },
+        "placement": {
+          "cluster2": 6,
+          "cluster3": 5
+        },
+        "predicted_p95_latency_ms": 1062.18994140625,
+        "predicted_sla_probability": 0.7775759696960449,
+        "predicted_success_probability": 0.688831627368927,
+        "prediction_available": true,
+        "total_replicas": 11
+      },
+      {
+        "candidate_id": "total=12|cluster2=4|cluster3=8",
+        "objective_terms": {
+          "churn": 0.35714285714285715,
+          "reliability": 0.3458905816078186,
+          "resource": 0.8571428571428571,
+          "sla_risk": 0.8517287373542786
+        },
+        "placement": {
+          "cluster2": 4,
+          "cluster3": 8
+        },
+        "predicted_p95_latency_ms": 1148.821044921875,
+        "predicted_sla_probability": 0.8517287373542786,
+        "predicted_success_probability": 0.6541094183921814,
+        "prediction_available": true,
+        "total_replicas": 12
+      },
+      {
+        "candidate_id": "total=12|cluster2=5|cluster3=7",
+        "objective_terms": {
+          "churn": 0.35714285714285715,
+          "reliability": 0.331376314163208,
+          "resource": 0.8571428571428571,
+          "sla_risk": 0.8333993554115295
+        },
+        "placement": {
+          "cluster2": 5,
+          "cluster3": 7
+        },
+        "predicted_p95_latency_ms": 1119.04833984375,
+        "predicted_sla_probability": 0.8333993554115295,
+        "predicted_success_probability": 0.668623685836792,
+        "prediction_available": true,
+        "total_replicas": 12
+      },
+      {
+        "candidate_id": "total=12|cluster2=6|cluster3=6",
+        "objective_terms": {
+          "churn": 0.35714285714285715,
+          "reliability": 0.3166935443878174,
+          "resource": 0.8571428571428571,
+          "sla_risk": 0.8120432496070862
+        },
+        "placement": {
+          "cluster2": 6,
+          "cluster3": 6
+        },
+        "predicted_p95_latency_ms": 1089.772705078125,
+        "predicted_sla_probability": 0.8120432496070862,
+        "predicted_success_probability": 0.6833064556121826,
+        "prediction_available": true,
+        "total_replicas": 12
+      },
+      {
+        "candidate_id": "total=13|cluster2=5|cluster3=8",
+        "objective_terms": {
+          "churn": 0.39285714285714285,
+          "reliability": 0.3369140028953552,
+          "resource": 0.9285714285714286,
+          "sla_risk": 0.8542422652244568
+        },
+        "placement": {
+          "cluster2": 5,
+          "cluster3": 8
+        },
+        "predicted_p95_latency_ms": 1139.2353515625,
+        "predicted_sla_probability": 0.8542422652244568,
+        "predicted_success_probability": 0.6630859971046448,
+        "prediction_available": true,
+        "total_replicas": 13
+      },
+      {
+        "candidate_id": "total=13|cluster2=6|cluster3=7",
+        "objective_terms": {
+          "churn": 0.39285714285714285,
+          "reliability": 0.3216291666030884,
+          "resource": 0.9285714285714286,
+          "sla_risk": 0.8347967863082886
+        },
+        "placement": {
+          "cluster2": 6,
+          "cluster3": 7
+        },
+        "predicted_p95_latency_ms": 1109.549560546875,
+        "predicted_sla_probability": 0.8347967863082886,
+        "predicted_success_probability": 0.6783708333969116,
+        "prediction_available": true,
+        "total_replicas": 13
+      },
+      {
+        "candidate_id": "total=14|cluster2=6|cluster3=8",
+        "objective_terms": {
+          "churn": 0.42857142857142855,
+          "reliability": 0.3238348364830017,
+          "resource": 1.0,
+          "sla_risk": 0.84646075963974
+        },
+        "placement": {
+          "cluster2": 6,
+          "cluster3": 8
+        },
+        "predicted_p95_latency_ms": 1124.3609619140625,
+        "predicted_sla_probability": 0.84646075963974,
+        "predicted_success_probability": 0.6761651635169983,
+        "prediction_available": true,
+        "total_replicas": 14
+      }
+    ],
+    "controller": "headlight-v2-full",
+    "feature_schema_hash": "068fe68797fc1511aaa68d5009e4354dbe2f6aeb6a57f1b2e2454f05381f8f88",
+    "forecast_quantiles_by_horizon": {
+      "180": {
+        "q50": 0.3728891611099243,
+        "q90": 0.6851714849472046
+      },
+      "30": {
+        "q50": 0.394479900598526,
+        "q90": 0.6257420778274536
+      },
+      "60": {
+        "q50": 0.42465347051620483,
+        "q90": 0.6425219774246216
+      }
+    },
+    "masks": {
+      "missing": {
+        "cpu_utilization": false,
+        "demand_rps": false,
+        "error_rate": false,
+        "p95_latency_ms": false
+      },
+      "stale": {
+        "cpu_utilization": false,
+        "demand_rps": false,
+        "error_rate": false,
+        "p95_latency_ms": false
+      }
+    },
+    "metadata": {
+      "candidate_readiness": {
+        "total=10|cluster2=2|cluster3=8": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 1,
+            "cluster3": 7
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2,
+          "weighted_objective": 1.555937990120479
+        },
+        "total=10|cluster2=3|cluster3=7": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 2,
+            "cluster3": 6
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2,
+          "weighted_objective": 1.538502379826137
+        },
+        "total=10|cluster2=4|cluster3=6": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 3,
+            "cluster3": 5
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2,
+          "weighted_objective": 1.5189243997846331
+        },
+        "total=10|cluster2=5|cluster3=5": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 4,
+            "cluster3": 4
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2,
+          "weighted_objective": 1.4964238251958575
+        },
+        "total=10|cluster2=6|cluster3=4": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 5,
+            "cluster3": 3
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2,
+          "weighted_objective": 1.4696652139936175
+        },
+        "total=11|cluster2=3|cluster3=8": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 2,
+            "cluster3": 7
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.18181818181818182,
+          "weighted_objective": 1.6560480560575213
+        },
+        "total=11|cluster2=4|cluster3=7": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 3,
+            "cluster3": 6
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.18181818181818182,
+          "weighted_objective": 1.638307866028377
+        },
+        "total=11|cluster2=5|cluster3=6": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 4,
+            "cluster3": 5
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.18181818181818182,
+          "weighted_objective": 1.6181679333959307
+        },
+        "total=11|cluster2=6|cluster3=5": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 5,
+            "cluster3": 4
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.18181818181818182,
+          "weighted_objective": 1.5954331125531878
+        },
+        "total=12|cluster2=4|cluster3=8": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 3,
+            "cluster3": 7
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.16666666666666666,
+          "weighted_objective": 1.7445858802114216
+        },
+        "total=12|cluster2=5|cluster3=7": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 4,
+            "cluster3": 6
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.16666666666666666,
+          "weighted_objective": 1.7262564982686726
+        },
+        "total=12|cluster2=6|cluster3=6": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 5,
+            "cluster3": 5
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.16666666666666666,
+          "weighted_objective": 1.7049003924642292
+        },
+        "total=13|cluster2=5|cluster3=8": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 4,
+            "cluster3": 7
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.15384615384615385,
+          "weighted_objective": 1.8220994080815998
+        },
+        "total=13|cluster2=6|cluster3=7": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 5,
+            "cluster3": 6
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.15384615384615385,
+          "weighted_objective": 1.8026539291654315
+        },
+        "total=14|cluster2=6|cluster3=8": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 5,
+            "cluster3": 7
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.14285714285714285,
+          "weighted_objective": 1.889317902496883
+        },
+        "total=2|cluster2=1|cluster3=1": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 1.0,
+          "weighted_objective": 0.18165495353085653
+        },
+        "total=3|cluster2=1|cluster3=2": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 0,
+            "cluster3": 1
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.6666666666666666,
+          "weighted_objective": 0.2587756011102881
+        },
+        "total=3|cluster2=2|cluster3=1": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 1,
+            "cluster3": 0
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.6666666666666666,
+          "weighted_objective": 0.2584896888051714
+        },
+        "total=4|cluster2=1|cluster3=3": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 0,
+            "cluster3": 2
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.5,
+          "weighted_objective": 0.3611453201089586
+        },
+        "total=4|cluster2=2|cluster3=2": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.5,
+          "weighted_objective": 0.35034999506814135
+        },
+        "total=4|cluster2=3|cluster3=1": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 2,
+            "cluster3": 0
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.5,
+          "weighted_objective": 0.3477883327220167
+        },
+        "total=5|cluster2=1|cluster3=4": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 0,
+            "cluster3": 3
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.4,
+          "weighted_objective": 0.6539468611989703
+        },
+        "total=5|cluster2=2|cluster3=3": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 1,
+            "cluster3": 2
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.4,
+          "weighted_objective": 0.5566959078822817
+        },
+        "total=5|cluster2=3|cluster3=2": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 2,
+            "cluster3": 1
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.4,
+          "weighted_objective": 0.4798837523375239
+        },
+        "total=5|cluster2=4|cluster3=1": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 3,
+            "cluster3": 0
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.4,
+          "weighted_objective": 0.46718488591057916
+        },
+        "total=6|cluster2=1|cluster3=5": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 0,
+            "cluster3": 4
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.3333333333333333,
+          "weighted_objective": 0.9860951270375933
+        },
+        "total=6|cluster2=2|cluster3=4": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 1,
+            "cluster3": 3
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.3333333333333333,
+          "weighted_objective": 0.9213363792215075
+        },
+        "total=6|cluster2=3|cluster3=3": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 2,
+            "cluster3": 2
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.3333333333333333,
+          "weighted_objective": 0.8343700136457171
+        },
+        "total=6|cluster2=4|cluster3=2": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 3,
+            "cluster3": 1
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.3333333333333333,
+          "weighted_objective": 0.7225524749074663
+        },
+        "total=6|cluster2=5|cluster3=1": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 4,
+            "cluster3": 0
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.3333333333333333,
+          "weighted_objective": 0.621962365082332
+        },
+        "total=7|cluster2=1|cluster3=6": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 0,
+            "cluster3": 5
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2857142857142857,
+          "weighted_objective": 1.185386666229793
+        },
+        "total=7|cluster2=2|cluster3=5": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 1,
+            "cluster3": 4
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2857142857142857,
+          "weighted_objective": 1.1519861902509416
+        },
+        "total=7|cluster2=3|cluster3=4": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 2,
+            "cluster3": 3
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2857142857142857,
+          "weighted_objective": 1.1112052287374223
+        },
+        "total=7|cluster2=4|cluster3=3": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 3,
+            "cluster3": 2
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2857142857142857,
+          "weighted_objective": 1.059733816555568
+        },
+        "total=7|cluster2=5|cluster3=2": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 4,
+            "cluster3": 1
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2857142857142857,
+          "weighted_objective": 0.9890491153512683
+        },
+        "total=7|cluster2=6|cluster3=1": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 5,
+            "cluster3": 0
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2857142857142857,
+          "weighted_objective": 0.8859784390245166
+        },
+        "total=8|cluster2=1|cluster3=7": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 0,
+            "cluster3": 6
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.25,
+          "weighted_objective": 1.3214752282415116
+        },
+        "total=8|cluster2=2|cluster3=6": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 1,
+            "cluster3": 5
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.25,
+          "weighted_objective": 1.2990825380597795
+        },
+        "total=8|cluster2=3|cluster3=5": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 2,
+            "cluster3": 4
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.25,
+          "weighted_objective": 1.2720566000257219
+        },
+        "total=8|cluster2=4|cluster3=4": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 3,
+            "cluster3": 3
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.25,
+          "weighted_objective": 1.2400319780622209
+        },
+        "total=8|cluster2=5|cluster3=3": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 4,
+            "cluster3": 2
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.25,
+          "weighted_objective": 1.2032230700765336
+        },
+        "total=8|cluster2=6|cluster3=2": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 5,
+            "cluster3": 1
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.25,
+          "weighted_objective": 1.1605379785810197
+        },
+        "total=9|cluster2=1|cluster3=8": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 0,
+            "cluster3": 7
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2222222222222222,
+          "weighted_objective": 1.4476819361959183
+        },
+        "total=9|cluster2=2|cluster3=7": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 1,
+            "cluster3": 6
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2222222222222222,
+          "weighted_objective": 1.430139454773494
+        },
+        "total=9|cluster2=3|cluster3=6": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 2,
+            "cluster3": 5
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2222222222222222,
+          "weighted_objective": 1.4099681700978959
+        },
+        "total=9|cluster2=4|cluster3=5": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 3,
+            "cluster3": 4
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2222222222222222,
+          "weighted_objective": 1.3859244908605302
+        },
+        "total=9|cluster2=5|cluster3=4": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 4,
+            "cluster3": 3
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2222222222222222,
+          "weighted_objective": 1.3568495835576737
+        },
+        "total=9|cluster2=6|cluster3=3": {
+          "existing_pending": {
+            "cluster2": 0,
+            "cluster3": 0
+          },
+          "pending": {
+            "cluster2": 5,
+            "cluster3": 2
+          },
+          "pending_age_seconds": 0.0,
+          "ready": {
+            "cluster2": 1,
+            "cluster3": 1
+          },
+          "ready_fraction": 0.2222222222222222,
+          "weighted_objective": 1.3224148477826798
+        }
+      },
+      "objective": {
+        "alpha": 1.0,
+        "formula": "alpha*resource + lambda*sla_risk + gamma*churn + rho*(1-success)",
+        "gamma": 0.1,
+        "lambda": 1.0,
+        "rho": 0.0
+      },
+      "queue_depth": 0.0,
+      "queue_missing": false,
+      "queue_stale": false,
+      "shadow_mode": true
+    },
+    "observed_state": {
+      "cpu_utilization": 0.95,
+      "demand_rps": 1.0,
+      "error_rate": 0.0,
+      "p95_latency_ms": 100.0
+    },
+    "out_of_distribution": false,
+    "policy_id": "headlight-v2-policy-development",
+    "policy_schema_version": "headlight.policy/v2",
+    "policy_version": "2.0.0",
+    "record_id": "offline-overhead:1000000:ts-auth",
+    "replicas_by_cluster": {
+      "desired": {
+        "cluster2": 1,
+        "cluster3": 1
+      },
+      "pending": {
+        "cluster2": 0,
+        "cluster3": 0
+      },
+      "ready": {
+        "cluster2": 1,
+        "cluster3": 1
+      }
+    },
+    "run_id": "offline-overhead",
+    "schema_version": "headlight.decision-record/v2",
+    "seed": 401,
+    "selected_candidate_id": "total=2|cluster2=1|cluster3=1",
+    "selection_reason": "hold-minimum-objective",
+    "selection_rule": "minimum-objective-then-churn-total-placement",
+    "service": "ts-auth",
+    "time_since_last_action_seconds": 600.0,
+    "timestamp": 1000.0
+  },
+  "effective_policy": {
+    "churn_weight": 0.1,
+    "cluster_resource_weights": null,
+    "cooldown_seconds": 60,
+    "max_candidates_per_service": 4096,
+    "missing_prediction_risk": 1.0,
+    "policy_id": "headlight-v2-policy-development",
+    "predictive_scale_out_step": 1,
+    "reactive_cpu_utilization": 0.85,
+    "reactive_emergency_enabled": true,
+    "reactive_error_rate": 0.05,
+    "reactive_latency_ms": 1000.0,
+    "reactive_pending_wait_seconds": 240,
+    "reactive_queue_depth": 1.0,
+    "reactive_scale_out_step": 1,
+    "reliability_weight": 0.0,
+    "resource_weight": 1.0,
+    "scale_down_healthy_windows": 3,
+    "scale_in_cpu_utilization": 0.4,
+    "scale_in_error_rate": 0.01,
+    "scale_in_latency_ms": 800.0,
+    "scale_in_queue_depth": 0.0,
+    "scale_in_sla_probability": 0.01,
+    "scale_in_step": 1,
+    "scale_in_telemetry_fields": [
+      "cpu_utilization",
+      "p95_latency_ms",
+      "error_rate"
+    ],
+    "sla_latency_ms": 1000.0,
+    "sla_risk_weight": 1.0,
+    "tuning_seeds": [
+      401,
+      403,
+      407
+    ]
+  },
+  "event": "HEADLIGHT_V2_DIAGNOSTIC",
+  "final_action": {
+    "action_origin": "reactive_emergency",
+    "candidate_id": "total=3|cluster2=2|cluster3=1",
+    "changed": true,
+    "placement": {
+      "cluster2": 2,
+      "cluster3": 1
+    },
+    "reason": "reactive-emergency:cpu_utilization:route-aware-fallback"
+  },
+  "forecast_units": "requests_per_second",
+  "image_revision": "unknown",
+  "inference_error": null,
+  "input_status": "fresh",
+  "interval_override": false,
+  "local_override": true,
+  "model_inference_duration_ms": 9.636092999926404,
+  "model_interval_action": {
+    "candidate_id": "total=2|cluster2=1|cluster3=1",
+    "changed": false,
+    "placement": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "reason": "hold-minimum-objective"
+  },
+  "model_permitted_action": {
+    "candidate_id": "total=2|cluster2=1|cluster3=1",
+    "changed": false,
+    "placement": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "reason": "hold-minimum-objective"
+  },
+  "model_preferred_candidate_id": "total=2|cluster2=1|cluster3=1",
+  "model_status": "ok",
+  "normalization": {
+    "demand_output_scale_rps": 6.0,
+    "edge_feature_scales": [
+      12.0,
+      1.0,
+      1000.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "forecast_values_already_scaled": true,
+    "node_feature_scales": [
+      12.0,
+      4.0,
+      1.0,
+      1000.0,
+      1000.0,
+      1.0,
+      14.0,
+      14.0,
+      14.0,
+      300.0,
+      600.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "pending_age_seconds": {
+    "cluster2": 0.0,
+    "cluster3": 0.0
+  },
+  "reactive_triggers": [
+    {
+      "name": "cpu_utilization",
+      "observed": 0.95,
+      "threshold": 0.85
+    }
+  ],
+  "replay": {
+    "candidates": {
+      "arrays": {
+        "placement": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            48,
+            18,
+            2
+          ]
+        },
+        "readiness": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            48,
+            18,
+            2
+          ]
+        },
+        "replicas": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            48,
+            18
+          ]
+        }
+      },
+      "path": "afdea0274b646d9e4b712b78bc2deed18169a3b33c1937d31e81d840f626f374.npz",
+      "sha256": "3344b6a740b1c33541b8c55e9e309f0339aaa829d271b992e614d3f55028ffa3"
+    },
+    "outputs": {
+      "arrays": {
+        "demand_q50": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            18,
+            3
+          ]
+        },
+        "demand_q90": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            18,
+            3
+          ]
+        },
+        "predicted_p95_latency_ms": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            48,
+            3,
+            3
+          ]
+        },
+        "sla_violation_probability": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            48,
+            3,
+            3
+          ]
+        },
+        "success_probability": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            48,
+            3,
+            3
+          ]
+        }
+      },
+      "path": "86c59682b1ad0d75be47e5143d647a63fbd3a3be961daaf71d25a6a7cac1e97c.npz",
+      "sha256": "095a4753242dafd1da024e6810123a293024b59d8a2fe715c4bf195cb7104599"
+    },
+    "window": {
+      "arrays": {
+        "edge_window": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            24,
+            18,
+            18,
+            7
+          ]
+        },
+        "node_window": {
+          "dtype": "float32",
+          "shape": [
+            1,
+            24,
+            18,
+            19
+          ]
+        }
+      },
+      "path": "95cb951a858439c606dcc5b0cb60b8569218b978279fb74a38ae090c6996e9e3.npz",
+      "sha256": "adc6af4ff01c3b3f93b99bed384bae2221ac64cf6119ed5be845ecd63a603fa7"
+    }
+  },
+  "schema_version": "headlight.diagnostics/v1",
+  "total_objectives": {
+    "total=10|cluster2=2|cluster3=8": 1.555937990120479,
+    "total=10|cluster2=3|cluster3=7": 1.538502379826137,
+    "total=10|cluster2=4|cluster3=6": 1.5189243997846331,
+    "total=10|cluster2=5|cluster3=5": 1.4964238251958575,
+    "total=10|cluster2=6|cluster3=4": 1.4696652139936175,
+    "total=11|cluster2=3|cluster3=8": 1.6560480560575213,
+    "total=11|cluster2=4|cluster3=7": 1.638307866028377,
+    "total=11|cluster2=5|cluster3=6": 1.6181679333959307,
+    "total=11|cluster2=6|cluster3=5": 1.5954331125531878,
+    "total=12|cluster2=4|cluster3=8": 1.7445858802114216,
+    "total=12|cluster2=5|cluster3=7": 1.7262564982686726,
+    "total=12|cluster2=6|cluster3=6": 1.7049003924642292,
+    "total=13|cluster2=5|cluster3=8": 1.8220994080815998,
+    "total=13|cluster2=6|cluster3=7": 1.8026539291654315,
+    "total=14|cluster2=6|cluster3=8": 1.889317902496883,
+    "total=2|cluster2=1|cluster3=1": 0.18165495353085653,
+    "total=3|cluster2=1|cluster3=2": 0.2587756011102881,
+    "total=3|cluster2=2|cluster3=1": 0.2584896888051714,
+    "total=4|cluster2=1|cluster3=3": 0.3611453201089586,
+    "total=4|cluster2=2|cluster3=2": 0.35034999506814135,
+    "total=4|cluster2=3|cluster3=1": 0.3477883327220167,
+    "total=5|cluster2=1|cluster3=4": 0.6539468611989703,
+    "total=5|cluster2=2|cluster3=3": 0.5566959078822817,
+    "total=5|cluster2=3|cluster3=2": 0.4798837523375239,
+    "total=5|cluster2=4|cluster3=1": 0.46718488591057916,
+    "total=6|cluster2=1|cluster3=5": 0.9860951270375933,
+    "total=6|cluster2=2|cluster3=4": 0.9213363792215075,
+    "total=6|cluster2=3|cluster3=3": 0.8343700136457171,
+    "total=6|cluster2=4|cluster3=2": 0.7225524749074663,
+    "total=6|cluster2=5|cluster3=1": 0.621962365082332,
+    "total=7|cluster2=1|cluster3=6": 1.185386666229793,
+    "total=7|cluster2=2|cluster3=5": 1.1519861902509416,
+    "total=7|cluster2=3|cluster3=4": 1.1112052287374223,
+    "total=7|cluster2=4|cluster3=3": 1.059733816555568,
+    "total=7|cluster2=5|cluster3=2": 0.9890491153512683,
+    "total=7|cluster2=6|cluster3=1": 0.8859784390245166,
+    "total=8|cluster2=1|cluster3=7": 1.3214752282415116,
+    "total=8|cluster2=2|cluster3=6": 1.2990825380597795,
+    "total=8|cluster2=3|cluster3=5": 1.2720566000257219,
+    "total=8|cluster2=4|cluster3=4": 1.2400319780622209,
+    "total=8|cluster2=5|cluster3=3": 1.2032230700765336,
+    "total=8|cluster2=6|cluster3=2": 1.1605379785810197,
+    "total=9|cluster2=1|cluster3=8": 1.4476819361959183,
+    "total=9|cluster2=2|cluster3=7": 1.430139454773494,
+    "total=9|cluster2=3|cluster3=6": 1.4099681700978959,
+    "total=9|cluster2=4|cluster3=5": 1.3859244908605302,
+    "total=9|cluster2=5|cluster3=4": 1.3568495835576737,
+    "total=9|cluster2=6|cluster3=3": 1.3224148477826798
+  }
+}

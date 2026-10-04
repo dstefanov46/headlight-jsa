@@ -1,0 +1,8 @@
+[
+  "/home/stefanovaleksandar130/headlight-jsa/.venv/bin/python",
+  "experiments/run_headlight_v2_live.py",
+  "--run",
+  "experiments/configs/qualification/headlight-v2-emergency-disabled-gradual-ramp-seed-101-20261004.yaml",
+  "--output-dir",
+  "/home/stefanovaleksandar130/headlight-jsa/results/headlight-v2-live/emergency-disabled-gradual-ramp-c4-seed-101-20261004"
+]

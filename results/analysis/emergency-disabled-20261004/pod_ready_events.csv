@@ -1,0 +1,46 @@
+controller,cluster,service,pod,ready_seconds
+HeadLight-v2 emergency-disabled,cluster3,ts-auth,ts-auth-7f579464f5-chbm4,858.0
+HeadLight-v2 emergency-disabled,cluster3,ts-auth,ts-auth-7f579464f5-nlbhk,562.0
+HeadLight-v2 emergency-disabled,cluster3,ts-route,ts-route-67c8f8786-brsxx,383.0
+HeadLight-v2 emergency-disabled,cluster3,ts-route,ts-route-67c8f8786-bxqds,984.0
+HeadLight-v2 emergency-disabled,cluster3,ts-route,ts-route-67c8f8786-jdpmw,740.0
+HeadLight-v2 emergency-disabled,cluster3,ts-route,ts-route-67c8f8786-r4xn5,562.0
+HeadLight-v2 emergency-disabled,cluster3,ts-ticketinfo,ts-ticketinfo-655f46f6c5-5xttb,738.0
+HeadLight-v2 emergency-disabled,cluster3,ts-ticketinfo,ts-ticketinfo-655f46f6c5-qxggp,1105.0
+HeadLight-v2 emergency-disabled,cluster3,ts-travel,ts-travel-8c844df49-rchs5,925.0
+HeadLight-v2,cluster2,ts-auth,ts-auth-7f579464f5-bscc9,412.0
+HeadLight-v2,cluster2,ts-auth,ts-auth-7f579464f5-qw7fh,775.0
+HeadLight-v2,cluster2,ts-auth,ts-auth-7f579464f5-rx9h6,1008.0
+HeadLight-v2,cluster2,ts-route,ts-route-67c8f8786-58hdq,1011.0
+HeadLight-v2,cluster2,ts-route,ts-route-67c8f8786-kj2qf,836.0
+HeadLight-v2,cluster2,ts-travel,ts-travel-8c844df49-qdz2v,469.0
+HeadLight-v2,cluster3,ts-auth,ts-auth-7f579464f5-crcxm,593.0
+HeadLight-v2,cluster3,ts-auth,ts-auth-7f579464f5-g95b7,832.0
+HeadLight-v2,cluster3,ts-auth,ts-auth-7f579464f5-hf4zw,52.0
+HeadLight-v2,cluster3,ts-auth,ts-auth-7f579464f5-svmvx,1076.0
+HeadLight-v2,cluster3,ts-auth,ts-auth-7f579464f5-z98bf,413.0
+HeadLight-v2,cluster3,ts-route,ts-route-67c8f8786-zgq9m,834.0
+HeadLight-v2,cluster3,ts-ticketinfo,ts-ticketinfo-655f46f6c5-6746l,237.0
+HeadLight-v2,cluster3,ts-ticketinfo,ts-ticketinfo-655f46f6c5-wrp77,411.0
+HeadLight-v2,cluster3,ts-travel,ts-travel-8c844df49-wpjpd,1133.0
+HeadLight-v2,cluster3,ts-travel,ts-travel-8c844df49-x5bc4,474.0
+HPA,cluster2,ts-auth,ts-auth-7f579464f5-gltwf,357.0
+HPA,cluster2,ts-auth,ts-auth-7f579464f5-jcmpf,693.0
+HPA,cluster2,ts-route,ts-route-67c8f8786-dh8lc,781.0
+HPA,cluster2,ts-route,ts-route-67c8f8786-lcr6x,784.0
+HPA,cluster3,ts-auth,ts-auth-7f579464f5-m76g8,1062.0
+HPA,cluster3,ts-auth,ts-auth-7f579464f5-p4m7s,701.0
+HPA,cluster3,ts-auth,ts-auth-7f579464f5-zm2bg,379.0
+HPA,cluster3,ts-route,ts-route-67c8f8786-rs72r,799.0
+HPA,cluster3,ts-travel,ts-travel-8c844df49-k8vz9,859.0
+KEDA,cluster2,ts-auth,ts-auth-7f579464f5-bct2w,980.0
+KEDA,cluster2,ts-auth,ts-auth-7f579464f5-dl598,383.0
+KEDA,cluster2,ts-auth,ts-auth-7f579464f5-q7bks,679.0
+KEDA,cluster2,ts-route,ts-route-67c8f8786-7lmvw,858.0
+KEDA,cluster2,ts-route,ts-route-67c8f8786-phk5d,865.0
+KEDA,cluster3,ts-auth,ts-auth-7f579464f5-64tc8,707.0
+KEDA,cluster3,ts-auth,ts-auth-7f579464f5-vp26l,402.0
+KEDA,cluster3,ts-route,ts-route-67c8f8786-cwfmx,1067.0
+KEDA,cluster3,ts-route,ts-route-67c8f8786-l94lp,1062.0
+KEDA,cluster3,ts-route,ts-route-67c8f8786-sdn7t,858.0
+KEDA,cluster3,ts-travel,ts-travel-8c844df49-r6xlb,738.0

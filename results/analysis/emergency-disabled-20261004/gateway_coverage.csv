@@ -1,0 +1,5 @@
+controller,client_requests,gateway_requests,client_slow,gateway_slow
+HeadLight-v2 emergency-disabled,6466,6464,8,7
+HeadLight-v2,6250,6250,21,21
+HPA,6449,6449,8,8
+KEDA,6371,6371,15,15
