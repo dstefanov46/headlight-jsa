@@ -113,6 +113,79 @@ class PolicyV2Tests(unittest.TestCase):
             self.assertIn(placement["cluster3"], range(1, 9))
             self.assertEqual(sum(placement.values()), candidate.total_replicas)
 
+    def test_diagnostic_model_proposals_survive_emergencies_without_changing_memory(self) -> None:
+        policy = HeadlightPolicyV2(self.profile)
+        states = {node.name: self.state() for node in self.profile.nodes}
+        states["ts-auth"] = self.state(cpu=0.95)
+        score = self.scorer_for(lambda total: 0.8 if total == 2 else 0.01)
+        initial = copy.deepcopy(policy.memory)
+        proposals = policy.diagnose_interval(states, score)
+        self.assertEqual(policy.memory, initial)
+        self.assertEqual(proposals["ts-auth"].reason, "predictive-scale-out")
+        self.assertTrue(proposals["ts-route"].changed)
+        actual = policy.decide_interval(states, score)
+        self.assertEqual(next(d for d in actual if d.service == "ts-auth").action_origin, "reactive_emergency")
+        self.assertEqual(next(d for d in actual if d.service == "ts-route").reason, "emergency-priority")
+
+    def test_diagnostic_evaluation_preserves_hybrid_sequence_and_scale_in_memory(self) -> None:
+        baseline = HeadlightPolicyV2(self.profile)
+        observed = HeadlightPolicyV2(self.profile)
+        score = self.scorer_for(lambda total: 0.01 if total == 2 else 0.2)
+        for cpu in (0.2, 0.2, 0.95, 0.2, 0.2, 0.2):
+            states = {node.name: self.state(desired={"cluster2": 2, "cluster3": 1}, cpu=cpu) for node in self.profile.nodes}
+            observed.diagnose_interval(states, score)
+            self.assertEqual(observed.decide_interval(states, score), baseline.decide_interval(states, score))
+            self.assertEqual(observed.memory, baseline.memory)
+
+    def test_diagnostic_missing_inputs_and_failure_hold_without_touching_memory(self) -> None:
+        policy = HeadlightPolicyV2(self.profile)
+        states = {node.name: self.state(cpu=0.95, predictive_fresh=False) for node in self.profile.nodes}
+        def fail(_service, _candidates):
+            raise RuntimeError("fixture inference failure")
+        initial = copy.deepcopy(policy.memory)
+        stale = policy.diagnose_interval(states, fail)
+        self.assertEqual(stale["ts-auth"].reason, "predictive-input-stale")
+        states["ts-auth"] = self.state(cpu=0.95)
+        failed = policy.diagnose_interval(states, fail)
+        self.assertEqual(failed["ts-auth"].reason, "candidate-scorer-failed")
+        self.assertEqual(policy.memory, initial)
+
+    def test_emergency_disabled_bypasses_only_guard_and_preserves_predictive_serialization(self) -> None:
+        hybrid = HeadlightPolicyV2(self.profile)
+        ablated = HeadlightPolicyV2(self.profile, config=PolicyV2Config(reactive_emergency_enabled=False))
+        states = {node.name: self.state() for node in self.profile.nodes}
+        states["ts-auth"] = self.state(cpu=0.95)
+        score = self.scorer_for(lambda total: 0.8 if total == 2 else 0.01)
+        a, b = hybrid.decide_interval(states, score), ablated.decide_interval(states, score)
+        self.assertTrue(any(d.action_origin == "reactive_emergency" for d in a))
+        self.assertFalse(any(d.action_origin == "reactive_emergency" or d.reason == "emergency-priority" for d in b))
+        self.assertEqual(sum(d.changed for d in b), 1)
+        self.assertTrue(any(d.reason.startswith("serialized-behind:") for d in b))
+        self.assertEqual(ablated._reactive_triggers(states["ts-auth"]), ("cpu_utilization",))
+
+    def test_emergency_disabled_preserves_constraints_default_mode_and_nonemergency_sequences(self) -> None:
+        default = HeadlightPolicyV2(self.profile)
+        explicit = HeadlightPolicyV2(self.profile, config=PolicyV2Config(reactive_emergency_enabled=True))
+        ablated = HeadlightPolicyV2(self.profile, config=PolicyV2Config(reactive_emergency_enabled=False))
+        score = self.scorer_for(lambda total: 0.01 if total == 2 else 0.2)
+        cases = (
+            self.state(desired={"cluster2": 2, "cluster3": 1}),
+            self.state(desired={"cluster2": 2, "cluster3": 1}, recency=0),
+            self.state(predictive_fresh=False),
+            self.state(desired={"cluster2": 2, "cluster3": 1}, ready={"cluster2": 1, "cluster3": 1},
+                       pending={"cluster2": 1, "cluster3": 0}),
+            self.state(),
+        )
+        for state in (*cases, *cases):
+            states = {node.name: state for node in self.profile.nodes}
+            result = default.decide_interval(states, score)
+            self.assertEqual(result, explicit.decide_interval(states, score))
+            self.assertEqual(result, ablated.decide_interval(states, score))
+            self.assertEqual(default.memory, ablated.memory)
+        hot_pending = self.state(cpu=0.95, desired={"cluster2": 2, "cluster3": 1},
+                                 ready={"cluster2": 1, "cluster3": 1}, pending={"cluster2": 1, "cluster3": 0})
+        self.assertEqual(ablated.decide("ts-auth", hot_pending, score).reason, "pending-readiness")
+
     def test_boundary_constraints_and_candidate_cost_guard(self) -> None:
         self.assertEqual(estimate_candidate_enumeration_count(self.profile), 48)
         enumeration = enumerate_feasible_candidates(

@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from headlight.policy_v2 import PolicyV2Config
@@ -75,6 +76,11 @@ def parser() -> argparse.ArgumentParser:
         help="experimental policy revision appended to the frozen-config identity",
     )
     value.add_argument("--action-log", default=os.environ.get("HEADLIGHT_ACTION_LOG", "/artifacts/actions-v2.jsonl"))
+    value.add_argument("--diagnostic-dir", default=os.environ.get("HEADLIGHT_V2_DIAGNOSTIC_DIR"),
+                       help="enable decision diagnostics and exact replay tensors in this directory")
+    value.add_argument("--diagnostic-max-bytes", type=int,
+                       default=int(os.environ.get("HEADLIGHT_V2_DIAGNOSTIC_MAX_BYTES", 128 * 1024 * 1024)),
+                       help="combined diagnostic record/tensor storage cap")
     value.add_argument(
         "--metric-diagnostics",
         action="store_true",
@@ -82,6 +88,9 @@ def parser() -> argparse.ArgumentParser:
         help="emit per-feature Prometheus query and missingness diagnostics",
     )
     value.add_argument("--once", action="store_true")
+    value.add_argument("--disable-reactive-emergency", action="store_true",
+                       default=os.environ.get("HEADLIGHT_V2_DISABLE_REACTIVE_EMERGENCY") == "1",
+                       help="ablation: bypass only emergency overrides and their predictive suppression")
     value.add_argument(
         "--enable-actuation",
         action="store_true",
@@ -96,8 +105,9 @@ def main() -> int:
         raise SystemExit("--bundle, --service-profile, and --policy-config are required")
     policy, policy_hash = load_policy(args.policy_config)
     if args.policy_revision:
-        from dataclasses import replace
         policy = replace(policy, policy_id=f"{policy.policy_id}:{args.policy_revision}")
+    if args.disable_reactive_emergency:
+        policy = replace(policy, reactive_emergency_enabled=False, policy_id=f"{policy.policy_id}:emergency-disabled")
     if args.expected_policy_sha256 and policy_hash != args.expected_policy_sha256:
         raise ValueError("frozen policy SHA-256 differs from HEADLIGHT_V2_POLICY_SHA256")
     profile = load_service_profile(args.service_profile)
@@ -116,6 +126,8 @@ def main() -> int:
                              if args.prometheus_clusters else None),
         cpu_rate_window=args.cpu_rate_window,
         action_log=args.action_log,
+        diagnostic_dir=args.diagnostic_dir,
+        diagnostic_max_bytes=args.diagnostic_max_bytes,
     )
     if args.expected_bundle_id and runtime.bundle.bundle_id != args.expected_bundle_id:
         raise ValueError("loaded bundle ID differs from HEADLIGHT_V2_BUNDLE_ID")
@@ -131,6 +143,11 @@ def main() -> int:
         "cpu_rate_window": args.cpu_rate_window,
         "zero_error_rate_for_observed_traffic": True,
         "runtime_reload": False,
+        "effective_policy": asdict(policy),
+        "diagnostic_dir": args.diagnostic_dir,
+        "diagnostic_max_bytes": args.diagnostic_max_bytes,
+        "code_revision": os.environ.get("HEADLIGHT_CODE_REVISION", "unknown"),
+        "image_revision": os.environ.get("HEADLIGHT_IMAGE_REVISION", "unknown"),
     }, separators=(",", ":")), flush=True)
     if args.once:
         runtime.run_once()

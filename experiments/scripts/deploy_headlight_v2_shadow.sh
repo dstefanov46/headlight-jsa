@@ -109,6 +109,11 @@ if [[ -n "${HEADLIGHT_SEED:-}" ]]; then
 fi
 kubectl --context="$context" -n "$namespace" set env deployment/ai-module-v2 \
   HEADLIGHT_ACTION_HANDLER_URL="$actions_handler_url"
+for setting in HEADLIGHT_V2_DISABLE_REACTIVE_EMERGENCY HEADLIGHT_V2_DIAGNOSTIC_DIR HEADLIGHT_V2_DIAGNOSTIC_MAX_BYTES HEADLIGHT_CODE_REVISION HEADLIGHT_IMAGE_REVISION; do
+  if [[ -n "${!setting:-}" ]]; then
+    kubectl --context="$context" -n "$namespace" set env deployment/ai-module-v2 "$setting=${!setting}"
+  fi
+done
 kubectl --context="$context" -n "$namespace" rollout status deployment/ai-module-v2 --timeout=600s
 
 echo "HEADLIGHT_V2_DEPLOYED context=$context image=$image bundle_id=$bundle_id actuation=${HEADLIGHT_V2_ENABLE_ACTUATION:-0} action_handler_url=$actions_handler_url"

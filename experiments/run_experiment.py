@@ -614,6 +614,11 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path, seed: int | Non
         "HEADLIGHT_V2_METRIC_DIAGNOSTICS",
         "HEADLIGHT_V2_CPU_RATE_WINDOW",
         "HEADLIGHT_V2_POLICY_REVISION",
+        "HEADLIGHT_V2_DISABLE_REACTIVE_EMERGENCY",
+        "HEADLIGHT_V2_DIAGNOSTIC_DIR",
+        "HEADLIGHT_V2_DIAGNOSTIC_MAX_BYTES",
+        "HEADLIGHT_CODE_REVISION",
+        "HEADLIGHT_IMAGE_REVISION",
         "HEADLIGHT_POD_KUBECONFIG",
         "HEADLIGHT_PROMETHEUS_URL",
         "HEADLIGHT_ACTION_HANDLER_URL",
@@ -1229,6 +1234,25 @@ def collect_kubernetes_state(manifest: dict[str, Any], seed_dir: Path) -> None:
         ).stdout
         if file_logs:
             ai_logs = ai_logs + "\n" + file_logs
+    if controller == "headlight-v2" and os.environ.get("HEADLIGHT_V2_DIAGNOSTIC_DIR"):
+        pods = json.loads(run_cmd(
+            ["kubectl", "--context", controller_context, "-n", controller_namespace,
+             "get", "pods", "-l", "app=ai-module-v2", "-o", "json"],
+            seed_dir / "logs" / "diagnostic-pod-collection.log",
+        ).stdout)
+        running = [pod for pod in pods["items"] if pod.get("status", {}).get("phase") == "Running"
+                   and not pod["metadata"].get("deletionTimestamp")]
+        if len(running) != 1:
+            raise RuntimeError("exactly one running HeadLight v2 pod is required to archive diagnostics")
+        pod = running[0]
+        (seed_dir / "raw" / "controller_pod_provenance.json").write_text(json.dumps(pod, indent=2) + "\n")
+        run_cmd(
+            ["kubectl", "--context", controller_context, "-n", controller_namespace,
+             "cp", "-c", "ai-module-v2",
+             f"{pod['metadata']['name']}:{os.environ['HEADLIGHT_V2_DIAGNOSTIC_DIR']}",
+             str(seed_dir / "raw" / "diagnostics")],
+            seed_dir / "logs" / "diagnostic-artifact-collection.log",
+        )
     deployment_name = {
         "headlight": "ai-module",
         "headlight-v2": "ai-module-v2",

@@ -2,6 +2,8 @@
 .kube/
 .karmada/
 .karmada-*/
+# Endpoint-repair backups include Kubernetes credentials.
+results/**/headlight-*.config.before
 .cache/
 .config/
 

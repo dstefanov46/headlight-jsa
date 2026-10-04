@@ -6,6 +6,7 @@ research-v3 behavior and frozen configuration remain unchanged.
 
 from __future__ import annotations
 
+import copy
 import itertools
 import math
 from dataclasses import dataclass, field, replace
@@ -82,6 +83,7 @@ class PolicyV2Config:
     sla_latency_ms: float = 1000.0
     predictive_scale_out_step: int = 1
     reactive_scale_out_step: int = 1
+    reactive_emergency_enabled: bool = True
     reactive_pending_wait_seconds: int = 240
     scale_in_step: int = 1
     scale_in_sla_probability: float = 0.01
@@ -106,6 +108,8 @@ class PolicyV2Config:
     tuning_seeds: tuple[int, ...] = (401, 403, 407)
 
     def validate(self, profile: ServiceProfile) -> None:
+        if not isinstance(self.reactive_emergency_enabled, bool):
+            raise ValueError("reactive_emergency_enabled must be an explicit boolean")
         if not self.policy_id.strip():
             raise ValueError("Policy-v2 policy_id must be non-empty")
         nonnegative = {
@@ -690,6 +694,8 @@ class HeadlightPolicyV2:
         service_name: str,
         state: ServiceRuntimeStateV2,
         scorer: CandidateScorerV2 | None,
+        *,
+        evaluate_emergency: bool = True,
     ) -> PolicyV2Decision:
         node = self.profile.node(service_name)
         enumeration = enumerate_feasible_candidates(
@@ -716,7 +722,7 @@ class HeadlightPolicyV2:
             return self._decision(node, current, scored, hold, "absent-service")
 
         reactive_triggers = self._reactive_triggers(state)
-        if reactive_triggers:
+        if reactive_triggers and evaluate_emergency and self.config.reactive_emergency_enabled:
             memory.healthy_windows = 0
             predictions: dict[str, CandidatePredictionV2] = {}
             scored = self._score(enumeration, state, predictions)
@@ -885,6 +891,28 @@ class HeadlightPolicyV2:
         if decision.changed:
             self.memory[service_name].healthy_windows = 0
         return decision
+
+    def diagnose_interval(
+        self,
+        states: Mapping[str, ServiceRuntimeStateV2],
+        scorer: CandidateScorerV2 | None,
+        *,
+        initial_memory: Mapping[str, _PolicyV2Memory] | None = None,
+    ) -> dict[str, PolicyV2Decision]:
+        """Evaluate local model proposals on isolated memory, with no actuation.
+
+        This intentionally retains every proposal before interval serialization
+        or another service's emergency can suppress it. All predictive safety
+        constraints are evaluated by the same implementation as real control.
+        """
+        observer = copy.copy(self)
+        observer.memory = copy.deepcopy(initial_memory if initial_memory is not None else self.memory)
+        return {
+            node.name: observer._evaluate_service(
+                node.name, states[node.name], scorer, evaluate_emergency=False,
+            )
+            for node in self.profile.nodes
+        }
 
     @staticmethod
     def _replace_with_hold(decision: PolicyV2Decision, reason: str) -> PolicyV2Decision:

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
+import os
 import time
 from collections import deque
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
@@ -15,6 +18,7 @@ import requests
 import torch
 
 from .bundle_v2 import HeadlightV2Bundle, load_v2_checkpoint
+from .diagnostics_v2 import DiagnosticStore, action_lifecycle
 from .features import BASE_FEATURES, MetricSample, PrometheusMetricCollector
 from .models_v2 import build_headlight_v2_model
 from .observability import content_sha256
@@ -25,9 +29,11 @@ from .policy_v2 import (
     PolicyV2Config,
     PolicyV2Decision,
     PolicyV2Executor,
+    PolicyV2RecordContext,
     ReplicaPlacementCandidateV2,
     ServiceRuntimeStateV2,
     calibrated_predictions_from_model_output,
+    build_policy_v2_decision_record,
 )
 from .profile import ServiceProfile
 from .readiness import PendingAgeTracker
@@ -53,6 +59,8 @@ class HeadlightV2Runtime:
         shadow_mode: bool = True,
         action_log: str | Path | None = None,
         session: requests.Session | None = None,
+        diagnostic_dir: str | Path | None = None,
+        diagnostic_max_bytes: int = 128 * 1024 * 1024,
     ) -> None:
         if tuple(bundle.model_config["node_order"]) != profile.node_order:
             raise ValueError("runtime service-profile node order differs from the v2 bundle")
@@ -75,6 +83,16 @@ class HeadlightV2Runtime:
         self.seed = int(seed)
         self.shadow_mode = bool(shadow_mode)
         self.session = session or requests.Session()
+        self.diagnostics_enabled = diagnostic_dir is not None
+        self.diagnostic_store = None
+        self.diagnostic_storage_error = None
+        self.last_actuator_acceptance = None
+        self.last_actuator_outcome = None
+        if diagnostic_dir is not None:
+            try:
+                self.diagnostic_store = DiagnosticStore(diagnostic_dir, max_bytes=diagnostic_max_bytes)
+            except Exception as exc:
+                self.diagnostic_storage_error = f"{type(exc).__name__}: {exc}"
         self.lookback = int(bundle.model_config.get("lookback_steps", 24))
         self.interval = int(bundle.model_config["sampling_interval_seconds"])
         self.node_frames: deque[np.ndarray] = deque(maxlen=self.lookback)
@@ -103,6 +121,8 @@ class HeadlightV2Runtime:
         cpu_rate_window: str = "90s",
         action_log: str | Path | None = None,
         device: torch.device | None = None,
+        diagnostic_dir: str | Path | None = None,
+        diagnostic_max_bytes: int = 128 * 1024 * 1024,
     ) -> "HeadlightV2Runtime":
         if prometheus_clusters is None:
             raise ValueError(
@@ -150,6 +170,8 @@ class HeadlightV2Runtime:
             seed=seed,
             shadow_mode=shadow_mode,
             action_log=action_log,
+            diagnostic_dir=diagnostic_dir,
+            diagnostic_max_bytes=diagnostic_max_bytes,
         )
 
     def _states(
@@ -292,7 +314,7 @@ class HeadlightV2Runtime:
         self.node_frames.extend(np.asarray(node_window, dtype=np.float32))
         self.edge_frames.extend(np.asarray(edge_window, dtype=np.float32))
 
-    def _scorer(self, states: Mapping[str, ServiceRuntimeStateV2]) -> Callable[..., Mapping[str, CandidatePredictionV2]]:
+    def _scorer(self, states: Mapping[str, ServiceRuntimeStateV2], trace: dict | None = None) -> Callable[..., Mapping[str, CandidatePredictionV2]]:
         node_window = torch.tensor(np.stack(self.node_frames)[None], dtype=torch.float32, device=self.device)
         edge_window = torch.tensor(np.stack(self.edge_frames)[None], dtype=torch.float32, device=self.device)
         node_index = {name: i for i, name in enumerate(self.profile.node_order)}
@@ -347,6 +369,48 @@ class HeadlightV2Runtime:
                 "duration_ms": (time.perf_counter() - started) * 1000.0,
                 "bundle_id": self.bundle.bundle_id,
             }, separators=(",", ":")), flush=True)
+            if trace is not None:
+                # Diagnostic conversion/storage errors cannot change predictions
+                # already computed for the real policy.
+                try:
+                    entry = {
+                        "forecasts": {
+                            str(h): {"q50": float(output["demand_q50"][0, node_index[service_name], j]),
+                                     "q90": float(output["demand_q90"][0, node_index[service_name], j])}
+                            for j, h in enumerate(self.bundle.model_config["horizons_seconds"])
+                        },
+                        "duration_ms": (time.perf_counter() - started) * 1000,
+                        "candidate_ids": [c.candidate_id for c in candidates],
+                    }
+                    trace[service_name] = entry
+                    trace.setdefault("_forecasts_by_service", {
+                        name: {str(h): {"q50": float(output["demand_q50"][0, i, j]),
+                                       "q90": float(output["demand_q90"][0, i, j])}
+                               for j, h in enumerate(self.bundle.model_config["horizons_seconds"])}
+                        for i, name in enumerate(self.profile.node_order)
+                    })
+                    if self.diagnostic_store is None:
+                        raise OSError(self.diagnostic_storage_error or "diagnostic store unavailable")
+                    entry["replay"] = {
+                        "window": self.diagnostic_store.tensors({
+                            "node_window": node_window.detach().cpu().numpy(),
+                            "edge_window": edge_window.detach().cpu().numpy(),
+                        }),
+                        "candidates": self.diagnostic_store.tensors({
+                            "replicas": replicas, "placement": placement, "readiness": readiness,
+                        }),
+                        "outputs": self.diagnostic_store.tensors({
+                            "demand_q50": output["demand_q50"].detach().cpu().numpy(),
+                            "demand_q90": output["demand_q90"].detach().cpu().numpy(),
+                            **{
+                            name: value.detach().cpu().numpy()
+                            for name, value in output["candidate_performance"].items()
+                            if isinstance(value, torch.Tensor)
+                            },
+                        }),
+                    }
+                except Exception as exc:
+                    trace.setdefault(service_name, {})["capture_error"] = f"{type(exc).__name__}: {exc}"
             return predictions
 
         return score
@@ -375,14 +439,33 @@ class HeadlightV2Runtime:
         if not placements:
             return
         canonical = json.dumps(placements, sort_keys=True, separators=(",", ":"))
-        response = self.session.post(
-            self.action_handler_url,
-            json=placements,
-            headers={"Idempotency-Key": hashlib.sha256(canonical.encode()).hexdigest()},
-            timeout=5.0,
-        )
-        response.raise_for_status()
+        requested_at = time.time()
+        response = None
+        try:
+            response = self.session.post(
+                self.action_handler_url,
+                json=placements,
+                headers={"Idempotency-Key": hashlib.sha256(canonical.encode()).hexdigest()},
+                timeout=5.0,
+            )
+            response.raise_for_status()
+        except Exception as exc:
+            self.last_actuator_outcome = {
+                "requested_at": requested_at, "acknowledged_at": None,
+                "http_status": response.status_code if response is not None else None,
+                "acceptance": "rejected" if response is not None else "unknown",
+                "error_type": type(exc).__name__, "message": str(exc),
+                "idempotency_key": hashlib.sha256(canonical.encode()).hexdigest(),
+                "deployment_confirmed": False, "readiness_confirmed": False,
+            }
+            raise
         now = time.time()
+        self.last_actuator_acceptance = {
+            "requested_at": requested_at, "acknowledged_at": now,
+            "http_status": response.status_code, "idempotency_key": hashlib.sha256(canonical.encode()).hexdigest(),
+            "deployment_confirmed": False, "readiness_confirmed": False,
+        }
+        self.last_actuator_outcome = self.last_actuator_acceptance
         for decision in decisions:
             self.last_action_at[decision.service] = now
 
@@ -393,15 +476,66 @@ class HeadlightV2Runtime:
         timestamp: float | None = None,
     ) -> dict[str, Any]:
         if len(self.node_frames) != self.lookback:
+            if self.diagnostics_enabled:
+                recorded_at = float(timestamp if timestamp is not None else time.time())
+                for service, state in states.items():
+                    record = {
+                        "event": "HEADLIGHT_V2_DIAGNOSTIC", "schema_version": "headlight.diagnostics/v1",
+                        "model_status": "lookback-incomplete", "model_observations": len(self.node_frames),
+                        "required_observations": self.lookback,
+                        "decision": {"schema_version": "headlight.unavailable-model-decision/v1",
+                                     "run_id": self.run_id, "seed": self.seed, "timestamp": recorded_at,
+                                     "bundle_id": self.bundle.bundle_id, "service": service,
+                                     "observed_state": {name: getattr(state, name) for name in
+                                                        ("demand_rps", "cpu_utilization", "queue_depth", "p95_latency_ms", "error_rate")},
+                                     "masks": {"missing": sorted(state.missing_fields), "stale": sorted(state.stale_fields)},
+                                     "replicas_by_cluster": {"desired": dict(state.desired_replicas),
+                                                             "ready": dict(state.ready_replicas), "pending": dict(state.pending_replicas)},
+                                     "forecast_quantiles_by_horizon": {}, "candidates": []},
+                        "effective_policy": asdict(self.policy.config),
+                        "model_permitted_action": None, "final_action": None, "replay": None,
+                    }
+                    try:
+                        if self.diagnostic_store is None:
+                            raise OSError(self.diagnostic_storage_error or "diagnostic store unavailable")
+                        self.diagnostic_store.record(record)
+                    except Exception as exc:
+                        record["record_storage_error"] = f"{type(exc).__name__}: {exc}"
+                    print(json.dumps(record, separators=(",", ":")), flush=True)
             return {"ready": False, "observations": len(self.node_frames), "lookback": self.lookback}
         recorded: list[PolicyV2Decision] = []
+        trace = {} if self.diagnostics_enabled else None
+        initial_memory = copy.deepcopy(self.policy.memory) if self.diagnostics_enabled else None
+        score = self._scorer(states, trace) if self.diagnostics_enabled else self._scorer(states)
+        predictions_cache = {}
+        def cached_score(service, candidates):
+            key = (service, tuple(c.candidate_id for c in candidates))
+            if key not in predictions_cache:
+                try:
+                    predictions_cache[key] = score(service, candidates)
+                except Exception as exc:
+                    predictions_cache[key] = exc
+                    if trace is not None:
+                        trace.setdefault(service, {})["inference_error"] = f"{type(exc).__name__}: {exc}"
+            value = predictions_cache[key]
+            if isinstance(value, Exception):
+                raise value
+            return value
+        self.last_actuator_acceptance = None
+        self.last_actuator_outcome = None
         started = time.perf_counter()
-        result = self.executor.execute(
-            states,
-            self._scorer(states),
-            recorder=recorded.append,
-            actuator=self._actuate,
-        )
+        try:
+            result = self.executor.execute(
+                states,
+                cached_score if self.diagnostics_enabled else score,
+                recorder=recorded.append,
+                actuator=self._actuate,
+            )
+        except Exception:
+            if self.diagnostics_enabled:
+                self._emit_diagnostics(recorded, states, cached_score, initial_memory, trace,
+                                       float(timestamp if timestamp is not None else time.time()))
+            raise
         payload = {
             "event": "HEADLIGHT_V2_DECISION_INTERVAL",
             "timestamp": float(timestamp if timestamp is not None else time.time()),
@@ -449,7 +583,116 @@ class HeadlightV2Runtime:
                         "shadow_mode": self.shadow_mode,
                     }, sort_keys=True) + "\n")
         print(json.dumps(payload, separators=(",", ":")), flush=True)
+        if self.diagnostics_enabled:
+            self._emit_diagnostics(result.decisions, states, cached_score, initial_memory, trace, payload["timestamp"])
         return {"ready": True, **payload}
+
+    def _emit_diagnostics(self, decisions, states, cached_score, initial_memory, trace, timestamp):
+        diagnostic_started = time.perf_counter()
+        try:
+            proposals = self.policy.diagnose_interval(states, cached_score, initial_memory=initial_memory)
+            predictive = [p for p in proposals.values() if p.changed and p.action_origin == "model_predictive"]
+            winner = min(predictive, key=lambda p: (-p.objective_improvement, p.service)) if predictive else None
+            for final in decisions:
+                proposal = proposals[final.service]
+                interval_action = proposal if not proposal.changed or proposal is winner else self.policy._replace_with_hold(
+                    proposal, f"serialized-behind:{winner.service}")
+                self._record_diagnostic(final, proposals[final.service], states[final.service],
+                                        trace, timestamp, {
+                                            "candidate_id": interval_action.selected_candidate_id,
+                                            "placement": interval_action.desired_placement,
+                                            "reason": interval_action.reason, "changed": interval_action.changed,
+                                        })
+            print(json.dumps({"event": "HEADLIGHT_V2_DIAGNOSTIC_TIMING", "timestamp": timestamp,
+                              "duration_ms": (time.perf_counter() - diagnostic_started) * 1000}), flush=True)
+        except Exception as exc:
+            print(json.dumps({"event": "HEADLIGHT_V2_DIAGNOSTIC_ERROR", "timestamp": timestamp,
+                              "error_type": type(exc).__name__, "message": str(exc)}), flush=True)
+
+    def _record_diagnostic(self, final, proposal, state, trace, timestamp, model_interval_action=None):
+        entry = trace.get(final.service, {})
+        context = PolicyV2RecordContext(self.run_id, self.seed, content_sha256(self.bundle.feature_schema),
+                                        content_sha256(self.bundle.adjacency), proposal.controller_id, self.bundle.bundle_id)
+        # The strict record describes the constrained model proposal; the actual
+        # hybrid/ablation action and lifecycle are stated separately.
+        forecasts = entry.get("forecasts", {})
+        if proposal.reason == "fixed-service" and state.predictive_fresh:
+            forecasts = trace.get("_forecasts_by_service", {}).get(final.service, {})
+        if forecasts:
+            decision = build_policy_v2_decision_record(
+                proposal, state, context, timestamp=timestamp,
+                forecast_quantiles_by_horizon=forecasts,
+                action_timestamps=action_lifecycle(shadow=True, changed=False, accepted=None), shadow_mode=True,
+            )
+        else:
+            # The existing strict schema requires observed forecasts. Do not
+            # invent zero forecasts to satisfy it when prediction is unavailable.
+            decision = {
+                "schema_version": "headlight.unavailable-model-decision/v1",
+                "run_id": self.run_id, "seed": self.seed, "timestamp": timestamp,
+                "service": final.service, "forecast_quantiles_by_horizon": {},
+                "observed_state": {key: getattr(state, key) for key in
+                                   ("demand_rps", "cpu_utilization", "queue_depth", "p95_latency_ms", "error_rate")},
+                "masks": {"missing": sorted(state.missing_fields), "stale": sorted(state.stale_fields),
+                          "predictive_fresh": state.predictive_fresh},
+                "replicas_by_cluster": {"desired": dict(state.desired_replicas), "ready": dict(state.ready_replicas),
+                                        "pending": dict(state.pending_replicas)},
+                "candidates": [c.to_decision_candidate() for c in proposal.candidates],
+                "selection_reason": proposal.reason,
+                "bundle_id": self.bundle.bundle_id,
+            }
+        thresholds = {"cpu_utilization": self.policy.config.reactive_cpu_utilization,
+                      "queue_depth": self.policy.config.reactive_queue_depth,
+                      "p95_latency_ms": self.policy.config.reactive_latency_ms,
+                      "error_rate": self.policy.config.reactive_error_rate}
+        predicted = [c for c in proposal.candidates if c.prediction_available]
+        preferred = min(predicted, key=self.policy._selection_key).candidate.candidate_id if predicted else None
+        value = {
+            "schema_version": "headlight.diagnostics/v1", "event": "HEADLIGHT_V2_DIAGNOSTIC",
+            "decision": decision,
+            "model_status": "ok" if predicted and len(predicted) == len(proposal.candidates) else proposal.reason,
+            "input_status": "predictive-input-stale" if not state.predictive_fresh else
+                            "masked-inputs" if state.missing_fields or state.stale_fields else "fresh",
+            "model_preferred_candidate_id": preferred,
+            "model_permitted_action": {"candidate_id": proposal.selected_candidate_id, "placement": proposal.desired_placement,
+                                       "reason": proposal.reason, "changed": proposal.changed},
+            "model_interval_action": model_interval_action,
+            "final_action": {"candidate_id": final.selected_candidate_id, "placement": final.desired_placement,
+                             "reason": final.reason, "changed": final.changed, "action_origin": final.action_origin},
+            "local_override": final.action_origin == "reactive_emergency",
+            "interval_override": final.reason == "emergency-priority",
+            "reactive_triggers": [{"name": name, "threshold": thresholds[name], "observed": getattr(state, name)}
+                                  for name in self.policy._reactive_triggers(state)],
+            "cluster_observations": {"request_rate": dict(state.cluster_request_rate), "cpu_utilization": dict(state.cluster_cpu_utilization)},
+            "pending_age_seconds": dict(state.pending_age_seconds),
+            "forecast_units": "requests_per_second",
+            "normalization": {"node_feature_scales": self.bundle.feature_schema.get("node_feature_scales"),
+                              "edge_feature_scales": self.bundle.feature_schema.get("edge_feature_scales"),
+                              "demand_output_scale_rps": self.bundle.model_config.get("demand_output_scale_rps", 1.0),
+                              "forecast_values_already_scaled": True},
+            "total_objectives": {c.candidate.candidate_id: c.objective for c in proposal.candidates},
+            "effective_policy": asdict(self.policy.config),
+            "code_revision": os.environ.get("HEADLIGHT_CODE_REVISION", "unknown"),
+            "image_revision": os.environ.get("HEADLIGHT_IMAGE_REVISION", "unknown"),
+            "replay": entry.get("replay"), "capture_error": entry.get("capture_error", self.diagnostic_storage_error),
+            "inference_error": entry.get("inference_error"),
+            "model_inference_duration_ms": entry.get("duration_ms"),
+            "candidate_axes": {"candidate_ids": entry.get("candidate_ids"),
+                               "endpoint_names": self.bundle.model_config["endpoint_names"],
+                               "horizons_seconds": self.bundle.model_config["horizons_seconds"]},
+            "actuator": {"lifecycle": action_lifecycle(shadow=self.shadow_mode, changed=final.changed,
+                                                        accepted=self.last_actuator_outcome),
+                         "acceptance": self.last_actuator_acceptance if final.changed else None,
+                         "outcome": self.last_actuator_outcome if final.changed else None,
+                         "deployment_confirmed": False, "readiness_confirmed": False},
+        }
+        try:
+            if self.diagnostic_store is None:
+                raise OSError(self.diagnostic_storage_error or "diagnostic store unavailable")
+            self.diagnostic_store.record(value)
+        except Exception as exc:
+            value["record_storage_error"] = f"{type(exc).__name__}: {exc}"
+        print(json.dumps(value, separators=(",", ":")), flush=True)
 
     def run_once(self, timestamp: int | None = None) -> dict[str, Any]:
         sample = self.collector.collect(timestamp)

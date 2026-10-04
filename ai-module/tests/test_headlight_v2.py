@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
@@ -32,6 +34,8 @@ from headlight.models_v2 import (
 )
 from headlight.observability import content_sha256
 from headlight.profile import load_service_profile
+from headlight.policy_v2 import PolicyV2Config, ServiceRuntimeStateV2
+from headlight.runtime_v2 import HeadlightV2Runtime
 from headlight.training import seed_everything
 from headlight.training_v2 import (
     heldout_allocation_boundary_metrics,
@@ -534,6 +538,109 @@ class HeadlightV2ModelTests(unittest.TestCase):
             self.assertEqual(verified["decision_count"], len(profile.nodes))
             self.assertTrue(verified["shadow_mode"])
             self.assertFalse(verified["actuator_called"])
+
+    def test_diagnostics_score_emergencies_preserve_actions_and_store_replay_inputs(self) -> None:
+        # A real checked-in bundle is also exercised in deployment; this small
+        # fixture keeps the behavioral regression independent of local artifacts.
+        profile = load_service_profile(REPO_ROOT / "ai-module/configs/service_profiles/advanced-ticket.json")
+        config = model_config()
+        config.update(num_nodes=len(profile.nodes), node_order=list(profile.node_order),
+                      service_type_ids=[int(n.service_type == "database") for n in profile.nodes], lookback_steps=8)
+        graph = build_static_adjacency(profile.node_order, [])
+        schema = feature_schema()
+        model = build_model(config, graph, torch.device("cpu"))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            create_v2_bundle(root / "bundle", checkpoint_state=model.state_dict(), model_config=config,
+                             feature_schema=schema, adjacency=graph,
+                             calibration={"schema_version": "headlight.calibration/identity-v1", "calibrated": True},
+                             training_metadata=training_metadata(schema, graph))
+            def runtime(directory=None):
+                result = HeadlightV2Runtime.from_bundle(
+                    root / "bundle", runtime_profile=profile,
+                    prometheus_url="http://cluster2.invalid,http://cluster3.invalid",
+                    prometheus_clusters=("cluster2", "cluster3"), action_handler_url="http://actions.invalid",
+                    policy_config=PolicyV2Config(), run_id="diagnostics-regression", seed=401,
+                    diagnostic_dir=directory, device=torch.device("cpu"),
+                )
+                result.prime(np.zeros((8, 18, len(REQUIRED_NODE_FEATURES)), dtype=np.float32),
+                             np.zeros((8, 18, 18, len(REQUIRED_EDGE_FEATURES)), dtype=np.float32))
+                return result
+            baseline, observed = runtime(), runtime(root / "diagnostics")
+            placement = {"cluster2": 1, "cluster3": 1}
+            states = {
+                n.name: ServiceRuntimeStateV2(
+                    desired_replicas=placement, ready_replicas=placement,
+                    pending_replicas=dict.fromkeys(placement, 0), pending_age_seconds=dict.fromkeys(placement, 0.0),
+                    demand_rps=1.0, cpu_utilization=0.95 if n.name == "ts-auth" else 0.3,
+                    queue_depth=0.0, p95_latency_ms=100.0, error_rate=0.0,
+                    predictive_fresh=True, time_since_last_action_seconds=600,
+                    cluster_cpu_utilization={"cluster2": 0.95 if n.name == "ts-auth" else 0.3},
+                ) for n in profile.nodes
+            }
+            expected = baseline.infer_states(states, timestamp=1010)
+            actual = observed.infer_states(states, timestamp=1010)
+            self.assertEqual(actual["decisions"], expected["decisions"])
+            self.assertEqual(observed.policy.memory, baseline.policy.memory)
+            records = [json.loads(line) for line in (root / "diagnostics/decisions.jsonl").read_text().splitlines()]
+            self.assertEqual(len(records), len(profile.nodes))
+            auth = next(r for r in records if r["decision"]["service"] == "ts-auth")
+            self.assertEqual(auth["model_status"], "ok")
+            self.assertTrue(auth["decision"]["forecast_quantiles_by_horizon"])
+            self.assertTrue(all(c["prediction_available"] for c in auth["decision"]["candidates"]))
+            self.assertEqual(auth["final_action"]["action_origin"], "reactive_emergency")
+            self.assertEqual(auth["forecast_units"], "requests_per_second")
+            self.assertIn("total_objectives", auth)
+            with np.load(root / "diagnostics" / auth["replay"]["window"]["path"], allow_pickle=False) as saved:
+                np.testing.assert_array_equal(saved["node_window"], np.stack(observed.node_frames)[None])
+            with np.load(root / "diagnostics" / auth["replay"]["candidates"]["path"], allow_pickle=False) as saved:
+                self.assertEqual(saved["placement"].shape[1], len(auth["decision"]["candidates"]))
+            # Diagnostic I/O must not change actions, even when the cap is hit.
+            observed.diagnostic_store.max_bytes = observed.diagnostic_store.used_bytes
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                actual = observed.infer_states(states, timestamp=1025)
+            expected = baseline.infer_states(states, timestamp=1025)
+            self.assertEqual(actual["decisions"], expected["decisions"])
+            self.assertIn("record_storage_error", output.getvalue())
+            self.assertEqual(observed.policy.memory, baseline.policy.memory)
+            # A real forward hook injects a model failure; the reactive controller
+            # keeps operating and diagnostics explicitly label inference failure.
+            def fail(_module, _inputs):
+                raise RuntimeError("fixture inference unavailable")
+            baseline.model.register_forward_pre_hook(fail)
+            observed.model.register_forward_pre_hook(fail)
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                actual = observed.infer_states(states, timestamp=1040)
+            expected = baseline.infer_states(states, timestamp=1040)
+            self.assertEqual(actual["decisions"], expected["decisions"])
+            self.assertIn("fixture inference unavailable", output.getvalue())
+            self.assertEqual(observed.policy.memory, baseline.policy.memory)
+
+            # Network errors remain errors, but the interval and ambiguous
+            # actuator outcome must survive for diagnosis.
+            class FailedTransport:
+                def post(self, *_args, **_kwargs):
+                    raise TimeoutError("fixture actuator timeout")
+            observed.session = FailedTransport()
+            observed.executor.shadow_mode = False
+            observed.shadow_mode = False
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                with self.assertRaisesRegex(TimeoutError, "fixture actuator timeout"):
+                    observed.infer_states(states, timestamp=1055)
+            failed_records = [json.loads(line) for line in output.getvalue().splitlines()
+                              if '"event":"HEADLIGHT_V2_DIAGNOSTIC"' in line]
+            self.assertEqual(len(failed_records), len(profile.nodes))
+            failed_auth = next(r for r in failed_records if r["decision"]["service"] == "ts-auth")
+            self.assertEqual(failed_auth["actuator"]["lifecycle"]["status"], "failed")
+            self.assertFalse(failed_auth["actuator"]["deployment_confirmed"])
+            observed.node_frames.clear()
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                unready = observed.infer_states(states, timestamp=1070)
+            self.assertFalse(unready["ready"])
+            incomplete = [json.loads(line) for line in output.getvalue().splitlines()
+                          if '"event":"HEADLIGHT_V2_DIAGNOSTIC"' in line]
+            self.assertEqual(len(incomplete), len(profile.nodes))
+            self.assertTrue(all(r["model_status"] == "lookback-incomplete" for r in incomplete))
 
     def test_bundle_rejects_checkpoint_buffers_from_other_components(self) -> None:
         model = self._model()
