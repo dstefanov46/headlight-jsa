@@ -1,0 +1,15 @@
+{
+  "attempt": 1,
+  "cell": {
+    "controller": "hpa",
+    "seed": 102,
+    "workload": "gradual-ramp"
+  },
+  "inferred_from_existing_artifacts": true,
+  "output_dir": "results/headlight-v2-live/qualification-gradual-ramp-c4-seed-102-20261004/hpa",
+  "reason": "completed_valid_bundle",
+  "recorded_at": "2026-10-05T12:12:36Z",
+  "retry_allowed": false,
+  "schema_version": "headlight.campaign-cell-status/v1",
+  "status": "valid"
+}

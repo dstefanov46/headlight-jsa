@@ -1,0 +1,27 @@
+{
+  "attempt": 1,
+  "cell": {
+    "controller": "keda",
+    "seed": 103,
+    "workload": "diurnal"
+  },
+  "command": [
+    "/home/stefanovaleksandar130/headlight-jsa/.venv/bin/python",
+    "experiments/run_experiment.py",
+    "--run",
+    "experiments/configs/runs/keda-diurnal-multi-cluster-headlight.yaml",
+    "--seeds",
+    "103"
+  ],
+  "exit_code": 0,
+  "expected_trace_sha256": "ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2",
+  "finished_at": "2026-10-05T19:06:27Z",
+  "output_dir": "results/headlight-v2-live/qualification-diurnal-c4-seed-103-20261004/keda",
+  "reason": "completed_valid_bundle",
+  "retry_allowed": false,
+  "schema_version": "headlight.campaign-cell-status/v1",
+  "started_at": "2026-10-05T18:13:12Z",
+  "status": "valid",
+  "timed_out": false,
+  "timeout_seconds": 6480
+}

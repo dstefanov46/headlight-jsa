@@ -1,0 +1,27 @@
+{
+  "attempt": 1,
+  "cell": {
+    "controller": "headlight-v2",
+    "seed": 103,
+    "workload": "flash-crowd"
+  },
+  "command": [
+    "/home/stefanovaleksandar130/headlight-jsa/.venv/bin/python",
+    "experiments/run_headlight_v2_live.py",
+    "--run",
+    "experiments/configs/qualification/headlight-v2-emergency-disabled-flash-crowd-seed-103-20261004.yaml",
+    "--output-dir",
+    "results/headlight-v2-live/qualification-flash-crowd-c4-seed-103-20261004/headlight-v2"
+  ],
+  "exit_code": 0,
+  "expected_trace_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116",
+  "finished_at": "2026-10-05T19:39:52Z",
+  "output_dir": "results/headlight-v2-live/qualification-flash-crowd-c4-seed-103-20261004/headlight-v2",
+  "reason": "completed_valid_bundle",
+  "retry_allowed": false,
+  "schema_version": "headlight.campaign-cell-status/v1",
+  "started_at": "2026-10-05T19:06:27Z",
+  "status": "valid",
+  "timed_out": false,
+  "timeout_seconds": 5280
+}

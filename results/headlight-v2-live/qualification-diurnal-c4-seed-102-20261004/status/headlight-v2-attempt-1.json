@@ -1,0 +1,15 @@
+{
+  "attempt": 1,
+  "cell": {
+    "controller": "headlight-v2",
+    "seed": 102,
+    "workload": "diurnal"
+  },
+  "inferred_from_existing_artifacts": true,
+  "output_dir": "results/headlight-v2-live/qualification-diurnal-c4-seed-102-20261004/headlight-v2",
+  "reason": "completed_valid_bundle",
+  "recorded_at": "2026-10-05T12:12:36Z",
+  "retry_allowed": false,
+  "schema_version": "headlight.campaign-cell-status/v1",
+  "status": "valid"
+}
