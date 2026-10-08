@@ -14,7 +14,13 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from experiments.run_experiment import GATEWAY_PROTOCOL, apply_protocol_metadata, environment, run_one_seed  # noqa: E402
+from experiments.run_experiment import (  # noqa: E402
+    EVALUATION_SEEDS,
+    GATEWAY_PROTOCOL,
+    apply_protocol_metadata,
+    environment,
+    run_one_seed,
+)
 from experiments.validate_headlight_v2_live_configs import main as validate_configs  # noqa: E402
 from experiments.lib.config import write_yaml  # noqa: E402
 
@@ -41,8 +47,12 @@ def main() -> int:
     run_path = args.run if args.run.is_absolute() else REPO_ROOT / args.run
     live = load_yaml(run_path)
     spec = live["spec"]
-    if spec["seed"] != 101:
-        raise ValueError("v2 live validation is locked to seed 101")
+    seed = int(spec["seed"])
+    if seed not in EVALUATION_SEEDS:
+        raise ValueError(
+            f"v2 live validation seed {seed} is not one of the frozen evaluation seeds "
+            f"{list(EVALUATION_SEEDS)}"
+        )
     if args.shadow_only and GATEWAY_PROTOCOL is None:
         raise RuntimeError("--shadow-only requires HEADLIGHT_GATEWAY_PROTOCOL_PATH")
     legacy_output = (REPO_ROOT / spec["output_dir"]).resolve()
@@ -92,7 +102,7 @@ def main() -> int:
             "topology": topology,
             "workload": workload,
             "run": {
-                "seeds": [101],
+                "seeds": [seed],
                 "duration_seconds": int(spec["measurement_seconds"]),
                 "warmup_seconds": int(spec["warmup_seconds"]),
                 "sampling_interval_seconds": int(spec["sampling_interval_seconds"]),
@@ -132,7 +142,7 @@ def main() -> int:
     (output / "environment.json").write_text(
         json.dumps(environment(args.dry_run), indent=2) + "\n", encoding="utf-8"
     )
-    run_one_seed(manifest, output, 101, args.dry_run)
+    run_one_seed(manifest, output, seed, args.dry_run)
     try:
         display_output = output.relative_to(REPO_ROOT)
     except ValueError:
