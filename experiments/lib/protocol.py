@@ -163,7 +163,7 @@ def protocol_reference(protocol: dict[str, Any] | None = None) -> dict[str, str]
     return {
         "version": str(loaded["spec"]["version"]),
         "hash": str(loaded["metadata"]["protocol_hash"]),
-        "path": str(PROTOCOL_PATH.relative_to(REPO_ROOT)),
+        "path": PROTOCOL_PATH.relative_to(REPO_ROOT).as_posix(),
     }
 
 

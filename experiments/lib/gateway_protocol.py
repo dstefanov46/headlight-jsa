@@ -57,7 +57,7 @@ def gateway_protocol_from_env() -> dict[str, Any] | None:
         raise ValueError(f"gateway protocol base hash mismatch: {base_path}")
     payload["reference"] = {
         "version": spec["version"],
-        "path": str(path.relative_to(REPO_ROOT)),
+        "path": path.relative_to(REPO_ROOT).as_posix(),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "base_protocol_sha256": base_sha256,
     }

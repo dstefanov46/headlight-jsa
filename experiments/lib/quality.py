@@ -8,6 +8,7 @@ and artifact generation so those paths cannot disagree about valid evidence.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 from dataclasses import dataclass
@@ -347,6 +348,11 @@ def validate_bundle(seed_dir: Path, manifest: dict[str, Any], *, dry_run: bool =
             "raw/crps_after.json",
         ]
     gateway_reference = manifest["spec"]["run"].get("protocol", {}).get("gateway_protocol")
+    matched_source = manifest["spec"]["run"].get("matched_baseline_manifest")
+    if matched_source is not None:
+        required.append("raw/matched_baseline_comparison.json")
+        if not dry_run:
+            required.append("raw/matched_controller_runtime.json")
     if gateway_reference is not None:
         required.append("raw/gateway_protocol.json")
         if not dry_run:
@@ -358,6 +364,33 @@ def validate_bundle(seed_dir: Path, manifest: dict[str, Any], *, dry_run: bool =
         recorded = json.loads((seed_dir / "raw" / "gateway_protocol.json").read_text(encoding="utf-8"))
         if recorded.get("reference") != gateway_reference:
             raise BundleQualityError(seed_dir, [QualityIssue("gateway_protocol", "gateway protocol reference differs from the run manifest")])
+    if matched_source is not None:
+        try:
+            comparison = json.loads((seed_dir / "raw" / "matched_baseline_comparison.json").read_text(encoding="utf-8"))
+            consistent = (
+                comparison["schema_version"] == "headlight.matched-v1-comparison/v1"
+                and comparison["comparison_status"] == "matched_baseline_evidence_validated"
+                and comparison["baseline_source_manifest"] == matched_source
+                and comparison["gateway_protocol"] == gateway_reference
+                and comparison["capacity_users"] == 4
+                and comparison["workload"] == manifest["spec"]["workload"]["pattern"]
+                and f"seed-{comparison['seed']}" == seed_dir.name
+                and manifest["spec"]["controller"]["controller"] == "headlight"
+                and set(comparison["baselines"]) == {"hpa", "keda"}
+                and comparison["load_trace_sha256"] == hashlib.sha256((seed_dir / "raw" / "load_profile.csv").read_bytes()).hexdigest()
+            )
+        except (OSError, ValueError, KeyError, TypeError):
+            consistent = False
+        if not consistent:
+            raise BundleQualityError(seed_dir, [QualityIssue("matched_baseline_comparison", "matched comparison evidence differs from the run bundle")])
+        if not dry_run:
+            try:
+                runtime = json.loads((seed_dir / "raw" / "matched_controller_runtime.json").read_text(encoding="utf-8"))
+                active = runtime["active_actuation"] is True and runtime["shadow_mode"] == "0"
+            except (OSError, ValueError, KeyError, TypeError):
+                active = False
+            if not active:
+                raise BundleQualityError(seed_dir, [QualityIssue("matched_controller_runtime", "matched controller lacks active-actuation evidence")])
     if dry_run:
         return {"valid": True, "dry_run": True}
 
@@ -395,6 +428,18 @@ def _validate_bundle_telemetry(
 
     if finished_at - started_at < duration * 0.90:
         issues.append(QualityIssue("execution_duration", "runner measurement window is shorter than configured duration"))
+    if run.get("matched_baseline_manifest") is not None:
+        try:
+            locust_started = float(window["locust_started_at_unix"])
+            matching_timing = (
+                all(math.isfinite(value) for value in (locust_started, started_at, finished_at))
+                and started_at - locust_started == int(run["warmup_seconds"])
+                and finished_at - started_at == duration
+            )
+        except (KeyError, TypeError, ValueError):
+            matching_timing = False
+        if not matching_timing:
+            issues.append(QualityIssue("matched_timing", "matched comparison requires the full measurement duration and actual configured warmup"))
     prometheus = json.loads((seed_dir / "raw" / "prometheus_range_data.json").read_text(encoding="utf-8"))
     if not run.get("smoke_validation", False):
         issues.extend(prometheus_coverage_issues(prometheus, started_at, finished_at, interval))

@@ -26,6 +26,7 @@ from experiments.lib.capacity_contract import CapacityContractError, contract_pa
 from experiments.lib.config import REPO_ROOT, resolve_run, write_yaml
 from experiments.lib.freeze import validate_freeze_manifest
 from experiments.lib.gateway_protocol import gateway_protocol_from_env
+from experiments.lib.matched_comparison import validate_matched_baseline_pair
 from experiments.lib.metrics import compute_summary_metrics
 from experiments.lib.prometheus import export_queries
 from experiments.lib.protocol import (
@@ -193,19 +194,43 @@ def _is_primary_evaluation(manifest: dict[str, Any]) -> bool:
     )
 
 
-def prepare_capacity_contract(manifest: dict[str, Any], dry_run: bool, seed_dir: Path) -> dict[str, Any] | None:
+def prepare_capacity_contract(
+    manifest: dict[str, Any],
+    dry_run: bool,
+    seed_dir: Path,
+    *,
+    matched_baselines: bool = False,
+) -> dict[str, Any] | None:
     if not _is_primary_evaluation(manifest):
         return None
     if dry_run:
         return None
     path = trainticket_path()
     resource_profile = trainticket_resource_profile(path)
-    contract, warnings = validate_capacity_contract(
-        contract_path_from_env(),
-        expected_trainticket_path=path,
-        expected_resource_profile=resource_profile,
-        expected_gateway_protocol=GATEWAY_PROTOCOL["reference"] if GATEWAY_PROTOCOL is not None else None,
-    )
+    contract_path = contract_path_from_env()
+    expected_gateway = GATEWAY_PROTOCOL["reference"] if GATEWAY_PROTOCOL is not None else None
+    try:
+        contract, warnings = validate_capacity_contract(
+            contract_path,
+            expected_trainticket_path=path,
+            expected_resource_profile=resource_profile,
+            expected_gateway_protocol=expected_gateway,
+        )
+    except CapacityContractError:
+        if not matched_baselines or os.environ.get("HEADLIGHT_CAPACITY_CONTRACT"):
+            raise
+        # Keep the old frozen resource-bound check when paired, measured
+        # HPA/KEDA traces establish the same C=4 load through this gateway.
+        contract, warnings = validate_capacity_contract(
+            contract_path,
+            expected_trainticket_path=path,
+            expected_resource_profile=resource_profile,
+            expected_gateway_protocol=None,
+        )
+        if int(contract.get("selected_capacity", 0)) != 4:
+            raise CapacityContractError(
+                "matched HPA/KEDA baselines use C=4, but the retained capacity contract does not"
+            )
     configured = os.environ.get("HEADLIGHT_EVALUATION_CAPACITY")
     selected = str(int(contract["selected_capacity"]))
     if configured and configured != selected:
@@ -873,8 +898,7 @@ def verify_bundle_unchanged(manifest: dict[str, Any], seed_dir: Path) -> None:
     provenance_path.write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) -> None:
-    namespace = manifest["spec"]["topology"]["namespace"]
+def _locust_settings() -> tuple[str, str, str]:
     default_cluster = (
         GATEWAY_PROTOCOL["spec"]["load_generator_cluster"]
         if GATEWAY_PROTOCOL is not None
@@ -891,8 +915,6 @@ def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) 
         gateway_url = gateway_spec["gateway_url"]
     elif gateway_url:
         raise RuntimeError("gateway URL requires HEADLIGHT_GATEWAY_PROTOCOL_PATH")
-    image = os.environ.get("HEADLIGHT_LOCUST_IMAGE", "dstefanov46/locust-test:0.66.0")
-    spawn_rate = str(manifest["spec"]["workload"]["locust"]["spawn_rate"])
     path = trainticket_path()
     mode = os.environ.get(
         "HEADLIGHT_TRAINTICKET_LOCUST_MODE",
@@ -900,6 +922,39 @@ def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) 
     )
     if GATEWAY_PROTOCOL is not None and (path != "advanced-ticket" or mode != "advanced-ticket"):
         raise RuntimeError("gateway protocol requires the advanced-ticket workload and Locust mode")
+    return cluster, gateway_url, mode
+
+
+def validate_matched_runtime_settings() -> None:
+    if os.environ.get("HEADLIGHT_SHADOW_MODE", "0") not in {"", "0"}:
+        raise RuntimeError("matched v1 comparison requires active actuation, not shadow mode")
+    _locust_settings()
+
+
+def verify_matched_controller_active(manifest: dict[str, Any], seed_dir: Path) -> None:
+    deployment = kubectl_json(
+        ["-n", manifest["spec"]["topology"]["namespace"], "get", "deployment", "ai-module", "-o", "json"],
+        os.environ.get("HEADLIGHT_CONTROLLER_CONTEXT", "cluster3"),
+        seed_dir / "logs" / "controller-setup.log",
+    )
+    containers = deployment.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
+    container = next((item for item in containers if item.get("name") == "ai-module"), {})
+    shadow_setting = next((item for item in container.get("env", []) if item.get("name") == "HEADLIGHT_SHADOW_MODE"), {})
+    if shadow_setting.get("value") != "0" or "valueFrom" in shadow_setting:
+        raise RuntimeError("deployed Headlight-v1 controller is not explicitly configured for active actuation")
+    if int(deployment.get("spec", {}).get("replicas", 0)) < 1 or int(deployment.get("status", {}).get("availableReplicas", 0)) < 1:
+        raise RuntimeError("matched Headlight-v1 controller has no available replica")
+    (seed_dir / "raw" / "matched_controller_runtime.json").write_text(
+        json.dumps({"active_actuation": True, "shadow_mode": "0", "image": container.get("image"),
+                    "deployment": deployment.get("metadata", {})}, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) -> None:
+    namespace = manifest["spec"]["topology"]["namespace"]
+    cluster, gateway_url, mode = _locust_settings()
+    image = os.environ.get("HEADLIGHT_LOCUST_IMAGE", "dstefanov46/locust-test:0.66.0")
+    spawn_rate = str(manifest["spec"]["workload"]["locust"]["spawn_rate"])
     wait_timeout = os.environ.get("HEADLIGHT_LOCUST_WAIT_TIMEOUT", f"{duration_seconds + 900}s")
     log_path = seed_dir / "logs" / "locust.log"
     run_cmd(["kubectl", "--context", cluster, "-n", namespace, "delete", "job", "headlight-paper-locust", "--ignore-not-found"], log_path)
@@ -1439,7 +1494,13 @@ def write_ceiling_binding_diagnostic(
     (seed_dir / "raw" / "ceiling_binding.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
-def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run: bool) -> None:
+def run_one_seed(
+    manifest: dict[str, Any],
+    output_dir: Path,
+    seed: int,
+    dry_run: bool,
+    matched_baseline_manifest: Path | None = None,
+) -> None:
     run = manifest["spec"]["run"]
     topology = manifest["spec"]["topology"]
     workload = manifest["spec"]["workload"]
@@ -1472,17 +1533,77 @@ def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run:
             (seed_dir / relative).unlink(missing_ok=True)
 
     controller_name = manifest["spec"]["controller"]["controller"]
+    if matched_baseline_manifest is not None and (
+        controller_name != "headlight" or GATEWAY_PROTOCOL is None
+    ):
+        raise RuntimeError("matched v1 comparison requires Headlight-v1 and the shared gateway protocol")
+    if matched_baseline_manifest is not None:
+        validate_matched_runtime_settings()
     if not dry_run and controller_name in PRIMARY_CONTROLLERS and seed in EVALUATION_SEEDS:
         if GATEWAY_PROTOCOL is not None:
-            raise RuntimeError(
-                "research-v4-gateway is exploratory: evaluation seeds require a separately "
-                "qualified gateway capacity contract and freeze manifest"
-            )
-        validate_freeze_manifest()
+            if matched_baseline_manifest is None:
+                raise RuntimeError(
+                    "research-v4-gateway is exploratory: evaluation seeds require a separately "
+                    "qualified gateway capacity contract and freeze manifest, or explicit "
+                    "matched HPA/KEDA baseline evidence"
+                )
+            validate_freeze_manifest()
+            expected_bundle = (REPO_ROOT / "results/calibration/headlight-bundle").resolve()
+            configured_bundle = os.environ.get("HEADLIGHT_MODEL_BUNDLE_DIR")
+            if configured_bundle and Path(configured_bundle).resolve() != expected_bundle:
+                raise RuntimeError("matched v1 comparison requires the frozen Headlight-v1 model bundle")
+            expected_policy = DEFAULT_POLICY_CONFIG.resolve()
+            configured_policy = os.environ.get("HEADLIGHT_POLICY_CONFIG")
+            if configured_policy and Path(configured_policy).resolve() != expected_policy:
+                raise RuntimeError("matched v1 comparison requires the frozen v1 policy configuration")
+            if trainticket_path() != "advanced-ticket" or trainticket_resource_profile("advanced-ticket") != "capacity-vm":
+                raise RuntimeError("matched v1 comparison requires the advanced-ticket capacity-vm profile")
+        else:
+            validate_freeze_manifest()
+
+    if matched_baseline_manifest is not None and not dry_run and seed not in {101, 102, 103}:
+        raise RuntimeError("matched v1 comparison only supports evaluation seeds 101, 102, and 103")
 
     apply_protocol_metadata(manifest)
-    capacity_contract = prepare_capacity_contract(manifest, dry_run, seed_dir)
+    capacity_contract = prepare_capacity_contract(
+        manifest,
+        dry_run,
+        seed_dir,
+        matched_baselines=matched_baseline_manifest is not None,
+    )
     workload_hashes = _rendered_workload_hashes(manifest)
+    if matched_baseline_manifest is not None:
+        run_config = manifest["spec"]["run"]
+        capacity = int(capacity_contract["selected_capacity"]) if capacity_contract else 4
+        matched_comparison = validate_matched_baseline_pair(
+            matched_baseline_manifest,
+            controller=controller_name,
+            workload_pattern=str(workload["pattern"]),
+            seed=seed,
+            capacity=capacity,
+            workload=workload,
+            measurement_seconds=measurement_seconds,
+            warmup_seconds=warmup_seconds,
+            sampling_interval_seconds=interval,
+            sla=run_config["sla"],
+            gateway_reference=GATEWAY_PROTOCOL["reference"],
+            workload_manifest_hashes=workload_hashes,
+        )
+        contract_path = contract_path_from_env()
+        matched_comparison["capacity_contract"] = {
+            "path": str(contract_path),
+            "sha256": hashlib.sha256(contract_path.read_bytes()).hexdigest()
+            if capacity_contract is not None else None,
+            "gateway_protocol_matches": bool(
+                capacity_contract is not None
+                and capacity_contract.get("gateway_protocol") == GATEWAY_PROTOCOL["reference"]
+            ),
+            "topology": capacity_contract.get("topology") if capacity_contract is not None else None,
+        }
+        manifest["spec"]["run"]["matched_baseline_manifest"] = str(matched_baseline_manifest)
+        (seed_dir / "raw" / "matched_baseline_comparison.json").write_text(
+            json.dumps(matched_comparison, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
     topology_metadata = _resolved_topology(manifest, workload_hashes)
     (seed_dir / "raw" / "protocol.json").write_text(
         json.dumps({"protocol": protocol_reference(PROTOCOL), "spec": PROTOCOL["spec"]}, indent=2) + "\n",
@@ -1508,8 +1629,11 @@ def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run:
         interval,
         warmup_seconds=warmup_seconds,
         duration_seconds=measurement_seconds,
+        capacity_users=capacity if matched_baseline_manifest is not None else None,
     )
     write_shape_csv(seed_dir / "raw" / "load_profile.csv", points)
+    if matched_baseline_manifest is not None and file_sha256(seed_dir / "raw" / "load_profile.csv") != matched_comparison["load_trace_sha256"]:
+        raise RuntimeError("generated load trace differs from the validated matched baseline evidence")
     queries = export_queries(topology["namespace"], f"{interval}s")
     (seed_dir / "raw" / "prometheus_queries.json").write_text(
         json.dumps(queries, indent=2) + "\n",
@@ -1613,6 +1737,8 @@ def run_one_seed(manifest: dict[str, Any], output_dir: Path, seed: int, dry_run:
         mark_phase("readiness", "started_at_unix")
         try:
             install_controller(manifest, seed_dir, seed=seed)
+            if matched_baseline_manifest is not None:
+                verify_matched_controller_active(manifest, seed_dir)
         except Exception:
             stop_controller(manifest, seed_dir, check=False)
             raise
@@ -1765,6 +1891,11 @@ def main() -> int:
     parser.add_argument("--run", required=True, help="repository-relative ExperimentRun YAML")
     parser.add_argument("--seeds", default="all", help="all or comma-separated integer seeds")
     parser.add_argument("--dry-run", action="store_true", help="create bundle without touching Kubernetes")
+    parser.add_argument(
+        "--matched-baseline-manifest",
+        type=Path,
+        help="require matching HPA and KEDA evidence for a Headlight-v1 gateway evaluation",
+    )
     args = parser.parse_args()
 
     manifest = resolve_run(Path(args.run))
@@ -1773,6 +1904,26 @@ def main() -> int:
     output_dir_value = os.environ.get("HEADLIGHT_EXPERIMENT_OUTPUT_DIR", manifest["spec"]["run"]["output_dir"])
     output_dir_path = Path(output_dir_value)
     output_dir = output_dir_path if output_dir_path.is_absolute() else REPO_ROOT / output_dir_path
+    if args.matched_baseline_manifest is not None:
+        controller = manifest["spec"]["controller"]["controller"]
+        workload_pattern = manifest["spec"]["workload"]["pattern"]
+        if controller != "headlight":
+            raise ValueError("--matched-baseline-manifest is only supported for Headlight-v1")
+        if workload_pattern not in {"gradual-ramp", "flash-crowd", "diurnal"}:
+            raise ValueError("--matched-baseline-manifest requires a registered paper workload")
+        if not GATEWAY_PROTOCOL:
+            raise ValueError("--matched-baseline-manifest requires HEADLIGHT_GATEWAY_PROTOCOL_PATH")
+        validate_matched_runtime_settings()
+        if output_dir.exists() and any(output_dir.iterdir()):
+            raise ValueError("matched comparison output directory must be new and empty")
+        args.matched_baseline_manifest = args.matched_baseline_manifest.resolve()
+        if not args.matched_baseline_manifest.is_file():
+            raise FileNotFoundError(f"matched baseline source manifest is absent: {args.matched_baseline_manifest}")
+        if not seeds or any(seed not in {101, 102, 103} for seed in seeds):
+            raise ValueError("matched v1 comparison supports only evaluation seeds 101, 102, and 103")
+        if len(seeds) != len(set(seeds)):
+            raise ValueError("matched v1 comparison seed list must not contain duplicates")
+        manifest["spec"]["run"]["matched_baseline_manifest"] = str(args.matched_baseline_manifest)
     output_dir.mkdir(parents=True, exist_ok=True)
     for subdir in ["logs", "raw", "summaries", "figures"]:
         (output_dir / subdir).mkdir(exist_ok=True)
@@ -1784,7 +1935,7 @@ def main() -> int:
     write_yaml(output_dir / "manifest.yaml", manifest)
     (output_dir / "environment.json").write_text(json.dumps(environment(args.dry_run), indent=2) + "\n", encoding="utf-8")
     for seed in seeds:
-        run_one_seed(manifest, output_dir, seed, args.dry_run)
+        run_one_seed(manifest, output_dir, seed, args.dry_run, args.matched_baseline_manifest)
     try:
         display_output = output_dir.relative_to(REPO_ROOT)
     except ValueError:

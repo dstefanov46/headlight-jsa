@@ -45,8 +45,10 @@ def _resolve_users(value: Any, capacity: int) -> int:
     return int(value)
 
 
-def _resolved_locust(workload: dict[str, Any]) -> dict[str, Any]:
-    capacity = _capacity_users(workload)
+def _resolved_locust(workload: dict[str, Any], capacity_users: int | None = None) -> dict[str, Any]:
+    capacity = _capacity_users(workload) if capacity_users is None else int(capacity_users)
+    if capacity <= 0:
+        raise ValueError("workload capacity must be positive")
     locust = dict(workload["locust"])
     for key in (
         "start_users",
@@ -108,12 +110,13 @@ def generate_shape(
     sampling_interval_seconds: int,
     warmup_seconds: int = 0,
     duration_seconds: int | None = None,
+    capacity_users: int | None = None,
 ) -> list[ShapePoint]:
     pattern = workload["pattern"]
     duration = int(workload["duration_seconds"] if duration_seconds is None else duration_seconds)
     if duration <= 0:
         raise ValueError("workload duration must be positive")
-    locust = _resolved_locust(workload)
+    locust = _resolved_locust(workload, capacity_users)
     spawn_rate = int(locust["spawn_rate"])
     rng = random.Random(seed)
     points: list[ShapePoint] = []
