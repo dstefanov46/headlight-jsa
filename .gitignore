@@ -4,6 +4,7 @@
 .karmada-*/
 # Endpoint-repair backups include Kubernetes credentials.
 results/**/headlight-*.config.before
+results/**/campaign-env.sh
 .cache/
 .config/
 
