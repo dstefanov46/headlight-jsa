@@ -63,7 +63,13 @@ from experiments.scripts.render_hpa_autoscalers import hpa_max_replicas_for_clus
 from experiments.scripts.build_calibration_dataset import build_dataset
 from experiments.summarize_capacity_results import best_headlight, collect_rows, write_csv
 from experiments.write_mixed_score_artifacts import read_rows, score_rows, filter_rows, DEFAULT_WEIGHTS
-from experiments.run_experiment import _merge_prometheus_responses, _prometheus_pod_count_samples
+from experiments import run_experiment
+from experiments.run_experiment import (
+    _measurement_load_phases,
+    _merge_prometheus_responses,
+    _observation_tail_mode,
+    _prometheus_pod_count_samples,
+)
 from experiments.validate_configs import validate_all, validate_resolved_manifests
 
 sys.path.insert(0, str(REPO_ROOT / "ai-module" / "ai-module"))
@@ -79,6 +85,36 @@ except ModuleNotFoundError as exc:
 
 
 class ExperimentTests(unittest.TestCase):
+    def test_measurement_metadata_records_equal_multiphase_boundaries_and_steady_tail(self) -> None:
+        workload = {
+            "pattern": "multi-phase",
+            "continuation_mode": "hold_endpoint",
+            "phases": [
+                {"pattern": "gradual-ramp", "duration_seconds": 405},
+                {"pattern": "flash-crowd", "duration_seconds": 390},
+                {"pattern": "diurnal", "duration_seconds": 405},
+            ],
+        }
+
+        phases = _measurement_load_phases(workload, 1000)
+
+        self.assertEqual(phases[0]["started_at_unix"], 1000)
+        self.assertEqual(phases[1]["started_at_unix"], 1405)
+        self.assertEqual(phases[2]["started_at_unix"], 1795)
+        self.assertEqual(phases[2]["finished_at_unix"], 2200)
+        self.assertEqual(_observation_tail_mode(workload, 180), "hold_final_load")
+
+    def test_forecast_qualification_is_not_treated_as_a_primary_evaluation(self) -> None:
+        manifest = {
+            "spec": {
+                "controller": {"controller": "headlight"},
+                "workload": {"pattern": "gradual-ramp"},
+                "run": {"qualification_overrides": {"kind": "forecast-qualification"}},
+            }
+        }
+
+        self.assertFalse(run_experiment._is_primary_evaluation(manifest))
+
     def test_headlight_grid_has_exactly_48_unique_candidates(self) -> None:
         candidates = headlight_grid_candidates()
         self.assertEqual(len(candidates), 48)

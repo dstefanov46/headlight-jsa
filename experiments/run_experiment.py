@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import yaml
 
@@ -44,8 +44,12 @@ from experiments.lib.protocol import (
     tuning_seeds,
 )
 from experiments.lib.quality import performance_outcome, validate_bundle
+from experiments.lib.run_evidence import (
+    ControllerActionStream, GatewayWatch, RunEvidence, atomic_json,
+    collect_failed_attempt, merge_controller_actions, run_logged_process, stop_process,
+)
 from experiments.lib.static_plan import static_plan_path, validate_static_plan
-from experiments.lib.workloads import generate_shape, write_shape_csv
+from experiments.lib.workloads import generate_shape, workload_phase_windows, write_shape_csv
 from experiments.scripts.render_minimal_trainticket import render as render_trainticket
 
 
@@ -98,6 +102,7 @@ def protocol_metadata(manifest: dict[str, Any]) -> dict[str, Any]:
     timing = protocol_timing(PROTOCOL)
     warmup = int(run.get("warmup_seconds", workload.get("warmup_seconds", 0)))
     measurement = int(run["duration_seconds"])
+    observation_tail = int(run.get("diagnostic_observation_tail_seconds", 0))
     metadata = {
         "reference": protocol_reference(PROTOCOL),
         "primary_controllers": list(PRIMARY_CONTROLLERS),
@@ -111,7 +116,9 @@ def protocol_metadata(manifest: dict[str, Any]) -> dict[str, Any]:
         "warmup_seconds": warmup,
         "measurement_seconds": measurement,
         "cooldown_seconds_between_attempts": int(timing["cooldown_seconds"]),
-        "locust_run_seconds": warmup + measurement,
+        "diagnostic_observation_tail_seconds": observation_tail,
+        "observation_tail_mode": _observation_tail_mode(workload, observation_tail),
+        "locust_run_seconds": warmup + measurement + observation_tail,
         "capacity_normalization": {
             "base": "0.2C",
             "peak": "C",
@@ -139,11 +146,13 @@ def _rendered_workload_hashes(manifest: dict[str, Any]) -> dict[str, str]:
     path = trainticket_path()
     resource_profile = trainticket_resource_profile(path)
     namespace = topology["namespace"]
-    data_plane_docs = render_trainticket(path, namespace, resource_profile, include_policies=False)
-    karmada_docs = render_trainticket(path, namespace, resource_profile, include_policies=True)
+    mongo_storage = trainticket_mongo_storage()
+    data_plane_docs = render_trainticket(path, namespace, resource_profile, include_policies=False, mongo_storage=mongo_storage)
+    karmada_docs = render_trainticket(path, namespace, resource_profile, include_policies=True, mongo_storage=mongo_storage)
     return {
         "trainticket_path": path,
         "resource_profile": resource_profile,
+        "mongo_storage": mongo_storage,
         "namespace": namespace,
         "data_plane_no_policies_sha256": hashlib.sha256(
             yaml.safe_dump_all(data_plane_docs, sort_keys=True).encode("utf-8")
@@ -190,8 +199,29 @@ def _is_primary_evaluation(manifest: dict[str, Any]) -> bool:
     return (
         controller in PRIMARY_CONTROLLERS
         and workload in PRIMARY_WORKLOADS
-        and overrides.get("kind") not in {"capacity-pilot", "capacity-qualification"}
+        and overrides.get("kind") not in {"capacity-pilot", "capacity-qualification", "forecast-qualification"}
     )
+
+
+def _observation_tail_mode(workload: dict[str, Any], tail_seconds: int) -> str:
+    if tail_seconds <= 0:
+        return "disabled"
+    if workload.get("pattern") == "multi-phase" and workload.get("continuation_mode") == "hold_endpoint":
+        return "hold_final_load"
+    return "continue_workload"
+
+
+def _measurement_load_phases(
+    workload: dict[str, Any], measurement_started_at: int | float | None = None,
+) -> list[dict[str, Any]]:
+    if workload.get("pattern") != "multi-phase":
+        return []
+    windows = workload_phase_windows(workload.get("phases", []))
+    if measurement_started_at is not None:
+        for window in windows:
+            window["started_at_unix"] = measurement_started_at + window["start_offset_seconds"]
+            window["finished_at_unix"] = measurement_started_at + window["end_offset_seconds"]
+    return windows
 
 
 def prepare_capacity_contract(
@@ -255,6 +285,13 @@ def trainticket_resource_profile(path: str) -> str:
     )
 
 
+def trainticket_mongo_storage() -> str:
+    mode = os.environ.get("HEADLIGHT_TRAINTICKET_MONGO_STORAGE", "pod-emptydir")
+    if mode not in {"pod-emptydir", "image-defined"}:
+        raise ValueError(f"unsupported Mongo storage mode: {mode}")
+    return mode
+
+
 def tree_sha256(paths: list[Path]) -> str:
     digest = hashlib.sha256()
     for path in sorted(paths):
@@ -296,6 +333,7 @@ def environment(dry_run: bool) -> dict[str, Any]:
             cwd=REPO_ROOT,
             text=True,
             stderr=subprocess.DEVNULL,
+            timeout=30,
         ).strip()
     except Exception:
         commit = None
@@ -305,6 +343,7 @@ def environment(dry_run: bool) -> dict[str, Any]:
             ["kubectl", "config", "get-contexts", "-o", "name"],
             text=True,
             stderr=subprocess.DEVNULL,
+            timeout=30,
         ).splitlines()
     except Exception:
         contexts = []
@@ -313,6 +352,14 @@ def environment(dry_run: bool) -> dict[str, Any]:
         "repo_root": str(REPO_ROOT),
         "git_commit": commit,
         "source_tree_sha256": None if commit else tree_sha256(list((REPO_ROOT / "experiments").rglob("*"))),
+        "harness_sources_sha256": {
+            name: file_sha256(REPO_ROOT / name)
+            for name in ["experiments/run_experiment.py", "experiments/lib/run_evidence.py",
+                         "experiments/scripts/gateway_weights.py", "ai-module/ai_module_setup.sh",
+                         "ai-module/ai-module/headlight/runtime.py",
+                         "ai-module/ai-module/headlight/features.py",
+                         "ai-module/ai-module/headlight/diagnostics_v1.py"]
+        },
         "dry_run": dry_run,
         "required_contexts": REQUIRED_CONTEXTS,
         "available_contexts": contexts,
@@ -328,7 +375,7 @@ def environment(dry_run: bool) -> dict[str, Any]:
 
 
 def ensure_contexts() -> None:
-    contexts = subprocess.check_output(["kubectl", "config", "get-contexts", "-o", "name"], text=True).splitlines()
+    contexts = run_cmd(["kubectl", "config", "get-contexts", "-o", "name"]).stdout.splitlines()
     missing = [context for context in REQUIRED_CONTEXTS if context not in contexts]
     if missing:
         raise RuntimeError(f"missing kube contexts: {', '.join(missing)}")
@@ -356,50 +403,27 @@ def run_cmd(
     env: dict[str, str] | None = None,
     cwd: Path = REPO_ROOT,
     check: bool = True,
+    timeout: float | None = None,
+    health_check: Callable[[], None] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     merged_env = os.environ.copy()
     if env:
         merged_env.update(env)
-    if log_path:
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        with log_path.open("a", encoding="utf-8") as handle:
-            handle.write(f"$ {' '.join(args)}\n")
-            handle.flush()
-            try:
-                process = subprocess.Popen(
-                    args,
-                    cwd=cwd,
-                    text=True,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    env=merged_env,
-                    bufsize=1,
-                )
-            except Exception as exc:
-                handle.write(f"[exec error {exc}]\n")
-                raise
-            stdout_parts: list[str] = []
-            if process.stdout:
-                for chunk in process.stdout:
-                    stdout_parts.append(chunk)
-                    handle.write(chunk)
-                    handle.flush()
-            returncode = process.wait()
-            stdout = "".join(stdout_parts)
-            if stdout and not stdout.endswith("\n"):
-                handle.write("\n")
-            handle.write(f"[exit {returncode}]\n")
-            completed = subprocess.CompletedProcess(args, returncode, stdout=stdout)
-    else:
-        completed = subprocess.run(
-            args,
-            cwd=cwd,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            env=merged_env,
-            check=False,
-        )
+    if timeout is None:
+        timeout = float(os.environ.get("HEADLIGHT_API_COMMAND_TIMEOUT_SECONDS", "60")) if Path(args[0]).name == "kubectl" else 3600
+        # Long-lived Kubernetes waits retain their declared workload/readiness deadline.
+        for argument in args:
+            if argument.startswith("--timeout="):
+                value = argument.split("=", 1)[1]
+                multiplier = 60 if value.endswith("m") else 1
+                timeout = float(value.rstrip("sm")) * multiplier + 30
+    try:
+        completed = run_logged_process(args, log_path, env=merged_env, cwd=cwd,
+                                       timeout=timeout, health_check=health_check)
+    except subprocess.TimeoutExpired as exc:
+        if check:
+            raise RuntimeError(f"command timed out after {timeout:g}s: {' '.join(args)}") from exc
+        completed = subprocess.CompletedProcess(args, 124, stdout=exc.output or "")
     if check and completed.returncode != 0:
         raise RuntimeError(f"command failed ({completed.returncode}): {' '.join(args)}")
     return completed
@@ -592,6 +616,7 @@ def deploy_workload(manifest: dict[str, Any], seed_dir: Path) -> None:
             "HEADLIGHT_TRAINTICKET_NAMESPACE": topology["namespace"],
             "HEADLIGHT_TRAINTICKET_PATH": path,
             "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": resource_profile,
+            "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": trainticket_mongo_storage(),
             "HEADLIGHT_TRAINTICKET_DEPLOY_MODE": deploy_mode,
             "HEADLIGHT_TRAINTICKET_ACTIVE_CLUSTERS": " ".join(topology["active_clusters"]),
             "HEADLIGHT_MINIMAL_TRAINTICKET_MANIFEST": str(rendered),
@@ -624,7 +649,7 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path, seed: int | Non
         "HEADLIGHT_RENDERED_HPA_DIR": str((seed_dir / "raw" / "hpa").resolve()),
         "HEADLIGHT_STATIC_PLAN_FILE": os.environ.get("HEADLIGHT_STATIC_PLAN_FILE", str(static_plan_path())),
     }
-    if seed is not None and manifest["spec"]["controller"]["controller"] == "headlight-v2":
+    if seed is not None and manifest["spec"]["controller"]["controller"] in {"headlight", "headlight-v2"}:
         env["HEADLIGHT_RUN_ID"] = f"{manifest['metadata']['name']}__seed-{seed}"
         env["HEADLIGHT_SEED"] = str(seed)
     for key in (
@@ -642,6 +667,9 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path, seed: int | Non
         "HEADLIGHT_V2_DISABLE_REACTIVE_EMERGENCY",
         "HEADLIGHT_V2_DIAGNOSTIC_DIR",
         "HEADLIGHT_V2_DIAGNOSTIC_MAX_BYTES",
+        "HEADLIGHT_V1_DIAGNOSTIC_LOG",
+        "HEADLIGHT_V1_DIAGNOSTIC_MAX_BYTES",
+        "HEADLIGHT_V1_PROMETHEUS_CLUSTERS",
         "HEADLIGHT_CODE_REVISION",
         "HEADLIGHT_IMAGE_REVISION",
         "HEADLIGHT_POD_KUBECONFIG",
@@ -950,7 +978,8 @@ def verify_matched_controller_active(manifest: dict[str, Any], seed_dir: Path) -
     )
 
 
-def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) -> None:
+def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int,
+               health_check: Callable[[], None] | None = None) -> None:
     namespace = manifest["spec"]["topology"]["namespace"]
     cluster, gateway_url, mode = _locust_settings()
     image = os.environ.get("HEADLIGHT_LOCUST_IMAGE", "dstefanov46/locust-test:0.66.0")
@@ -1035,6 +1064,7 @@ def run_locust(manifest: dict[str, Any], seed_dir: Path, duration_seconds: int) 
         ["kubectl", "--context", cluster, "-n", namespace, "wait", "--for=condition=Complete", "job/headlight-paper-locust", f"--timeout={wait_timeout}"],
         log_path,
         check=False,
+        health_check=health_check,
     )
     pod = run_cmd(
         ["kubectl", "--context", cluster, "-n", namespace, "get", "pod", "-l", "job-name=headlight-paper-locust", "-o", "jsonpath={.items[0].metadata.name}"],
@@ -1289,6 +1319,25 @@ def collect_kubernetes_state(manifest: dict[str, Any], seed_dir: Path) -> None:
         ).stdout
         if file_logs:
             ai_logs = ai_logs + "\n" + file_logs
+    if controller == "headlight" and os.environ.get("HEADLIGHT_V1_DIAGNOSTIC_LOG"):
+        pods = json.loads(run_cmd(
+            ["kubectl", "--context", controller_context, "-n", controller_namespace,
+             "get", "pods", "-l", "app=ai-module", "-o", "json"],
+            seed_dir / "logs" / "v1-diagnostic-pod-collection.log",
+        ).stdout)
+        running = [pod for pod in pods["items"] if pod.get("status", {}).get("phase") == "Running"
+                   and not pod["metadata"].get("deletionTimestamp")]
+        if len(running) != 1:
+            raise RuntimeError("exactly one running v1 pod is required to archive diagnostics")
+        pod = running[0]
+        (seed_dir / "raw" / "controller_pod_provenance.json").write_text(json.dumps(pod, indent=2) + "\n")
+        run_cmd(
+            ["kubectl", "--context", controller_context, "-n", controller_namespace,
+             "cp", "-c", "ai-module",
+             f"{pod['metadata']['name']}:{os.environ['HEADLIGHT_V1_DIAGNOSTIC_LOG']}",
+             str(seed_dir / "raw" / "controller_diagnostics.jsonl")],
+            seed_dir / "logs" / "v1-diagnostic-artifact-collection.log",
+        )
     if controller == "headlight-v2" and os.environ.get("HEADLIGHT_V2_DIAGNOSTIC_DIR"):
         pods = json.loads(run_cmd(
             ["kubectl", "--context", controller_context, "-n", controller_namespace,
@@ -1332,7 +1381,7 @@ def collect_kubernetes_state(manifest: dict[str, Any], seed_dir: Path) -> None:
             seed_dir / "logs" / "controller-actions.log",
             check=False,
         ).stdout
-        (seed_dir / "raw" / CONTROLLER_ACTIONS_FILE).write_text(action_log, encoding="utf-8")
+        merge_controller_actions(seed_dir, collected_text=action_log)
         if controller in {"headlight", "headlight-v2", "lstm"}:
             bundle_metadata = run_cmd(
                 [
@@ -1494,12 +1543,13 @@ def write_ceiling_binding_diagnostic(
     (seed_dir / "raw" / "ceiling_binding.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
-def run_one_seed(
+def _execute_seed(
     manifest: dict[str, Any],
     output_dir: Path,
     seed: int,
     dry_run: bool,
     matched_baseline_manifest: Path | None = None,
+    evidence: RunEvidence | None = None,
 ) -> None:
     run = manifest["spec"]["run"]
     topology = manifest["spec"]["topology"]
@@ -1507,7 +1557,12 @@ def run_one_seed(
     interval = int(run.get("sampling_interval_seconds", workload.get("sampling_interval_seconds", 15)))
     warmup_seconds = int(run.get("warmup_seconds", workload.get("warmup_seconds", 0)))
     measurement_seconds = int(run["duration_seconds"])
-    locust_duration_seconds = warmup_seconds + measurement_seconds
+    diagnostic_observation_tail_seconds = run.get("diagnostic_observation_tail_seconds", 0)
+    if (isinstance(diagnostic_observation_tail_seconds, bool)
+            or not isinstance(diagnostic_observation_tail_seconds, int)
+            or diagnostic_observation_tail_seconds < 0):
+        raise ValueError("diagnostic_observation_tail_seconds must be a non-negative integer")
+    locust_duration_seconds = warmup_seconds + measurement_seconds + diagnostic_observation_tail_seconds
     cooldown_seconds = int(protocol_timing(PROTOCOL)["cooldown_seconds"])
     seed_dir = output_dir / f"seed-{seed}"
     for subdir in ["logs", "raw", "summaries", "figures"]:
@@ -1630,6 +1685,7 @@ def run_one_seed(
         warmup_seconds=warmup_seconds,
         duration_seconds=measurement_seconds,
         capacity_users=capacity if matched_baseline_manifest is not None else None,
+        continuation_seconds=diagnostic_observation_tail_seconds,
     )
     write_shape_csv(seed_dir / "raw" / "load_profile.csv", points)
     if matched_baseline_manifest is not None and file_sha256(seed_dir / "raw" / "load_profile.csv") != matched_comparison["load_trace_sha256"]:
@@ -1692,7 +1748,11 @@ def run_one_seed(
                     "warmup_seconds": warmup_seconds,
                     "measurement_seconds": measurement_seconds,
                     "cooldown_seconds": cooldown_seconds,
+                    "diagnostic_observation_tail_seconds": diagnostic_observation_tail_seconds,
+                    "observation_tail_mode": _observation_tail_mode(workload, diagnostic_observation_tail_seconds),
+                    "scored_prediction_window_seconds": measurement_seconds,
                     "locust_run_seconds": locust_duration_seconds,
+                    "load_phases": _measurement_load_phases(workload),
                 },
             },
             indent=2,
@@ -1711,6 +1771,10 @@ def run_one_seed(
                 "measurement_seconds": measurement_seconds,
                 "locust_run_seconds": locust_duration_seconds,
                 "cooldown_seconds": cooldown_seconds,
+                "diagnostic_observation_tail_seconds": diagnostic_observation_tail_seconds,
+                "observation_tail_mode": _observation_tail_mode(workload, diagnostic_observation_tail_seconds),
+                "scored_prediction_window_seconds": measurement_seconds,
+                "load_phases": _measurement_load_phases(workload),
             },
             indent=2,
         )
@@ -1721,15 +1785,20 @@ def run_one_seed(
         f"dry_run={dry_run} seed={seed} controller={manifest['spec']['controller']['controller']}\n",
         encoding="utf-8",
     )
-    write_seed_summary(seed_dir / "summaries" / "summary.csv", seed, manifest)
+    write_seed_summary(seed_dir / "summaries" / "summary.csv", seed, manifest,
+                       None if dry_run else {"technical_validity": "running", "performance_outcome": "not_measured"})
 
     if not dry_run:
         phases: dict[str, dict[str, int]] = {}
         def mark_phase(name: str, event: str) -> None:
             phases.setdefault(name, {})[event] = int(time.time())
+            if evidence:
+                evidence.phase(name, event)
 
+        mark_phase("preflight", "started_at_unix")
         validate_frozen_controller_bundle(manifest, seed_dir)
         ensure_contexts()
+        mark_phase("preflight", "finished_at_unix")
         mark_phase("reset_and_deployment", "started_at_unix")
         reset_state(manifest, seed_dir)
         deploy_workload(manifest, seed_dir)
@@ -1737,10 +1806,25 @@ def run_one_seed(
         mark_phase("readiness", "started_at_unix")
         try:
             install_controller(manifest, seed_dir, seed=seed)
+            if evidence and controller_name in {"headlight", "lstm"}:
+                context = os.environ.get("HEADLIGHT_CONTROLLER_CONTEXT", "cluster3")
+                controller_namespace = os.environ.get("HEADLIGHT_CONTROLLER_NAMESPACE", topology["namespace"])
+                selector = "app=ai-module" if controller_name == "headlight" else "app=lstm-autoscaler"
+                since = datetime.fromtimestamp(evidence.started_at, timezone.utc).isoformat()
+                evidence.action_stream = ControllerActionStream(seed_dir, [
+                    "kubectl", "--context", context, "-n", controller_namespace, "logs",
+                    "-l", selector, "--follow", "--prefix=true", "--timestamps=true", "--tail=-1",
+                    "--max-log-requests=5", "--since-time=" + since,
+                ])
+                evidence.action_stream.start()
             if matched_baseline_manifest is not None:
                 verify_matched_controller_active(manifest, seed_dir)
-        except Exception:
-            stop_controller(manifest, seed_dir, check=False)
+        except BaseException as exc:
+            if evidence:
+                record_run_failure(manifest, seed, evidence, exc)
+            cleanup_run_component(evidence, "controller_shutdown",
+                                  lambda: stop_controller(manifest, seed_dir, check=False),
+                                  suppress_errors=True)
             raise
         try:
             settle_seconds = int(os.environ.get("HEADLIGHT_PRE_MEASUREMENT_SETTLE_SECONDS", "15"))
@@ -1748,8 +1832,12 @@ def run_one_seed(
                 time.sleep(settle_seconds)
             mark_phase("readiness", "finished_at_unix")
             collect_workload_snapshot(manifest, seed_dir, "before")
-        except Exception:
-            stop_controller(manifest, seed_dir, check=False)
+        except BaseException as exc:
+            if evidence:
+                record_run_failure(manifest, seed, evidence, exc)
+            cleanup_run_component(evidence, "controller_shutdown",
+                                  lambda: stop_controller(manifest, seed_dir, check=False),
+                                  suppress_errors=True)
             raise
         try:
             if GATEWAY_PROTOCOL is not None:
@@ -1770,16 +1858,27 @@ def run_one_seed(
                         env=os.environ.copy(),
                         stdout=weight_log,
                         stderr=subprocess.STDOUT,
+                        start_new_session=os.name == "posix",
                     )
                     try:
                         locust_started_at = int(time.time())
-                        run_locust(manifest, seed_dir, locust_duration_seconds)
+                        if evidence:
+                            evidence.locust_context = _locust_settings()[0]
+                            evidence.begin_workload(locust_started_at)
+                        max_staleness = float(os.environ.get("HEADLIGHT_GATEWAY_MAX_STALENESS_SECONDS", "60"))
+                        watch = GatewayWatch(watcher, weight_log_path, max_staleness)
+                        def check_workload_health() -> None:
+                            if evidence:
+                                evidence.check_measurement_phase()
+                            watch.check()
+                        run_locust(manifest, seed_dir, locust_duration_seconds, health_check=check_workload_health)
                         locust_finished_at = int(time.time())
+                        if evidence:
+                            evidence.finish_workload(locust_finished_at)
                         watcher_early_exit = watcher.poll()
+                        watch.check()
                     finally:
-                        if watcher.poll() is None:
-                            watcher.terminate()
-                        watcher.wait(timeout=10)
+                        stop_process(watcher)
                 if watcher_early_exit is not None:
                     raise RuntimeError(f"gateway weight updater exited during workload: {watcher_early_exit}")
                 since_time = datetime.fromtimestamp(locust_started_at, timezone.utc).isoformat()
@@ -1793,18 +1892,50 @@ def run_one_seed(
                 (seed_dir / "raw" / "gateway_requests.log").write_text(gateway_logs.stdout, encoding="utf-8")
             else:
                 locust_started_at = int(time.time())
+                if evidence:
+                    evidence.locust_context = _locust_settings()[0]
+                    evidence.begin_workload(locust_started_at)
                 run_locust(manifest, seed_dir, locust_duration_seconds)
                 locust_finished_at = int(time.time())
+                if evidence:
+                    evidence.finish_workload(locust_finished_at)
             started_at = locust_started_at + warmup_seconds
             finished_at = min(locust_finished_at, started_at + measurement_seconds)
             phases["warmup"] = {"started_at_unix": locust_started_at, "finished_at_unix": started_at}
             phases["measurement"] = {"started_at_unix": started_at, "finished_at_unix": finished_at}
+            if evidence:
+                evidence.phases.update({"warmup": phases["warmup"], "measurement": phases["measurement"]})
+                atomic_json(seed_dir / "raw/phase_timestamps.json", evidence.phases)
+            if diagnostic_observation_tail_seconds:
+                tail_phase = {
+                    "started_at_unix": finished_at,
+                    "finished_at_unix": locust_finished_at,
+                    "mode": _observation_tail_mode(workload, diagnostic_observation_tail_seconds),
+                }
+                phases["diagnostic_observation_tail"] = tail_phase
+                if evidence:
+                    evidence.phases["diagnostic_observation_tail"] = tail_phase
+                    atomic_json(seed_dir / "raw/phase_timestamps.json", evidence.phases)
             collect_workload_snapshot(manifest, seed_dir, "after")
             collect_kubernetes_state(manifest, seed_dir)
         finally:
-            mark_phase("controller_shutdown", "started_at_unix")
-            stop_controller(manifest, seed_dir, check=sys.exc_info()[0] is None)
-            mark_phase("controller_shutdown", "finished_at_unix")
+            failure = sys.exc_info()[1]
+            if failure is not None and evidence:
+                record_run_failure(manifest, seed, evidence, failure)
+            try:
+                mark_phase("controller_shutdown", "started_at_unix")
+                cleanup_run_component(
+                    evidence, "controller_shutdown",
+                    lambda: stop_controller(manifest, seed_dir, check=failure is None),
+                    suppress_errors=failure is not None,
+                )
+                mark_phase("controller_shutdown", "finished_at_unix")
+            finally:
+                if evidence and evidence.action_stream:
+                    cleanup_run_component(
+                        evidence, "controller_stream", evidence.action_stream.stop,
+                        suppress_errors=failure is not None or sys.exc_info()[1] is not None,
+                    )
         mark_phase("cooldown", "started_at_unix")
         if cooldown_seconds:
             time.sleep(cooldown_seconds)
@@ -1821,6 +1952,12 @@ def run_one_seed(
                     "measurement_seconds": measurement_seconds,
                     "locust_run_seconds": locust_duration_seconds,
                     "cooldown_seconds": cooldown_seconds,
+                    "diagnostic_observation_tail_seconds": diagnostic_observation_tail_seconds,
+                    "observation_tail_mode": _observation_tail_mode(workload, diagnostic_observation_tail_seconds),
+                    "scored_prediction_window_end_unix": finished_at,
+                    "observation_tail_start_unix": finished_at if diagnostic_observation_tail_seconds else None,
+                    "observation_tail_end_unix": locust_finished_at if diagnostic_observation_tail_seconds else None,
+                    "load_phases": _measurement_load_phases(workload, started_at),
                 },
                 indent=2,
             )
@@ -1883,7 +2020,77 @@ def run_one_seed(
         write_seed_summary(seed_dir / "summaries" / "summary.csv", seed, manifest, metrics)
         mark_phase("collection_and_validation", "finished_at_unix")
         (seed_dir / "raw" / "phase_timestamps.json").write_text(json.dumps(phases, indent=2) + "\n", encoding="utf-8")
+    if evidence and evidence.action_stream:
+        cleanup_run_component(evidence, "controller_stream", evidence.action_stream.stop)
     validate_seed_bundle(seed_dir, dry_run, manifest)
+
+
+def cleanup_run_component(
+    evidence: RunEvidence | None, name: str, cleanup: Callable[[], None], *,
+    suppress_errors: bool = False,
+) -> None:
+    """Record cleanup errors without replacing an existing experiment failure."""
+    try:
+        cleanup()
+    except Exception as exc:
+        if evidence:
+            atomic_json(evidence.seed_dir / "raw" / ("cleanup-error-" + name + ".json"), {
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+        if not suppress_errors:
+            raise
+
+
+def record_run_failure(manifest: dict[str, Any], seed: int, evidence: RunEvidence, exc: BaseException) -> None:
+    if evidence.status.get("technical_validity") != "invalid":
+        evidence.fail(exc)
+    write_seed_summary(evidence.seed_dir / "summaries/summary.csv", seed, manifest, {
+        "technical_validity": "invalid", "performance_outcome": "not_measured",
+        "invalidity_reason": evidence.status["invalidity_reason"], "retry_allowed": False,
+    })
+    try:
+        queries = export_queries(manifest["spec"]["topology"]["namespace"],
+                                 f"{manifest['spec']['run'].get('sampling_interval_seconds', 15)}s")
+        collect_failed_attempt(manifest, evidence, queries)
+    except Exception as collection_error:
+        atomic_json(evidence.seed_dir / "raw/failure_collection_error.json", {
+            "error": f"{type(collection_error).__name__}: {collection_error}",
+        })
+
+
+def run_one_seed(
+    manifest: dict[str, Any], output_dir: Path, seed: int, dry_run: bool,
+    matched_baseline_manifest: Path | None = None,
+) -> None:
+    if dry_run:
+        _execute_seed(manifest, output_dir, seed, True, matched_baseline_manifest)
+        return
+    run = manifest["spec"]["run"]
+    evidence = RunEvidence(output_dir / f"seed-{seed}",
+                           int(run.get("warmup_seconds", manifest["spec"]["workload"].get("warmup_seconds", 0))),
+                           int(run["duration_seconds"]),
+                           int(run.get("diagnostic_observation_tail_seconds", 0)),
+                           observation_tail_mode=_observation_tail_mode(
+                               manifest["spec"]["workload"],
+                               int(run.get("diagnostic_observation_tail_seconds", 0)),
+                           ),
+                           load_phases=_measurement_load_phases(manifest["spec"]["workload"]))
+    try:
+        evidence.start_host_recording()
+        _execute_seed(manifest, output_dir, seed, False, matched_baseline_manifest, evidence)
+        if evidence.action_stream:
+            cleanup_run_component(evidence, "controller_stream", evidence.action_stream.stop)
+        evidence.complete()
+    except BaseException as exc:
+        record_run_failure(manifest, seed, evidence, exc)
+        raise
+    finally:
+        try:
+            if evidence.action_stream:
+                cleanup_run_component(evidence, "controller_stream", evidence.action_stream.stop,
+                                      suppress_errors=sys.exc_info()[1] is not None)
+        finally:
+            evidence.stop_host_recording()
 
 
 def main() -> int:

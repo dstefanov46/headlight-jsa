@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from contextlib import ExitStack
 import fcntl
 import hashlib
 import json
@@ -20,6 +21,7 @@ import urllib.request
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT))
 RUN_DATE = "20261004"
 SEEDS = (102, 103)
 WORKLOADS = ("gradual-ramp", "diurnal", "flash-crowd")
@@ -46,6 +48,11 @@ CANARY_EVIDENCE = (
 CAMPAIGN_STATE_DIR = (
     REPO_ROOT / "results/headlight-v2-live/qualification-seed102-103-20261004"
 )
+LEGACY_STATE_DIR = CAMPAIGN_STATE_DIR
+BASELINE_EXTENSION = False
+_memory_guard: subprocess.Popen[str] | None = None
+_memory_guard_dir: Path | None = None
+_extension_provenance: dict[str, Any] | None = None
 
 _active_process: subprocess.Popen[str] | None = None
 _received_signal: int | None = None
@@ -75,6 +82,8 @@ def sha256(path: Path) -> str:
 
 
 def campaign_dir(seed: int, workload: str) -> Path:
+    if BASELINE_EXTENSION:
+        return CAMPAIGN_STATE_DIR / "cells" / f"{workload}-seed-{seed}"
     return (
         REPO_ROOT
         / f"results/headlight-v2-live/qualification-{workload}-c4-seed-{seed}-{RUN_DATE}"
@@ -94,7 +103,10 @@ def relative(path: Path) -> str:
     return str(path.relative_to(REPO_ROOT))
 
 
-def summary_result(output: Path, seed: int, expected_trace: str) -> tuple[bool, str]:
+def summary_result(
+    output: Path, seed: int, expected_trace: str, *,
+    controller: str | None = None, workload: str | None = None,
+) -> tuple[bool, str]:
     summary = output / f"seed-{seed}/summaries/summary.csv"
     trace = output / f"seed-{seed}/raw/load_profile.csv"
     if not summary.is_file():
@@ -104,6 +116,10 @@ def summary_result(output: Path, seed: int, expected_trace: str) -> tuple[bool, 
             row = next(csv.DictReader(handle))
     except (OSError, StopIteration, csv.Error) as exc:
         return False, f"unreadable_summary:{type(exc).__name__}"
+    if (row.get("seed") != str(seed)
+            or (controller is not None and row.get("controller") != controller)
+            or (workload is not None and row.get("workload") != workload)):
+        return False, "summary_identity_mismatch"
     validity = row.get("technical_validity", "")
     outcome = row.get("performance_outcome", "")
     if validity != "valid" or outcome != "measured":
@@ -141,7 +157,7 @@ def attempt_is_valid(
 ) -> bool:
     path = status_path(seed, workload, controller, attempt)
     artifacts_valid, artifact_reason = summary_result(
-        output, seed, EXPECTED_TRACES[workload]
+        output, seed, EXPECTED_TRACES[workload], controller=controller, workload=workload,
     )
     if path.exists():
         try:
@@ -227,16 +243,24 @@ def next_attempt(seed: int, workload: str, controller: str) -> tuple[int, Path]:
 def validate_environment() -> None:
     expected_gateway = REPO_ROOT / "experiments/configs/gateway-protocols/research-v4-gateway.yaml"
     checks = {
-        "HEADLIGHT_V2_DISABLE_REACTIVE_EMERGENCY": "1",
         "HEADLIGHT_EVALUATION_CAPACITY": "4",
         "HEADLIGHT_GATEWAY_PROTOCOL_PATH": str(expected_gateway),
     }
+    if BASELINE_EXTENSION:
+        checks.update({
+            "HEADLIGHT_TRAINTICKET_PATH": "advanced-ticket",
+            "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": "capacity-vm",
+            "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined",
+        })
+    else:
+        checks["HEADLIGHT_V2_DISABLE_REACTIVE_EMERGENCY"] = "1"
     for name, expected in checks.items():
         if os.environ.get(name) != expected:
             raise RuntimeError(f"{name} must be {expected!r}")
-    if not CANARY_EVIDENCE.is_file() or CANARY_EVIDENCE.stat().st_size == 0:
-        raise RuntimeError(f"missing matching HeadLight v2 shadow evidence: {CANARY_EVIDENCE}")
-    os.environ["HEADLIGHT_V2_SHADOW_EVIDENCE"] = str(CANARY_EVIDENCE)
+    if not BASELINE_EXTENSION:
+        if not CANARY_EVIDENCE.is_file() or CANARY_EVIDENCE.stat().st_size == 0:
+            raise RuntimeError(f"missing matching HeadLight v2 shadow evidence: {CANARY_EVIDENCE}")
+        os.environ["HEADLIGHT_V2_SHADOW_EVIDENCE"] = str(CANARY_EVIDENCE)
     kubeconfig = os.environ.get("HEADLIGHT_KUBECONFIG") or os.environ.get("KUBECONFIG")
     if not kubeconfig:
         raise RuntimeError("HEADLIGHT_KUBECONFIG or KUBECONFIG must be set")
@@ -267,6 +291,8 @@ def stream_process(
     timeout_seconds: int,
 ) -> tuple[int, bool]:
     global _active_process
+    if resource_guard_failed():
+        raise RuntimeError("host resource guard aborted before cell launch")
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("a", encoding="utf-8") as log:
         log.write(f"started_at={utc_now()}\n$ {' '.join(command)}\n")
@@ -295,7 +321,21 @@ def stream_process(
         reader.start()
         timed_out = False
         try:
-            return_code = process.wait(timeout=timeout_seconds)
+            if BASELINE_EXTENSION:
+                deadline = time.monotonic() + timeout_seconds
+                while True:
+                    if resource_guard_failed():
+                        raise RuntimeError("host resource guard exited; stopping active cell")
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise subprocess.TimeoutExpired(command, timeout_seconds)
+                    try:
+                        return_code = process.wait(timeout=min(2, remaining))
+                        break
+                    except subprocess.TimeoutExpired:
+                        continue
+            else:
+                return_code = process.wait(timeout=timeout_seconds)
         except subprocess.TimeoutExpired:
             timed_out = True
             os.killpg(process.pid, signal.SIGTERM)
@@ -304,8 +344,18 @@ def stream_process(
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 return_code = process.wait(timeout=30)
+        except RuntimeError:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait(timeout=30)
+            return_code = 1
         finally:
             reader.join(timeout=10)
+            if process.stdout is not None:
+                process.stdout.close()
             _active_process = None
         log.write(
             f"finished_at={utc_now()} exit_code={return_code} timed_out={str(timed_out).lower()}\n"
@@ -729,7 +779,8 @@ def command_for_cell(
     seed: int, workload: str, controller: str, output: Path
 ) -> tuple[list[str], dict[str, str]]:
     environment = os.environ.copy()
-    python = str(REPO_ROOT / ".venv/bin/python")
+    python_path = REPO_ROOT / ".venv/bin/python"
+    python = str(python_path) if python_path.is_file() else sys.executable
     if controller == "headlight-v2":
         config = (
             f"experiments/configs/qualification/"
@@ -762,6 +813,10 @@ def command_for_cell(
 
 
 def classify_failure(log_path: Path, exit_code: int, timed_out: bool) -> str:
+    if BASELINE_EXTENSION and _memory_guard_dir is not None and (_memory_guard_dir / "ABORT").exists():
+        return "host_resource_guard_abort"
+    if resource_guard_failed():
+        return "host_resource_guard_failed"
     if _received_signal is not None:
         return f"campaign_interrupted:signal_{_received_signal}"
     if timed_out:
@@ -804,6 +859,8 @@ def run_cell(seed: int, workload: str, controller: str) -> tuple[bool, bool]:
         "timeout_seconds": timeout_seconds,
         "expected_trace_sha256": EXPECTED_TRACES[workload],
     }
+    if BASELINE_EXTENSION:
+        status["environment_provenance"] = _extension_provenance
     write_json(status_file, status)
     print(f"Running seed {seed}, {workload}, {controller}, attempt {attempt}", flush=True)
     exit_code, timed_out = stream_process(
@@ -812,8 +869,10 @@ def run_cell(seed: int, workload: str, controller: str) -> tuple[bool, bool]:
         log_path=cell_log,
         timeout_seconds=timeout_seconds,
     )
-    valid, validation_reason = summary_result(output, seed, EXPECTED_TRACES[workload])
-    if exit_code == 0 and valid:
+    valid, validation_reason = summary_result(
+        output, seed, EXPECTED_TRACES[workload], controller=controller, workload=workload,
+    )
+    if exit_code == 0 and valid and not resource_guard_failed():
         status.update(
             {
                 "status": "valid",
@@ -831,7 +890,8 @@ def run_cell(seed: int, workload: str, controller: str) -> tuple[bool, bool]:
         )
         return True, True
 
-    reason = validation_reason if exit_code == 0 else classify_failure(cell_log, exit_code, timed_out)
+    reason = (classify_failure(cell_log, exit_code, timed_out)
+              if exit_code != 0 or resource_guard_failed() else validation_reason)
     status.update(
         {
             "status": "invalid",
@@ -911,26 +971,189 @@ def campaign_summary(status: str, reason: str = "") -> dict[str, Any]:
     }
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--resume",
         action="store_true",
         help="skip valid cells and put retries in fresh numbered attempt directories",
     )
-    return parser.parse_args()
+    parser.add_argument("--baseline-extension", action="store_true",
+                        help="run only HPA/KEDA, seeds 104/105, against the retained C=4 protocol")
+    parser.add_argument("--campaign-dir", type=Path,
+                        help="fresh repository results directory; required for --baseline-extension")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="baseline extension only: generate and verify all twelve offline bundles")
+    args = parser.parse_args(argv)
+    if (args.campaign_dir is not None or args.dry_run) and not args.baseline_extension:
+        parser.error("--campaign-dir and --dry-run require --baseline-extension")
+    if args.baseline_extension and args.campaign_dir is None:
+        parser.error("--baseline-extension requires --campaign-dir")
+    return args
+
+
+def configure_campaign(args: argparse.Namespace) -> None:
+    global BASELINE_EXTENSION, SEEDS, CONTROLLERS, CAMPAIGN_STATE_DIR
+    if not args.baseline_extension:
+        return
+    root = validate_extension_root(args.campaign_dir)
+    BASELINE_EXTENSION = True
+    SEEDS = (104, 105)
+    CONTROLLERS = ("hpa", "keda")
+    CAMPAIGN_STATE_DIR = root
+
+
+def validate_extension_root(path: Path) -> Path:
+    root = path.resolve()
+    if not root.is_relative_to(REPO_ROOT / "results") or root == REPO_ROOT / "results":
+        raise ValueError("campaign directory must be a subdirectory of repository results")
+    if any(root.is_relative_to(REPO_ROOT / "results" / name)
+           for name in ("headlight-v2-live", "socc26", "capacity-qualification")):
+        raise ValueError("refusing to use a historical results directory")
+    return root
+
+
+def extension_plan(dry_run: bool) -> dict[str, Any]:
+    global _extension_provenance
+    from experiments.lib.baseline_extension import audit_baselines, baseline_environment
+
+    # Explicitly replace stale experimental overrides; retain OS/tool settings.
+    configured = baseline_environment(CAMPAIGN_STATE_DIR)
+    for key in list(os.environ):
+        if key.startswith("HEADLIGHT_") and key not in configured:
+            del os.environ[key]
+    os.environ.update(configured)
+    audit = audit_baselines()
+    _extension_provenance = None
+    if not dry_run:
+        provenance = json.loads((CAMPAIGN_STATE_DIR / "environment-provenance.json").read_text())
+        snapshot = REPO_ROOT / provenance["snapshot_path"]
+        if json.loads(snapshot.read_text()) != provenance or provenance["environment"] != configured:
+            raise ValueError("prepared environment differs; regenerate campaign environment")
+        _extension_provenance = {"path": relative(snapshot), "sha256": sha256(snapshot)}
+    cells = []
+    for seed in SEEDS:
+        for workload in WORKLOADS:
+            for controller in CONTROLLERS:
+                output = (CAMPAIGN_STATE_DIR / "dry-run" / f"{workload}-seed-{seed}" / controller
+                          if dry_run else attempt_dir(seed, workload, controller, 1))
+                command, _ = command_for_cell(seed, workload, controller, output)
+                cells.append({"seed": seed, "workload": workload, "controller": controller,
+                              "output_dir": relative(output), "command": command,
+                              "expected_trace_sha256": EXPECTED_TRACES[workload]})
+    return {"schema_version": "headlight.baseline-extension-plan/v1", "cells": cells,
+            "minimum_runtime_seconds": 4 * sum(MEASUREMENT_SECONDS.values()) + 12 * (WARMUP_SECONDS + 60),
+            "baseline_audit": audit, "environment_provenance": _extension_provenance, "dry_run": dry_run}
+
+
+def dry_run_extension(plan: dict[str, Any]) -> int:
+    for cell in plan["cells"]:
+        output = REPO_ROOT / cell["output_dir"]
+        if output.exists():
+            raise RuntimeError(f"refusing to overwrite dry-run bundle: {output}")
+        _, environment = command_for_cell(cell["seed"], cell["workload"], cell["controller"], output)
+        result = subprocess.run([*cell["command"], "--dry-run"], cwd=REPO_ROOT, env=environment, check=False)
+        if result.returncode:
+            return result.returncode
+        actual = sha256(output / f"seed-{cell['seed']}" / "raw/load_profile.csv")
+        if actual != cell["expected_trace_sha256"]:
+            raise RuntimeError(f"dry-run trace mismatch: {cell}")
+    print("DRY_RUN_COMPLETE 12 HPA/KEDA bundles; no live experiment started", flush=True)
+    return 0
+
+
+def start_memory_guard(stack: ExitStack) -> None:
+    """Reuse the qualified host guard; stop it when this launcher exits."""
+    global _memory_guard, _memory_guard_dir
+    _memory_guard_dir = CAMPAIGN_STATE_DIR / "guards" / str(time.time_ns())
+    _memory_guard_dir.mkdir(parents=True)
+    log = stack.enter_context((_memory_guard_dir / "guard.log").open("w"))
+    python_path = REPO_ROOT / ".venv/bin/python"
+    _memory_guard = subprocess.Popen([
+        str(python_path) if python_path.is_file() else sys.executable,
+        "experiments/scripts/qualification_memory_guard.py",
+        "--output-dir", str(_memory_guard_dir), "--mem-limit-gib", "6",
+        "--mem-grace-seconds", "30", "--tmp-limit-gib", "2", "--interval-seconds", "2",
+    ], cwd=REPO_ROOT, stdout=log, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+
+    def stop_guard() -> None:
+        if _memory_guard is not None and _memory_guard.poll() is None:
+            (_memory_guard_dir / "monitor-stop").touch()
+            try:
+                # ABORT precedes Docker discovery/stop. Keep testbed locks until
+                # that bounded shutdown completes, including its child process.
+                _memory_guard.wait(timeout=90 if (_memory_guard_dir / "ABORT").exists() else 15)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(_memory_guard.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                try:
+                    _memory_guard.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(_memory_guard.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    _memory_guard.wait(timeout=15)
+        if _memory_guard is not None:
+            # Reap the guard above, then stop any descendant surviving its exit.
+            try:
+                os.killpg(_memory_guard.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+    stack.callback(stop_guard)
+    deadline = time.monotonic() + 10
+    while not (_memory_guard_dir / "memory-guard-config.json").exists():
+        if _memory_guard.poll() is not None or time.monotonic() >= deadline:
+            raise RuntimeError("host resource guard failed to start")
+        time.sleep(0.1)
+
+
+def resource_guard_failed() -> bool:
+    return BASELINE_EXTENSION and (
+        (_memory_guard_dir is not None and (_memory_guard_dir / "ABORT").exists())
+        or (_memory_guard is not None and _memory_guard.poll() is not None)
+    )
 
 
 def main() -> int:
     args = parse_args()
-    validate_environment()
+    configure_campaign(args)
+    plan = extension_plan(args.dry_run) if BASELINE_EXTENSION else None
+    if not args.dry_run:
+        validate_environment()
     CAMPAIGN_STATE_DIR.mkdir(parents=True, exist_ok=True)
     lock_path = CAMPAIGN_STATE_DIR / "campaign.lock"
-    with lock_path.open("w", encoding="utf-8") as lock:
+    with ExitStack() as stack:
+        lock = stack.enter_context(lock_path.open("w", encoding="utf-8"))
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if BASELINE_EXTENSION and not args.dry_run:
+                # Hold the original launcher's lock too: both campaigns share a testbed.
+                LEGACY_STATE_DIR.mkdir(parents=True, exist_ok=True)
+                shared = stack.enter_context((LEGACY_STATE_DIR / "campaign.lock").open("a", encoding="utf-8"))
+                fcntl.flock(shared, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise RuntimeError("another seed 102/103 campaign process holds the campaign lock") from exc
+            raise RuntimeError("another campaign process holds the testbed lock") from exc
+
+        def record_failure(exc_type: Any, exc: BaseException | None, traceback: Any) -> bool:
+            if exc is not None:
+                status = "interrupted" if isinstance(exc, CampaignInterrupted) else "failed"
+                summary = ({"status": status, "reason": str(exc), "dry_run": True}
+                           if args.dry_run else campaign_summary(status, f"{type(exc).__name__}: {exc}"))
+                write_json(CAMPAIGN_STATE_DIR / ("dry-run-status.json" if args.dry_run else "campaign-status.json"), summary)
+            return False
+
+        # Runs while our locks are held. A launcher denied a lock writes nothing.
+        stack.push(record_failure)
+
+        if plan is not None:
+            plan_path = CAMPAIGN_STATE_DIR / ("campaign-plan.json" if args.dry_run else f"launch-plan-{time.time_ns()}.json")
+            write_json(plan_path, plan)
+        if args.dry_run:
+            return dry_run_extension(plan)
 
         existing = [
             output
@@ -945,6 +1168,8 @@ def main() -> int:
         for seed in SEEDS:
             for workload in WORKLOADS:
                 for controller in CONTROLLERS:
+                    if resource_guard_failed():
+                        raise RuntimeError("host resource guard aborted between cells")
                     valid_attempt(seed, workload, controller)
 
         incomplete_existing = any(
@@ -954,7 +1179,7 @@ def main() -> int:
             for workload in WORKLOADS
             for controller in CONTROLLERS
         )
-        initial_cleanup = cleanup_after_failure() if incomplete_existing and args.resume else []
+        initial_cleanup = cleanup_after_failure() if BASELINE_EXTENSION or (incomplete_existing and args.resume) else []
         initial_recovery = recovery_gate()
         write_json(
             CAMPAIGN_STATE_DIR / "initial-recovery.json",
@@ -974,6 +1199,9 @@ def main() -> int:
             campaign_summary("running"),
         )
 
+        if BASELINE_EXTENSION:
+            start_memory_guard(stack)
+
         invalid_seen = False
         for seed in SEEDS:
             for workload in WORKLOADS:
@@ -986,6 +1214,8 @@ def main() -> int:
                             flush=True,
                         )
                         continue
+                    if resource_guard_failed():
+                        raise RuntimeError("host resource guard aborted between cells")
                     valid, recovered = run_cell(seed, workload, controller)
                     invalid_seen = invalid_seen or not valid
                     write_json(
@@ -994,6 +1224,10 @@ def main() -> int:
                     )
                     if _received_signal is not None:
                         raise CampaignInterrupted(f"received signal {_received_signal}")
+                    if BASELINE_EXTENSION and not valid:
+                        summary = campaign_summary("incomplete", "technical failure; inspect evidence before --resume")
+                        write_json(CAMPAIGN_STATE_DIR / "campaign-status.json", summary)
+                        return 1
                     if not recovered:
                         summary = campaign_summary(
                             "blocked",
@@ -1003,6 +1237,8 @@ def main() -> int:
                         return 2
                 verify_controller_group(seed, workload)
 
+        if resource_guard_failed():
+            raise RuntimeError("host resource guard aborted before campaign completion")
         summary = campaign_summary("incomplete" if invalid_seen else "complete")
         if invalid_seen:
             summary["reason"] = "one or more attempts were invalid; rerun with --resume"
@@ -1010,7 +1246,7 @@ def main() -> int:
             summary["status"] = "complete"
             summary["reason"] = ""
             write_json(CAMPAIGN_STATE_DIR / "campaign-status.json", summary)
-            print("CAMPAIGN_COMPLETE all 18 seed-102/103 cells are valid", flush=True)
+            print(f"CAMPAIGN_COMPLETE all {summary['expected_cell_count']} cells are valid", flush=True)
             return 0
         write_json(CAMPAIGN_STATE_DIR / "campaign-status.json", summary)
         print(
@@ -1027,13 +1263,8 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except CampaignInterrupted as exc:
-        summary = campaign_summary("interrupted", str(exc))
-        write_json(CAMPAIGN_STATE_DIR / "campaign-status.json", summary)
         print(f"CAMPAIGN_INTERRUPTED {exc}", file=sys.stderr, flush=True)
         raise SystemExit(130)
     except Exception as exc:
-        CAMPAIGN_STATE_DIR.mkdir(parents=True, exist_ok=True)
-        summary = campaign_summary("failed", f"{type(exc).__name__}: {exc}")
-        write_json(CAMPAIGN_STATE_DIR / "campaign-status.json", summary)
         print(f"CAMPAIGN_FAILED {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
         raise SystemExit(1)

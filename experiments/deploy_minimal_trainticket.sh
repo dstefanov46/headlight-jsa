@@ -17,6 +17,7 @@ fi
 rendered="${HEADLIGHT_MINIMAL_TRAINTICKET_MANIFEST:-$repo_root/experiments/testbed/trainticket-minimal/rendered-${path}.yaml}"
 allow_unready=" ${HEADLIGHT_WORKLOAD_ALLOW_UNREADY_DEPLOYMENTS:-} "
 seed_only="${HEADLIGHT_TRAINTICKET_SEED_ONLY:-0}"
+mongo_storage="${HEADLIGHT_TRAINTICKET_MONGO_STORAGE:-pod-emptydir}"
 
 export KUBECONFIG="$kubeconfig"
 
@@ -25,6 +26,7 @@ render_args=(
   --namespace "$namespace"
   --path "$path"
   --resource-profile "$resource_profile"
+  --mongo-storage "$mongo_storage"
   --output "$rendered"
 )
 if [[ "$deploy_mode" = "single-cluster" ]]; then

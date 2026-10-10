@@ -40,6 +40,22 @@ Matched dry-runs explicitly generate C=4 profiles even if no capacity environmen
 
 If the VM has a separate gateway-qualified capacity contract, set `HEADLIGHT_CAPACITY_CONTRACT` to it and the runner checks its gateway reference. If it does not, the matched path checks the retained C=4 contract plus the exact completed HPA/KEDA traces at C=4. The output records `gateway_protocol_matches: false` in that case, so the inherited contract is not represented as a gateway-specific capacity qualification.
 
+## Live failure evidence
+
+The runner records `raw/attempt_status.json` and an append-only `raw/attempt_events.jsonl` for live attempts. Phases and workload boundaries are saved while the attempt runs. An exception or interruption marks the attempt `invalid`; an incomplete live attempt is never labeled `dry_run`. `valid` is recorded only after bundle validation.
+
+`environment.json` records hashes of the runner, evidence helper and gateway updater sources alongside the Git commit, so local harness edits are identifiable in later investigations.
+
+Headlight v1 writes proposals to `/artifacts/proposals.jsonl` before actuation and outcomes to `/artifacts/actions.jsonl` after actuation. Both are flushed to stdout for continuous host recording. The runner retains `raw/controller_proposals_live.jsonl`, `raw/controller_actions_live.jsonl`, and `logs/controller-stream.log`, reconnecting after stream exits. Final action collection merges with the host copy without replacing it with an empty API response. Proposals remain separate from outcomes so unconfirmed intentions do not count as applied actions. This recording requires a rebuilt controller image containing the updated runtime.
+
+The runner samples host available memory, shared memory, swap, memory pressure and filesystem space every five seconds into `raw/host_resources.jsonl`. These are diagnostics; they do not change the model, policy, C=4 or replica bounds.
+
+During the workload, gateway updater exit or stale updates terminate the wait and invalidate the attempt. Failure collection collects independent host/kernel, Kubernetes and controller/gateway/Actions Handler diagnostics concurrently within a shared budget. Partial requests are saved before requesting Locust deletion. Available Prometheus data is retained before controller shutdown. `raw/failure_collection.json` distinguishes collected, failed and skipped stages. Cleanup errors are recorded separately and preserve the original failure. Missing API access may prevent additional collection; already streamed host records remain available.
+
+Deadlines are configurable: `HEADLIGHT_API_COMMAND_TIMEOUT_SECONDS` defaults to 60, `HEADLIGHT_GATEWAY_MAX_STALENESS_SECONDS` to 60, `HEADLIGHT_FAILURE_COLLECTION_TIMEOUT_SECONDS` to 30, and the controller's `HEADLIGHT_STATE_READ_TIMEOUT_SECONDS` to 15. Explicit Kubernetes wait timeouts retain their planned workload/readiness duration. A failed cleanup request is recorded and may require operator cleanup after API recovery.
+
+If any member's deployment query times out, fails or returns malformed JSON, the shared v1/LSTM runtime holds scaling decisions using the existing absent-service guard. An unavailable member is not treated as a known zero-replica placement. Healthy-state policy behavior and replica bounds remain unchanged.
+
 ## Local verification, 2026-10-09
 
 The audit used isolated test dependencies and a temporary copy with the repository's original LF bytes. Windows checkout conversion otherwise changes frozen protocol hashes. No frozen files in the working checkout were normalized, and no Kubernetes operations or measured experiments were started.
