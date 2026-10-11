@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import subprocess
 import time
 from collections import deque
@@ -43,29 +44,40 @@ class KubectlStateReader:
         placements = {node.name: dict.fromkeys(profile.cluster_limits, 0) for node in profile.nodes}
         ready = {node.name: dict.fromkeys(profile.cluster_limits, 0) for node in profile.nodes}
         exists = {node.name: False for node in profile.nodes}
+        state_complete = True
         for cluster in profile.cluster_limits:
-            result = self.command_runner(
-                [
-                    "kubectl",
-                    "--context",
-                    cluster,
-                    "-n",
-                    self.namespace,
-                    "get",
-                    "deployments",
-                    "-o",
-                    "json",
-                ],
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=False,
-            )
+            try:
+                result = self.command_runner(
+                    [
+                        "kubectl",
+                        "--context",
+                        cluster,
+                        "-n",
+                        self.namespace,
+                        "get",
+                        "deployments",
+                        "-o",
+                        "json",
+                    ],
+                    text=True,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    check=False,
+                    timeout=float(os.environ.get("HEADLIGHT_STATE_READ_TIMEOUT_SECONDS", "15")),
+                )
+            except subprocess.TimeoutExpired:
+                state_complete = False
+                print("HEADLIGHT_STATE_READ_ERROR " + json.dumps({
+                    "timestamp": time.time(), "cluster": cluster, "error": "deployment query timed out",
+                }), flush=True)
+                continue
             if result.returncode != 0:
+                state_complete = False
                 continue
             try:
                 payload = json.loads(result.stdout)
             except json.JSONDecodeError:
+                state_complete = False
                 continue
             for deployment in payload.get("items", []):
                 name = str(deployment.get("metadata", {}).get("name", ""))
@@ -82,7 +94,9 @@ class KubectlStateReader:
                 current_cpu_utilization=None,
                 predictive_fresh=False,
                 reactive_fresh=False,
-                exists=exists[node.name],
+                # Missing member state is unknown, not a zero-replica placement.
+                # The existing absent-service guard suppresses actuation.
+                exists=exists[node.name] and state_complete,
             )
             for node in profile.nodes
         }

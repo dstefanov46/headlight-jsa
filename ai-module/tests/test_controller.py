@@ -4,6 +4,7 @@ import json
 import io
 import sys
 import tempfile
+import subprocess
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -44,7 +45,7 @@ from headlight.policy import (
     largest_remainder_split,
 )
 from headlight.profile import load_service_profile
-from headlight.runtime import ControllerRuntime
+from headlight.runtime import ControllerRuntime, KubectlStateReader
 from headlight.training import seed_everything
 
 
@@ -68,6 +69,33 @@ class _Session:
 
 
 class ControllerTests(unittest.TestCase):
+    def test_partial_member_timeout_holds_instead_of_proposing_from_partial_state(self) -> None:
+        from dataclasses import replace
+        def partial(args, **kwargs):
+            if "cluster3" in args:
+                raise subprocess.TimeoutExpired(args, 15)
+            return subprocess.CompletedProcess(args, 0, stdout=json.dumps({"items": [{
+                "metadata": {"name": "ts-auth"}, "spec": {"replicas": 2}, "status": {"readyReplicas": 2},
+            }]}))
+        reader = KubectlStateReader("trainticket", command_runner=partial)
+        with redirect_stdout(io.StringIO()):
+            state = reader.read(self.advanced)["ts-auth"]
+        state = replace(state, reactive_fresh=True, current_cpu_utilization=0.95)
+        policy = ForecastPlacementPolicy(self.advanced, self._capacity())
+        decision = policy.decide("ts-auth", None, state, now=123)
+        self.assertEqual(decision.desired_placements, {"cluster2": 2, "cluster3": 0})
+
+    def test_state_reader_timeout_does_not_treat_missing_state_as_ready(self) -> None:
+        def unavailable(args, **kwargs):
+            raise subprocess.TimeoutExpired(args, 15)
+        reader = KubectlStateReader("trainticket", command_runner=unavailable)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            states = reader.read(self.advanced)
+        self.assertTrue(all(not state.exists for state in states.values()))
+        self.assertTrue(all(sum(state.ready_replicas.values()) == 0 for state in states.values()))
+        self.assertIn("HEADLIGHT_STATE_READ_ERROR", output.getvalue())
+
     def setUp(self) -> None:
         self.advanced = load_service_profile(PROFILE_DIR / "advanced-ticket.json")
 
