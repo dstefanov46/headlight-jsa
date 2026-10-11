@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run and resume the seed 102/103 three-controller qualification campaign."""
+"""Run and resume C=4 campaigns and controller-specific seed-104/105 extensions."""
 
 from __future__ import annotations
 
@@ -50,6 +50,7 @@ CAMPAIGN_STATE_DIR = (
 )
 LEGACY_STATE_DIR = CAMPAIGN_STATE_DIR
 BASELINE_EXTENSION = False
+HEADLIGHT_V2_EXTENSION = False
 _memory_guard: subprocess.Popen[str] | None = None
 _memory_guard_dir: Path | None = None
 _extension_provenance: dict[str, Any] | None = None
@@ -60,6 +61,10 @@ _received_signal: int | None = None
 
 class CampaignInterrupted(RuntimeError):
     pass
+
+
+def extension_campaign() -> bool:
+    return BASELINE_EXTENSION or HEADLIGHT_V2_EXTENSION
 
 
 def utc_now() -> str:
@@ -82,7 +87,7 @@ def sha256(path: Path) -> str:
 
 
 def campaign_dir(seed: int, workload: str) -> Path:
-    if BASELINE_EXTENSION:
+    if extension_campaign():
         return CAMPAIGN_STATE_DIR / "cells" / f"{workload}-seed-{seed}"
     return (
         REPO_ROOT
@@ -252,15 +257,16 @@ def validate_environment() -> None:
             "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": "capacity-vm",
             "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined",
         })
-    else:
+    if not BASELINE_EXTENSION:
         checks["HEADLIGHT_V2_DISABLE_REACTIVE_EMERGENCY"] = "1"
     for name, expected in checks.items():
         if os.environ.get(name) != expected:
             raise RuntimeError(f"{name} must be {expected!r}")
     if not BASELINE_EXTENSION:
-        if not CANARY_EVIDENCE.is_file() or CANARY_EVIDENCE.stat().st_size == 0:
-            raise RuntimeError(f"missing matching HeadLight v2 shadow evidence: {CANARY_EVIDENCE}")
-        os.environ["HEADLIGHT_V2_SHADOW_EVIDENCE"] = str(CANARY_EVIDENCE)
+        evidence = Path(os.environ.get("HEADLIGHT_V2_SHADOW_EVIDENCE", str(CANARY_EVIDENCE)))
+        if not evidence.is_file() or evidence.stat().st_size == 0:
+            raise RuntimeError(f"missing matching HeadLight v2 shadow evidence: {evidence}")
+        os.environ["HEADLIGHT_V2_SHADOW_EVIDENCE"] = str(evidence)
     kubeconfig = os.environ.get("HEADLIGHT_KUBECONFIG") or os.environ.get("KUBECONFIG")
     if not kubeconfig:
         raise RuntimeError("HEADLIGHT_KUBECONFIG or KUBECONFIG must be set")
@@ -321,7 +327,7 @@ def stream_process(
         reader.start()
         timed_out = False
         try:
-            if BASELINE_EXTENSION:
+            if extension_campaign():
                 deadline = time.monotonic() + timeout_seconds
                 while True:
                     if resource_guard_failed():
@@ -786,6 +792,9 @@ def command_for_cell(
             f"experiments/configs/qualification/"
             f"headlight-v2-emergency-disabled-{workload}-seed-{seed}-{RUN_DATE}.yaml"
         )
+        if HEADLIGHT_V2_EXTENSION:
+            config = (f"experiments/configs/headlight-v2-extension/"
+                      f"headlight-v2-emergency-disabled-{workload}-seed-{seed}.yaml")
         return (
             [
                 python,
@@ -813,7 +822,7 @@ def command_for_cell(
 
 
 def classify_failure(log_path: Path, exit_code: int, timed_out: bool) -> str:
-    if BASELINE_EXTENSION and _memory_guard_dir is not None and (_memory_guard_dir / "ABORT").exists():
+    if extension_campaign() and _memory_guard_dir is not None and (_memory_guard_dir / "ABORT").exists():
         return "host_resource_guard_abort"
     if resource_guard_failed():
         return "host_resource_guard_failed"
@@ -859,7 +868,7 @@ def run_cell(seed: int, workload: str, controller: str) -> tuple[bool, bool]:
         "timeout_seconds": timeout_seconds,
         "expected_trace_sha256": EXPECTED_TRACES[workload],
     }
-    if BASELINE_EXTENSION:
+    if extension_campaign():
         status["environment_provenance"] = _extension_provenance
     write_json(status_file, status)
     print(f"Running seed {seed}, {workload}, {controller}, attempt {attempt}", flush=True)
@@ -978,28 +987,33 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="skip valid cells and put retries in fresh numbered attempt directories",
     )
-    parser.add_argument("--baseline-extension", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--baseline-extension", action="store_true",
                         help="run only HPA/KEDA, seeds 104/105, against the retained C=4 protocol")
+    modes.add_argument("--headlight-v2-extension", action="store_true",
+                       help="run only HeadLight v2, seeds 104/105, for all three C=4 workloads")
     parser.add_argument("--campaign-dir", type=Path,
-                        help="fresh repository results directory; required for --baseline-extension")
+                        help="fresh repository results directory; required for an extension")
     parser.add_argument("--dry-run", action="store_true",
-                        help="baseline extension only: generate and verify all twelve offline bundles")
+                        help="extension only: generate and verify offline bundles without live operations")
     args = parser.parse_args(argv)
-    if (args.campaign_dir is not None or args.dry_run) and not args.baseline_extension:
-        parser.error("--campaign-dir and --dry-run require --baseline-extension")
-    if args.baseline_extension and args.campaign_dir is None:
-        parser.error("--baseline-extension requires --campaign-dir")
+    extension = args.baseline_extension or args.headlight_v2_extension
+    if (args.campaign_dir is not None or args.dry_run) and not extension:
+        parser.error("--campaign-dir and --dry-run require an extension mode")
+    if extension and args.campaign_dir is None:
+        parser.error("extension mode requires --campaign-dir")
     return args
 
 
 def configure_campaign(args: argparse.Namespace) -> None:
-    global BASELINE_EXTENSION, SEEDS, CONTROLLERS, CAMPAIGN_STATE_DIR
-    if not args.baseline_extension:
+    global BASELINE_EXTENSION, HEADLIGHT_V2_EXTENSION, SEEDS, CONTROLLERS, CAMPAIGN_STATE_DIR
+    if not args.baseline_extension and not args.headlight_v2_extension:
         return
     root = validate_extension_root(args.campaign_dir)
-    BASELINE_EXTENSION = True
+    BASELINE_EXTENSION = args.baseline_extension
+    HEADLIGHT_V2_EXTENSION = args.headlight_v2_extension
     SEEDS = (104, 105)
-    CONTROLLERS = ("hpa", "keda")
+    CONTROLLERS = ("headlight-v2",) if HEADLIGHT_V2_EXTENSION else ("hpa", "keda")
     CAMPAIGN_STATE_DIR = root
 
 
@@ -1013,7 +1027,61 @@ def validate_extension_root(path: Path) -> Path:
     return root
 
 
+def headlight_v2_extension_plan(dry_run: bool) -> dict[str, Any]:
+    global _extension_provenance
+    from experiments.lib.baseline_extension import baseline_environment
+    from experiments.validate_headlight_v2_live_configs import validate_extension_config
+
+    reference = REPO_ROOT / ("results/headlight-v2-live/"
+        "emergency-disabled-gradual-ramp-c4-seed-101-20261004/provenance/execution-env.json")
+    retained = json.loads(reference.read_text())
+    configured = baseline_environment(CAMPAIGN_STATE_DIR)
+    pinned = {key: value for key, value in retained.items()
+              if key.startswith("HEADLIGHT_V2_") or key in ("HEADLIGHT_CODE_REVISION", "HEADLIGHT_IMAGE_REVISION")}
+    if not dry_run:
+        for key, value in pinned.items():
+            if os.environ.get(key) != value:
+                raise ValueError(f"{key} differs from retained HeadLight v2 settings; regenerate campaign-env.sh")
+    configured.update(pinned)
+    configured.update({
+        "HEADLIGHT_V2_BUNDLE_DIR": str(REPO_ROOT / "results/headlight-v2-live/bundle-full-seed-601"),
+        "HEADLIGHT_V2_POLICY_CONFIG": str(REPO_ROOT / "experiments/configs/models/headlight-v2-closed-loop-policy.json"),
+        "HEADLIGHT_V2_SHADOW_EVIDENCE": os.environ.get("HEADLIGHT_V2_SHADOW_EVIDENCE",
+                                                     str(CAMPAIGN_STATE_DIR / "shadow-smoke.ok")),
+    })
+    # As with the baseline launcher, remove inherited development overrides.
+    for key in list(os.environ):
+        if key.startswith("HEADLIGHT_") and key not in configured:
+            del os.environ[key]
+    os.environ.update(configured)
+    configs = []
+    cells = []
+    for seed in SEEDS:
+        for workload in WORKLOADS:
+            output = (CAMPAIGN_STATE_DIR / "dry-run" / f"{workload}-seed-{seed}" / "headlight-v2"
+                      if dry_run else attempt_dir(seed, workload, "headlight-v2", 1))
+            command, _ = command_for_cell(seed, workload, "headlight-v2", output)
+            config = REPO_ROOT / command[command.index("--run") + 1]
+            spec = validate_extension_config(config)["spec"]
+            configs.append({"path": relative(config), "sha256": sha256(config)})
+            cells.append({"seed": seed, "workload": workload, "controller": "headlight-v2",
+                          "output_dir": relative(output), "command": command,
+                          "expected_trace_sha256": spec["expected_comparator_trace_sha256"]})
+    _extension_provenance = {"reference_path": relative(reference), "reference_sha256": sha256(reference),
+                             "environment": configured, "configs": configs}
+    return {"schema_version": "headlight.v2-extension-plan/v1", "cells": cells,
+            "seeds": list(SEEDS), "controllers": list(CONTROLLERS), "configs": configs,
+            "environment": configured, "environment_provenance": _extension_provenance,
+            "minimum_runtime_seconds": 2 * sum(MEASUREMENT_SECONDS.values()) + 6 * (WARMUP_SECONDS + 60),
+            "environment_equivalence_established": False,
+            "comparability_note": "Follow-up cells preserve the v2 model, policy and workload protocol. "
+                                  "Host, storage and image equivalence require separate verification.",
+            "dry_run": dry_run}
+
+
 def extension_plan(dry_run: bool) -> dict[str, Any]:
+    if HEADLIGHT_V2_EXTENSION:
+        return headlight_v2_extension_plan(dry_run)
     global _extension_provenance
     from experiments.lib.baseline_extension import audit_baselines, baseline_environment
 
@@ -1058,7 +1126,8 @@ def dry_run_extension(plan: dict[str, Any]) -> int:
         actual = sha256(output / f"seed-{cell['seed']}" / "raw/load_profile.csv")
         if actual != cell["expected_trace_sha256"]:
             raise RuntimeError(f"dry-run trace mismatch: {cell}")
-    print("DRY_RUN_COMPLETE 12 HPA/KEDA bundles; no live experiment started", flush=True)
+    print(f"DRY_RUN_COMPLETE {len(plan['cells'])} {'HeadLight v2' if HEADLIGHT_V2_EXTENSION else 'HPA/KEDA'} "
+          "bundles; no live experiment started", flush=True)
     return 0
 
 
@@ -1112,7 +1181,7 @@ def start_memory_guard(stack: ExitStack) -> None:
 
 
 def resource_guard_failed() -> bool:
-    return BASELINE_EXTENSION and (
+    return extension_campaign() and (
         (_memory_guard_dir is not None and (_memory_guard_dir / "ABORT").exists())
         or (_memory_guard is not None and _memory_guard.poll() is not None)
     )
@@ -1121,16 +1190,16 @@ def resource_guard_failed() -> bool:
 def main() -> int:
     args = parse_args()
     configure_campaign(args)
-    plan = extension_plan(args.dry_run) if BASELINE_EXTENSION else None
+    plan = extension_plan(args.dry_run) if extension_campaign() else None
     if not args.dry_run:
         validate_environment()
     CAMPAIGN_STATE_DIR.mkdir(parents=True, exist_ok=True)
     lock_path = CAMPAIGN_STATE_DIR / "campaign.lock"
     with ExitStack() as stack:
-        lock = stack.enter_context(lock_path.open("w", encoding="utf-8"))
+        lock = stack.enter_context(lock_path.open("a", encoding="utf-8"))
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if BASELINE_EXTENSION and not args.dry_run:
+            if extension_campaign() and not args.dry_run:
                 # Hold the original launcher's lock too: both campaigns share a testbed.
                 LEGACY_STATE_DIR.mkdir(parents=True, exist_ok=True)
                 shared = stack.enter_context((LEGACY_STATE_DIR / "campaign.lock").open("a", encoding="utf-8"))
@@ -1150,10 +1219,20 @@ def main() -> int:
         stack.push(record_failure)
 
         if plan is not None:
+            if HEADLIGHT_V2_EXTENSION and not args.dry_run:
+                identity = {key: plan[key] for key in ("environment", "configs", "seeds", "controllers")}
+                snapshot = CAMPAIGN_STATE_DIR / "campaign-inputs.json"
+                if snapshot.exists() and json.loads(snapshot.read_text()) != identity:
+                    raise RuntimeError("v2 campaign inputs changed; use a fresh campaign directory")
+                if not snapshot.exists():
+                    write_json(snapshot, identity)
             plan_path = CAMPAIGN_STATE_DIR / ("campaign-plan.json" if args.dry_run else f"launch-plan-{time.time_ns()}.json")
             write_json(plan_path, plan)
         if args.dry_run:
             return dry_run_extension(plan)
+        if HEADLIGHT_V2_EXTENSION:
+            print(f"CAMPAIGN_START controller=headlight-v2 seeds=104,105 cells=6 "
+                  f"output={CAMPAIGN_STATE_DIR}", flush=True)
 
         existing = [
             output
@@ -1179,7 +1258,9 @@ def main() -> int:
             for workload in WORKLOADS
             for controller in CONTROLLERS
         )
-        initial_cleanup = cleanup_after_failure() if BASELINE_EXTENSION or (incomplete_existing and args.resume) else []
+        if HEADLIGHT_V2_EXTENSION:
+            print("Checking testbed cleanup and recovery before the first cell", flush=True)
+        initial_cleanup = cleanup_after_failure() if extension_campaign() or (incomplete_existing and args.resume) else []
         initial_recovery = recovery_gate()
         write_json(
             CAMPAIGN_STATE_DIR / "initial-recovery.json",
@@ -1199,7 +1280,7 @@ def main() -> int:
             campaign_summary("running"),
         )
 
-        if BASELINE_EXTENSION:
+        if extension_campaign():
             start_memory_guard(stack)
 
         invalid_seen = False
@@ -1224,7 +1305,7 @@ def main() -> int:
                     )
                     if _received_signal is not None:
                         raise CampaignInterrupted(f"received signal {_received_signal}")
-                    if BASELINE_EXTENSION and not valid:
+                    if extension_campaign() and not valid:
                         summary = campaign_summary("incomplete", "technical failure; inspect evidence before --resume")
                         write_json(CAMPAIGN_STATE_DIR / "campaign-status.json", summary)
                         return 1

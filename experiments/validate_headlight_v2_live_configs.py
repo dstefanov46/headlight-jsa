@@ -17,6 +17,46 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def validate_extension_config(path: Path) -> dict:
+    """Validate the selected follow-up cell without altering the original lock."""
+    from experiments.lib.baseline_extension import TRACE_HASHES
+
+    live = yaml.safe_load(path.read_text(encoding="utf-8"))
+    spec = live["spec"]
+    lock = json.loads((CONFIG_ROOT / "runtime-lock.json").read_text())
+    workload = REPO_ROOT / spec["workload_profile"]
+    pattern = yaml.safe_load(workload.read_text())["spec"]["pattern"]
+    if spec.get("seed") not in (104, 105) or pattern not in TRACE_HASHES:
+        raise ValueError(f"{path}: unsupported v2 extension seed/workload")
+    expected = {
+        "workload_profile": f"experiments/configs/workloads/{pattern}.yaml",
+        "workload_profile_sha256": sha256(workload),
+        "expected_comparator_trace_sha256": TRACE_HASHES[pattern],
+        "bundle_id": lock["bundle"]["bundle_id"],
+        "bundle_archive_sha256": lock["bundle"]["archive_sha256"],
+        "policy_sha256": lock["policy"]["sha256"],
+        "shadow_smoke_required": True,
+        "warmup_seconds": 480,
+        "measurement_seconds": 2400 if pattern == "diurnal" else 1200,
+        "sampling_interval_seconds": 15,
+        "gateway_protocol": "experiments/configs/gateway-protocols/research-v4-gateway.yaml",
+        "gateway_protocol_sha256": sha256(REPO_ROOT / "experiments/configs/gateway-protocols/research-v4-gateway.yaml"),
+        "capacity_users": 4,
+        "mode": "reactive-emergency-disabled",
+        "diagnostics_required": True,
+        "diagnostic_dir": "/artifacts/diagnostics",
+        "model_changed": False,
+        "parameters_tuned": False,
+        "claim_scope": "seed104-105-headlight-v2-followup",
+    }
+    for name, value in expected.items():
+        if spec.get(name) != value or type(spec.get(name)) is not type(value):
+            raise ValueError(f"{path}: {name} differs from the retained v2 protocol")
+    if sha256(REPO_ROOT / lock["policy"]["path"]) != spec["policy_sha256"]:
+        raise ValueError(f"{path}: current v2 policy hash mismatch")
+    return live
+
+
 def main() -> int:
     lock = json.loads((CONFIG_ROOT / "runtime-lock.json").read_text(encoding="utf-8"))
     policy = REPO_ROOT / lock["policy"]["path"]

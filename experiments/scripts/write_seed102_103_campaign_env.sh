@@ -3,7 +3,7 @@ set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$script_dir/../.." && pwd)"
-campaign_state_dir="$repo_root/results/headlight-v2-live/qualification-seed102-103-20261004"
+campaign_state_dir="${HEADLIGHT_CAMPAIGN_STATE_DIR:-$repo_root/results/headlight-v2-live/qualification-seed102-103-20261004}"
 output="${1:-$campaign_state_dir/campaign-env.sh}"
 kubeconfig="${HEADLIGHT_KUBECONFIG:-$repo_root/.kube/headlight-testbed.config}"
 internal_kubeconfig="${HEADLIGHT_INTERNAL_KUBECONFIG:-$repo_root/.kube/headlight-members-internal.config}"
@@ -86,9 +86,12 @@ environment.update(
         ),
         "HEADLIGHT_PREFLIGHT_ARTIFACT_DIR": str(Path(campaign_state_dir) / "preflight"),
         "HEADLIGHT_V2_SHADOW_EVIDENCE": str(
-            Path(repo_root)
-            / "results/headlight-v2-live/emergency-disabled-canary-seed-401-20261004/shadow-smoke.ok"
+            Path(os.environ.get("HEADLIGHT_V2_SHADOW_EVIDENCE", str(
+                Path(repo_root)
+                / "results/headlight-v2-live/emergency-disabled-canary-seed-401-20261004/shadow-smoke.ok"
+            )))
         ),
+        "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined",
     }
 )
 

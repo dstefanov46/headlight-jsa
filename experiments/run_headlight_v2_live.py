@@ -22,6 +22,7 @@ from experiments.run_experiment import (  # noqa: E402
     run_one_seed,
 )
 from experiments.validate_headlight_v2_live_configs import main as validate_configs  # noqa: E402
+from experiments.validate_headlight_v2_live_configs import validate_extension_config  # noqa: E402
 from experiments.lib.config import write_yaml  # noqa: E402
 
 
@@ -47,6 +48,23 @@ def main() -> int:
     run_path = args.run if args.run.is_absolute() else REPO_ROOT / args.run
     live = load_yaml(run_path)
     spec = live["spec"]
+    extension = (run_path.parent.name == "headlight-v2-extension"
+                 or spec.get("claim_scope") == "seed104-105-headlight-v2-followup")
+    if extension:
+        validate_extension_config(run_path)
+        if (GATEWAY_PROTOCOL is None
+                or GATEWAY_PROTOCOL["reference"]["path"] != spec["gateway_protocol"]
+                or GATEWAY_PROTOCOL["reference"]["sha256"] != spec["gateway_protocol_sha256"]):
+            raise RuntimeError("v2 extension requires the shared gateway specified by its run config")
+        for key, value in {
+            "HEADLIGHT_EVALUATION_CAPACITY": "4",
+            "HEADLIGHT_V2_DISABLE_REACTIVE_EMERGENCY": "1",
+            "HEADLIGHT_TRAINTICKET_PATH": "advanced-ticket",
+            "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": "capacity-vm",
+            "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined",
+        }.items():
+            if os.environ.get(key) != value:
+                raise RuntimeError(f"v2 extension requires {key}={value}")
     seed = int(spec["seed"])
     if seed not in EVALUATION_SEEDS:
         raise ValueError(
@@ -133,6 +151,12 @@ def main() -> int:
     }
     if GATEWAY_PROTOCOL is None:
         manifest["spec"]["run"]["frozen_inputs"]["comparator_trace_sha256"] = spec["comparator_trace_sha256"]
+    if extension:
+        manifest["spec"]["run"]["qualification_overrides"].update({
+            "claim_scope": spec["claim_scope"],
+            "environment_equivalence_established": False,
+            "expected_comparator_trace_sha256": spec["expected_comparator_trace_sha256"],
+        })
     apply_protocol_metadata(manifest)
     output = args.output_dir or (REPO_ROOT / spec["output_dir"])
     if not output.is_absolute():
