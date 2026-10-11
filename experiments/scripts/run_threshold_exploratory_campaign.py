@@ -23,7 +23,6 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "ai-module/ai-module"))
 
 from experiments.lib.baseline_extension import TRACE_HASHES, baseline_environment
-from experiments.run_capacity_qualification import preflight_monitoring, preflight_testbed
 
 PREPARATION_ROOT = REPO_ROOT / "results/threshold-preparation/20261011T071451Z"
 PREPARED_SETTINGS = PREPARATION_ROOT / "prepared-settings.json"
@@ -174,6 +173,10 @@ def initialize_environment(root: Path, prepared_path: Path) -> tuple[dict[str, s
     )
     if image_check.returncode:
         raise RuntimeError(f"prepared Threshold image is not available locally: {image_check.stderr.strip()}")
+    # Importing capacity qualification imports run_experiment, whose gateway
+    # protocol is resolved from the environment at module import time.
+    from experiments.run_capacity_qualification import preflight_monitoring, preflight_testbed
+
     preflight = {
         "testbed": preflight_testbed(Path(env["HEADLIGHT_KUBECONFIG"])),
         "monitoring": preflight_monitoring(),

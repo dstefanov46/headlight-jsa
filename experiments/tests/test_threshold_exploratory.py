@@ -17,6 +17,17 @@ from experiments.lib.config import REPO_ROOT, resolve_run
 
 
 class ThresholdExploratoryTests(unittest.TestCase):
+    def test_campaign_import_does_not_load_runner_before_prepared_environment(self):
+        result = subprocess.run(
+            [sys.executable, "-c", (
+                "import sys; "
+                "import experiments.scripts.run_threshold_exploratory_campaign; "
+                "assert 'experiments.run_experiment' not in sys.modules"
+            )],
+            cwd=REPO_ROOT, text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_cli_records_unqualified_single_cell_and_retains_exact_ramp_trace(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "trial"
