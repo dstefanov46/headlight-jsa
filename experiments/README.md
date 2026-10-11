@@ -29,10 +29,15 @@ bash experiments/scripts/run_headlight_v2_seed104_105.sh \
 ```
 
 Live runs require a prepared, idle testbed and a campaign environment generated
-for that testbed. On another VM, also transfer the frozen
-`results/headlight-v2-live/bundle-full-seed-601/` bundle (or its checked archive),
-and the retained `provenance/execution-env.json` and `provenance/source-provenance.json`
-from `results/headlight-v2-live/emergency-disabled-gradual-ramp-c4-seed-101-20261004/`.
+for that testbed. Git includes the frozen bundle's JSON metadata, its
+`SHA256SUMS`, and the retained `provenance/execution-env.json` and
+`provenance/source-provenance.json` from
+`results/headlight-v2-live/emergency-disabled-gradual-ramp-c4-seed-101-20261004/`.
+On another VM, also supply the frozen
+`results/headlight-v2-live/bundle-full-seed-601/checkpoint.pt`, or transfer and
+extract the original checked `bundle-full-seed-601.tar.gz` archive. The six
+original bundle files total 405,404 bytes; the archive is 349,900 bytes. After
+installing the weights, run `sha256sum -c SHA256SUMS` from the bundle directory.
 Run `verify_and_build_headlight_v2_image.sh --verify-only` before attempting a
 rebuild. The current checkout fails that historical source check: six image
 inputs have changed since the retained v2 run. The historical image tag
