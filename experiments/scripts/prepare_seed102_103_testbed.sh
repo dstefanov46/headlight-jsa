@@ -3,7 +3,7 @@ set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$script_dir/../.." && pwd)"
-campaign_state_dir="$repo_root/results/headlight-v2-live/qualification-seed102-103-20261004"
+campaign_state_dir="${HEADLIGHT_CAMPAIGN_STATE_DIR:-$repo_root/results/headlight-v2-live/qualification-seed102-103-20261004}"
 environment_file="${1:-$campaign_state_dir/campaign-env.sh}"
 
 export HEADLIGHT_KUBECONFIG="${HEADLIGHT_KUBECONFIG:-$repo_root/.kube/headlight-testbed.config}"
