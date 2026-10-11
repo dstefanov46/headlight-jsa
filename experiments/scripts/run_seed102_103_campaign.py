@@ -122,7 +122,7 @@ def summary_result(
         return False, "summary_identity_mismatch"
     validity = row.get("technical_validity", "")
     outcome = row.get("performance_outcome", "")
-    if validity != "valid" or outcome != "measured":
+    if validity != "valid" or outcome not in {"measured", "poor_but_valid"}:
         return False, f"summary_not_valid:{validity or 'missing'}/{outcome or 'missing'}"
     if not trace.is_file():
         return False, "missing_load_trace"

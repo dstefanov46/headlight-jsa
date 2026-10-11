@@ -154,6 +154,37 @@ class BaselineExtensionTests(unittest.TestCase):
             self.assertFalse(valid)
             self.assertIn("identity", reason)
 
+    def test_resume_accepts_poor_but_valid_without_accepting_invalid_cells(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            summary = root / "seed-104/summaries/summary.csv"
+            trace = root / "seed-104/raw/load_profile.csv"
+            summary.parent.mkdir(parents=True)
+            trace.parent.mkdir(parents=True)
+            trace.write_text("timestamp,users\n0,1\n")
+            expected_trace = campaign.sha256(trace)
+            for validity, outcome, accepted in (
+                ("valid", "measured", True),
+                ("valid", "poor_but_valid", True),
+                ("invalid", "poor_but_valid", False),
+                ("valid", "unmeasured", False),
+            ):
+                with self.subTest(validity=validity, outcome=outcome):
+                    summary.write_text(
+                        "seed,controller,workload,technical_validity,performance_outcome\n"
+                        f"104,hpa,diurnal,{validity},{outcome}\n"
+                    )
+                    valid, _ = campaign.summary_result(
+                        root, 104, expected_trace, controller="hpa", workload="diurnal"
+                    )
+                    self.assertEqual(valid, accepted)
+                    if accepted:
+                        valid, reason = campaign.summary_result(
+                            root, 104, "wrong-trace", controller="hpa", workload="diurnal"
+                        )
+                        self.assertFalse(valid)
+                        self.assertTrue(reason.startswith("trace_mismatch:"))
+
     @unittest.skipUnless(complete_local_archive(), "requires the complete retained VM baseline archive")
     def test_dry_run_emits_twelve_matching_bundles_without_live_gate(self):
         with tempfile.TemporaryDirectory(dir=campaign.REPO_ROOT / "results") as directory:
