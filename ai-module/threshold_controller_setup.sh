@@ -68,7 +68,20 @@ kubectl --context="$context" -n "$namespace" create configmap headlight-policy-c
   --from-file=policy.json="$policy_config" --dry-run=client -o yaml | kubectl --context="$context" apply -f - >/dev/null
 
 mkdir -p "$(dirname "$rendered")"
-sed "s#\${HEADLIGHT_THRESHOLD_IMAGE}#$image#g" "$repo_root/ai-module/deployments/threshold-autoscaler-deployment.yaml" > "$rendered"
+python3 - "$repo_root/ai-module/deployments/threshold-autoscaler-deployment.yaml" "$rendered" "$image" "$namespace" <<'PY'
+from pathlib import Path
+import sys
+import yaml
+source, output, image, namespace = sys.argv[1:]
+deployment = yaml.safe_load(Path(source).read_text())
+deployment["metadata"]["namespace"] = namespace
+container = deployment["spec"]["template"]["spec"]["containers"][0]
+container["image"] = image
+for variable in container["env"]:
+    if variable["name"] == "HEADLIGHT_NAMESPACE":
+        variable["value"] = namespace
+Path(output).write_text(yaml.safe_dump(deployment, sort_keys=False))
+PY
 kubectl --context="$context" -n "$namespace" apply -f "$rendered"
 kubectl --context="$context" -n "$namespace" set env deployment/threshold-autoscaler \
   HEADLIGHT_ACTION_HANDLER_URL="${actions_handler_url:-http://actions-handler.actions-handler-system.svc.cluster.local:8080/placements}" \

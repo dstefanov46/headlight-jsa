@@ -130,7 +130,7 @@ class ThresholdController:
                 applied = decision.desired_placements if batch.successful and any(
                     key[0] == decision.service for key in attempted
                 ) and not self.actuator.shadow else decision.previous_placements
-                handle.write(json.dumps({
+                encoded = json.dumps({
                     "timestamp": timestamp,
                     "controller": "threshold",
                     "policy_id": self.policy_id,
@@ -146,7 +146,11 @@ class ThresholdController:
                     "batch_successful": batch.successful,
                     "batch_status_code": batch.status_code,
                     "idempotency_key": batch.idempotency_key,
-                }, sort_keys=True) + "\n")
+                }, sort_keys=True)
+                handle.write(encoded + "\n")
+                print("HEADLIGHT_ACTION_JSON " + encoded, flush=True)
+            handle.flush()
+            os.fsync(handle.fileno())
         print("THRESHOLD_INFERENCE_TIMING " + json.dumps({
             "timestamp": timestamp, "controller": "threshold", "applicable": False,
         }, separators=(",", ":")), flush=True)
