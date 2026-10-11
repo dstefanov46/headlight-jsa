@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import yaml
+
+from experiments.lib.config import REPO_ROOT, resolve_run
+
+
+class ThresholdExploratoryTests(unittest.TestCase):
+    def test_cli_records_unqualified_single_cell_and_retains_exact_ramp_trace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "trial"
+            env = dict(os.environ)
+            env.update({"HEADLIGHT_EXPERIMENT_OUTPUT_DIR": str(output),
+                        "HEADLIGHT_GATEWAY_PROTOCOL_PATH": "experiments/configs/gateway-protocols/research-v4-gateway.yaml",
+                        "HEADLIGHT_EVALUATION_CAPACITY": "4",
+                        "HEADLIGHT_TRAINTICKET_PATH": "advanced-ticket",
+                        "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": "capacity-vm",
+                        "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined"})
+            result = subprocess.run([sys.executable, "experiments/run_experiment.py", "--run",
+                                     "experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml",
+                                     "--seeds", "104", "--exploratory-trial", "--dry-run"],
+                                    cwd=REPO_ROOT, env=env, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            seed = output / "seed-104"
+            evidence = json.loads((seed / "raw/exploratory_trial.json").read_text())
+            self.assertFalse(evidence["capacity_qualified"])
+            self.assertFalse(evidence["matched_comparison_eligible"])
+            self.assertEqual(evidence["seed"], 104)
+            self.assertEqual(evidence["capacity_users"], 4)
+            self.assertFalse((seed / "raw/capacity_contract.json").exists())
+            self.assertFalse((seed / "raw/matched_baseline_comparison.json").exists())
+            self.assertEqual(hashlib.sha256((seed / "raw/load_profile.csv").read_bytes()).hexdigest(),
+                             "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca")
+            with (seed / "summaries/summary.csv").open() as handle:
+                summary = next(csv.DictReader(handle))
+            self.assertEqual(summary["experiment_scope"], "exploratory_trial")
+            self.assertEqual(summary["matched_comparison_eligible"], "False")
+            # Losing the exploratory marker must make the bundle unusable.
+            from experiments.lib.quality import BundleQualityError, validate_bundle
+            manifest = yaml.safe_load((output / "manifest.yaml").read_text())
+            evidence["matched_comparison_eligible"] = True
+            (seed / "raw/exploratory_trial.json").write_text(json.dumps(evidence))
+            with self.assertRaises(BundleQualityError):
+                validate_bundle(seed, manifest, dry_run=True)
+            (seed / "raw/exploratory_trial.json").write_text(json.dumps(manifest["spec"]["run"]["exploratory_trial"]))
+            del manifest["spec"]["run"]["exploratory_trial"]
+            with self.assertRaises(BundleQualityError):
+                validate_bundle(seed, manifest, dry_run=True)
+
+    def test_exploratory_mode_rejects_matched_evidence_multiple_cells_and_existing_output(self):
+        from experiments import run_experiment as runner
+        with tempfile.TemporaryDirectory() as directory, patch.object(runner, "GATEWAY_PROTOCOL", {"reference": {}}), patch.dict(os.environ, {"HEADLIGHT_EVALUATION_CAPACITY": "4"}):
+            output = Path(directory) / "trial"
+            for seeds, matched in (([104, 105], None), ([105], None), ([104], Path("baseline.json"))):
+                with self.assertRaises(ValueError):
+                    runner.configure_exploratory_trial(resolve_run(Path("experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml")), seeds, output, matched)
+            output.mkdir()
+            (output / "keep.txt").write_text("existing evidence")
+            with self.assertRaises(ValueError):
+                runner.configure_exploratory_trial(resolve_run(Path("experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml")), [104], output, None)
+            self.assertEqual((output / "keep.txt").read_text(), "existing evidence")
+
+    def test_only_explicit_exploratory_mode_omits_live_capacity_contract(self):
+        from experiments import run_experiment as runner
+        from experiments.lib.capacity_contract import CapacityContractError
+        with tempfile.TemporaryDirectory() as directory, patch.object(runner, "GATEWAY_PROTOCOL", {"reference": {}}), patch.dict(os.environ, {"HEADLIGHT_EVALUATION_CAPACITY": "4", "HEADLIGHT_CAPACITY_CONTRACT": str(Path(directory) / "missing.json"), "HEADLIGHT_TRAINTICKET_PATH": "advanced-ticket", "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": "capacity-vm", "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined"}):
+            manifest = resolve_run(Path("experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml"))
+            with self.assertRaises(CapacityContractError):
+                runner.prepare_capacity_contract(manifest, False, Path(directory))
+            runner.configure_exploratory_trial(manifest, [104], Path(directory) / "trial", None)
+            self.assertIsNone(runner.prepare_capacity_contract(manifest, False, Path(directory)))
+
+    def test_exploratory_trial_rejects_changed_application_profile_or_ramp_timing(self):
+        from experiments import run_experiment as runner
+        with tempfile.TemporaryDirectory() as directory, patch.object(runner, "GATEWAY_PROTOCOL", {"reference": {}}), patch.dict(os.environ, {"HEADLIGHT_EVALUATION_CAPACITY": "4", "HEADLIGHT_TRAINTICKET_PATH": "advanced-ticket", "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": "local-tiny", "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined"}):
+            manifest = resolve_run(Path("experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml"))
+            with self.assertRaises(ValueError):
+                runner.configure_exploratory_trial(manifest, [104], Path(directory) / "trial", None)
+            os.environ["HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE"] = "capacity-vm"
+            manifest["spec"]["run"]["warmup_seconds"] = 0
+            with self.assertRaises(ValueError):
+                runner.configure_exploratory_trial(manifest, [104], Path(directory) / "trial", None)

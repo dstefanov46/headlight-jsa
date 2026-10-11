@@ -23,6 +23,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from experiments.lib.capacity_contract import CapacityContractError, contract_path_from_env, validate_capacity_contract
+from experiments.lib.baseline_extension import TRACE_HASHES as EXPLORATORY_TRACE_HASHES
 from experiments.lib.config import REPO_ROOT, resolve_run, write_yaml
 from experiments.lib.freeze import validate_freeze_manifest
 from experiments.lib.gateway_protocol import gateway_protocol_from_env
@@ -134,6 +135,10 @@ def protocol_metadata(manifest: dict[str, Any]) -> dict[str, Any]:
         metadata["effective_version"] = GATEWAY_PROTOCOL["spec"]["version"]
         metadata["gateway_protocol"] = GATEWAY_PROTOCOL["reference"]
         metadata["prior_research_v3_cells_directly_comparable"] = False
+    if run.get("exploratory_trial"):
+        metadata["experiment_scope"] = "exploratory_trial"
+        metadata["matched_comparison_eligible"] = False
+        metadata["capacity_qualified"] = False
     return metadata
 
 
@@ -192,6 +197,84 @@ def _resolved_topology(manifest: dict[str, Any], workload_hashes: dict[str, str]
     return topology
 
 
+def configure_exploratory_trial(
+    manifest: dict[str, Any], seeds: list[int], output_dir: Path,
+    matched_baseline_manifest: Path | None,
+    *, campaign_cell: bool = False,
+) -> None:
+    """Configure one unqualified Threshold observation, separate from comparison."""
+    if matched_baseline_manifest is not None:
+        raise ValueError("exploratory trials cannot claim matched baseline evidence")
+    if manifest["spec"]["controller"]["controller"] != "threshold" or GATEWAY_PROTOCOL is None:
+        raise ValueError("exploratory trials require Threshold and the shared gateway protocol")
+    workload = manifest["spec"]["workload"]["pattern"]
+    allowed_cells = (
+        {(104, "diurnal"), (104, "flash-crowd"), (105, "gradual-ramp"),
+         (105, "diurnal"), (105, "flash-crowd")}
+        if campaign_cell else {(104, "gradual-ramp")}
+    )
+    if len(seeds) != 1 or workload not in EXPLORATORY_TRACE_HASHES or (seeds[0], workload) not in allowed_cells:
+        raise ValueError("exploratory Threshold cell is not in the authorized seed/workload set")
+    expected_duration = {"gradual-ramp": 1200, "diurnal": 2400, "flash-crowd": 1200}[workload]
+    if manifest["spec"]["run"]["duration_seconds"] != expected_duration:
+        raise ValueError(f"exploratory {workload} cells require the registered {expected_duration}s measurement")
+    if os.environ.get("HEADLIGHT_EVALUATION_CAPACITY") != "4":
+        raise ValueError("exploratory trials require explicit, unqualified C=4")
+    if output_dir.exists() and any(output_dir.iterdir()):
+        raise ValueError("exploratory trial output directory must be new and empty")
+    manifest["spec"]["run"]["seeds"] = seeds
+    manifest["spec"]["run"]["exploratory_trial"] = {
+        "schema_version": "headlight.exploratory-trial/v1",
+        "seed": seeds[0], "workload": workload, "capacity_users": 4,
+        "capacity_qualified": False,
+        "matched_comparison_eligible": False,
+        "historical_gateway_image_verified": False,
+        "comparison_status": "exploratory_not_matched",
+        "load_trace_sha256": EXPLORATORY_TRACE_HASHES[workload],
+        "controller_image": os.environ.get("HEADLIGHT_THRESHOLD_IMAGE"),
+        "controller_image_digest": os.environ.get("HEADLIGHT_THRESHOLD_IMAGE_ID"),
+        "open_gates": ["gateway_capacity_qualification", "historical_gateway_image_provenance"],
+    }
+    exploratory_trial_metadata(manifest)
+
+
+def exploratory_trial_metadata(manifest: dict[str, Any]) -> dict[str, Any] | None:
+    trial = manifest["spec"]["run"].get("exploratory_trial")
+    if trial is None:
+        return None
+    if (not isinstance(trial, dict)
+            or trial.get("schema_version") != "headlight.exploratory-trial/v1"
+            or trial.get("comparison_status") != "exploratory_not_matched"
+            or trial.get("capacity_qualified") is not False
+            or trial.get("matched_comparison_eligible") is not False
+            or trial.get("capacity_users") != 4
+            or os.environ.get("HEADLIGHT_EVALUATION_CAPACITY") != "4"
+            or manifest["spec"]["run"]["seeds"] != [trial.get("seed")]
+            or (trial.get("seed"), trial.get("workload", manifest["spec"]["workload"]["pattern"])) not in {
+                (seed, pattern)
+                for seed in (104, 105)
+                for pattern in EXPLORATORY_TRACE_HASHES
+            }
+            or manifest["spec"]["run"].get("matched_baseline_manifest") is not None
+            or manifest["spec"]["controller"]["controller"] != "threshold"
+            or manifest["spec"]["workload"]["pattern"] != trial.get("workload", manifest["spec"]["workload"]["pattern"])
+            or manifest["spec"]["run"]["warmup_seconds"] != 480
+            or manifest["spec"]["run"]["duration_seconds"] != {"gradual-ramp": 1200, "diurnal": 2400, "flash-crowd": 1200}.get(
+                trial.get("workload", manifest["spec"]["workload"]["pattern"])
+            )
+            or manifest["spec"]["run"]["sampling_interval_seconds"] != 15
+            or manifest["spec"]["run"].get("diagnostic_observation_tail_seconds", 0) != 0
+            or trainticket_path() != "advanced-ticket"
+            or trainticket_resource_profile("advanced-ticket") != "capacity-vm"
+            or trainticket_mongo_storage() != "image-defined"
+            or trial.get("load_trace_sha256") != EXPLORATORY_TRACE_HASHES.get(
+                trial.get("workload", manifest["spec"]["workload"]["pattern"])
+            )
+            or GATEWAY_PROTOCOL is None):
+        raise ValueError("invalid exploratory trial metadata or runtime capacity")
+    return trial
+
+
 def _is_primary_evaluation(manifest: dict[str, Any]) -> bool:
     controller = manifest["spec"]["controller"]["controller"]
     workload = manifest["spec"]["workload"]["pattern"]
@@ -199,6 +282,7 @@ def _is_primary_evaluation(manifest: dict[str, Any]) -> bool:
     return (
         controller in PRIMARY_CONTROLLERS
         and workload in PRIMARY_WORKLOADS
+        and exploratory_trial_metadata(manifest) is None
         and overrides.get("kind") not in {"capacity-pilot", "capacity-qualification", "forecast-qualification"}
     )
 
@@ -247,7 +331,8 @@ def prepare_capacity_contract(
             expected_gateway_protocol=expected_gateway,
         )
     except CapacityContractError:
-        if not matched_baselines or os.environ.get("HEADLIGHT_CAPACITY_CONTRACT"):
+        if (not matched_baselines or os.environ.get("HEADLIGHT_CAPACITY_CONTRACT")
+                or manifest["spec"]["controller"]["controller"] == "threshold"):
             raise
         # Keep the old frozen resource-bound check when paired, measured
         # HPA/KEDA traces establish the same C=4 load through this gateway.
@@ -365,6 +450,7 @@ def environment(dry_run: bool) -> dict[str, Any]:
         "available_contexts": contexts,
         "image_tags": {
             "ai_module": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai-module:dev"),
+            "threshold": os.environ.get("HEADLIGHT_THRESHOLD_IMAGE", "local/headlight-ai-module:dev"),
             "actions_handler": os.environ.get(
                 "HEADLIGHT_ACTIONS_IMAGE",
                 "ghcr.io/vidbregar/actions-handler:0.2.0",
@@ -475,6 +561,9 @@ def write_seed_summary(
     }
     if metrics:
         values.update(metrics)
+    if manifest["spec"]["run"].get("exploratory_trial"):
+        values.update({"experiment_scope": "exploratory_trial", "matched_comparison_eligible": False,
+                       "capacity_qualified": False})
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(
             handle,
@@ -515,6 +604,8 @@ def write_seed_summary(
                 "invalidity_reason",
                 "retry_allowed",
                 "retry_rule",
+                *(["experiment_scope", "matched_comparison_eligible", "capacity_qualified"]
+                  if manifest["spec"]["run"].get("exploratory_trial") else []),
             ],
         )
         writer.writeheader()
@@ -673,6 +764,7 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path, seed: int | Non
         "HEADLIGHT_CODE_REVISION",
         "HEADLIGHT_IMAGE_REVISION",
         "HEADLIGHT_POD_KUBECONFIG",
+        "HEADLIGHT_THRESHOLD_IMAGE",
         "HEADLIGHT_PROMETHEUS_URL",
         "HEADLIGHT_ACTION_HANDLER_URL",
     ):
@@ -959,21 +1051,44 @@ def validate_matched_runtime_settings() -> None:
     _locust_settings()
 
 
-def verify_matched_controller_active(manifest: dict[str, Any], seed_dir: Path) -> None:
+def verify_matched_controller_active(manifest: dict[str, Any], seed_dir: Path,
+                                     evidence_name: str = "matched_controller_runtime.json") -> None:
+    controller = manifest["spec"].get("controller", {}).get("controller", "headlight")
+    deployment_name, container_name = ("threshold-autoscaler", "autoscaler") if controller == "threshold" else ("ai-module", "ai-module")
     deployment = kubectl_json(
-        ["-n", manifest["spec"]["topology"]["namespace"], "get", "deployment", "ai-module", "-o", "json"],
+        ["-n", manifest["spec"]["topology"]["namespace"], "get", "deployment", deployment_name, "-o", "json"],
         os.environ.get("HEADLIGHT_CONTROLLER_CONTEXT", "cluster3"),
         seed_dir / "logs" / "controller-setup.log",
     )
     containers = deployment.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
-    container = next((item for item in containers if item.get("name") == "ai-module"), {})
+    container = next((item for item in containers if item.get("name") == container_name), {})
     shadow_setting = next((item for item in container.get("env", []) if item.get("name") == "HEADLIGHT_SHADOW_MODE"), {})
     if shadow_setting.get("value") != "0" or "valueFrom" in shadow_setting:
-        raise RuntimeError("deployed Headlight-v1 controller is not explicitly configured for active actuation")
+        raise RuntimeError(f"deployed {controller} controller is not explicitly configured for active actuation")
     if int(deployment.get("spec", {}).get("replicas", 0)) < 1 or int(deployment.get("status", {}).get("availableReplicas", 0)) < 1:
-        raise RuntimeError("matched Headlight-v1 controller has no available replica")
-    (seed_dir / "raw" / "matched_controller_runtime.json").write_text(
-        json.dumps({"active_actuation": True, "shadow_mode": "0", "image": container.get("image"),
+        raise RuntimeError(f"matched {controller} controller has no available replica")
+    pod_images = []
+    if controller == "threshold":
+        expected_image = os.environ.get("HEADLIGHT_THRESHOLD_IMAGE")
+        expected_digest = os.environ.get("HEADLIGHT_THRESHOLD_IMAGE_ID")
+        if not expected_image or container.get("image") != expected_image or not expected_digest:
+            raise RuntimeError("matched Threshold requires explicit expected image and image digest")
+        pods = kubectl_json(
+            ["-n", manifest["spec"]["topology"]["namespace"], "get", "pods", "-l", "app=threshold-autoscaler", "-o", "json"],
+            os.environ.get("HEADLIGHT_CONTROLLER_CONTEXT", "cluster3"), seed_dir / "logs/controller-setup.log",
+        )
+        for pod in pods.get("items", []):
+            if pod.get("metadata", {}).get("deletionTimestamp"):
+                continue
+            for status in pod.get("status", {}).get("containerStatuses", []):
+                if status.get("name") == container_name and status.get("ready") is True:
+                    pod_images.append({"pod": pod["metadata"]["name"], "image_id": status.get("imageID", "")})
+        if not pod_images or any(item["image_id"].split("@")[-1] != expected_digest for item in pod_images):
+            raise RuntimeError("deployed Threshold image digest differs from the qualified smoke image digest")
+    (seed_dir / "raw" / evidence_name).write_text(
+        json.dumps({"controller": controller, "active_actuation": True, "shadow_mode": "0", "image": container.get("image"),
+                    "pod_images": pod_images,
+                    "expected_image_digest": os.environ.get("HEADLIGHT_THRESHOLD_IMAGE_ID") if controller == "threshold" else None,
                     "deployment": deployment.get("metadata", {})}, indent=2) + "\n", encoding="utf-8"
     )
 
@@ -1588,13 +1703,26 @@ def _execute_seed(
             (seed_dir / relative).unlink(missing_ok=True)
 
     controller_name = manifest["spec"]["controller"]["controller"]
+    exploratory = exploratory_trial_metadata(manifest)
+    if exploratory is not None:
+        if matched_baseline_manifest is not None or seed != exploratory["seed"]:
+            raise RuntimeError("exploratory trial cannot claim matched evidence or run another seed")
+        validate_matched_runtime_settings()
+        validate_freeze_manifest()
+        if not dry_run and (not exploratory.get("controller_image") or not exploratory.get("controller_image_digest")
+                            or exploratory["controller_image"] != os.environ.get("HEADLIGHT_THRESHOLD_IMAGE")
+                            or exploratory["controller_image_digest"] != os.environ.get("HEADLIGHT_THRESHOLD_IMAGE_ID")):
+            raise RuntimeError("exploratory trial requires explicit, consistent Threshold image and digest")
+        configured_policy = os.environ.get("HEADLIGHT_POLICY_CONFIG")
+        if configured_policy and Path(configured_policy).resolve() != DEFAULT_POLICY_CONFIG.resolve():
+            raise RuntimeError("exploratory trial requires the unchanged frozen policy configuration")
     if matched_baseline_manifest is not None and (
-        controller_name != "headlight" or GATEWAY_PROTOCOL is None
+        controller_name not in {"headlight", "threshold"} or GATEWAY_PROTOCOL is None
     ):
-        raise RuntimeError("matched v1 comparison requires Headlight-v1 and the shared gateway protocol")
+        raise RuntimeError("matched comparison requires Headlight-v1 or Threshold and the shared gateway protocol")
     if matched_baseline_manifest is not None:
         validate_matched_runtime_settings()
-    if not dry_run and controller_name in PRIMARY_CONTROLLERS and seed in EVALUATION_SEEDS:
+    if not dry_run and exploratory is None and controller_name in PRIMARY_CONTROLLERS and seed in EVALUATION_SEEDS:
         if GATEWAY_PROTOCOL is not None:
             if matched_baseline_manifest is None:
                 raise RuntimeError(
@@ -1605,7 +1733,7 @@ def _execute_seed(
             validate_freeze_manifest()
             expected_bundle = (REPO_ROOT / "results/calibration/headlight-bundle").resolve()
             configured_bundle = os.environ.get("HEADLIGHT_MODEL_BUNDLE_DIR")
-            if configured_bundle and Path(configured_bundle).resolve() != expected_bundle:
+            if controller_name == "headlight" and configured_bundle and Path(configured_bundle).resolve() != expected_bundle:
                 raise RuntimeError("matched v1 comparison requires the frozen Headlight-v1 model bundle")
             expected_policy = DEFAULT_POLICY_CONFIG.resolve()
             configured_policy = os.environ.get("HEADLIGHT_POLICY_CONFIG")
@@ -1616,10 +1744,13 @@ def _execute_seed(
         else:
             validate_freeze_manifest()
 
-    if matched_baseline_manifest is not None and not dry_run and seed not in {101, 102, 103}:
-        raise RuntimeError("matched v1 comparison only supports evaluation seeds 101, 102, and 103")
+    supported_matched_seeds = {101, 102, 103} if controller_name == "headlight" else set(EVALUATION_SEEDS)
+    if matched_baseline_manifest is not None and not dry_run and seed not in supported_matched_seeds:
+        raise RuntimeError(f"matched {controller_name} comparison only supports evaluation seeds {sorted(supported_matched_seeds)}")
 
     apply_protocol_metadata(manifest)
+    if exploratory is not None:
+        (seed_dir / "raw" / "exploratory_trial.json").write_text(json.dumps(exploratory, indent=2) + "\n")
     capacity_contract = prepare_capacity_contract(
         manifest,
         dry_run,
@@ -1688,6 +1819,8 @@ def _execute_seed(
         continuation_seconds=diagnostic_observation_tail_seconds,
     )
     write_shape_csv(seed_dir / "raw" / "load_profile.csv", points)
+    if exploratory is not None and file_sha256(seed_dir / "raw/load_profile.csv") != exploratory["load_trace_sha256"]:
+        raise RuntimeError("exploratory trial requires the registered load trace for its workload")
     if matched_baseline_manifest is not None and file_sha256(seed_dir / "raw" / "load_profile.csv") != matched_comparison["load_trace_sha256"]:
         raise RuntimeError("generated load trace differs from the validated matched baseline evidence")
     queries = export_queries(topology["namespace"], f"{interval}s")
@@ -1806,10 +1939,11 @@ def _execute_seed(
         mark_phase("readiness", "started_at_unix")
         try:
             install_controller(manifest, seed_dir, seed=seed)
-            if evidence and controller_name in {"headlight", "lstm"}:
+            if evidence and controller_name in {"headlight", "lstm", "threshold"}:
                 context = os.environ.get("HEADLIGHT_CONTROLLER_CONTEXT", "cluster3")
                 controller_namespace = os.environ.get("HEADLIGHT_CONTROLLER_NAMESPACE", topology["namespace"])
-                selector = "app=ai-module" if controller_name == "headlight" else "app=lstm-autoscaler"
+                selector = {"headlight": "app=ai-module", "lstm": "app=lstm-autoscaler",
+                            "threshold": "app=threshold-autoscaler"}[controller_name]
                 since = datetime.fromtimestamp(evidence.started_at, timezone.utc).isoformat()
                 evidence.action_stream = ControllerActionStream(seed_dir, [
                     "kubectl", "--context", context, "-n", controller_namespace, "logs",
@@ -1819,6 +1953,8 @@ def _execute_seed(
                 evidence.action_stream.start()
             if matched_baseline_manifest is not None:
                 verify_matched_controller_active(manifest, seed_dir)
+            elif exploratory is not None:
+                verify_matched_controller_active(manifest, seed_dir, "controller_runtime.json")
         except BaseException as exc:
             if evidence:
                 record_run_failure(manifest, seed, evidence, exc)
@@ -2098,12 +2234,17 @@ def main() -> int:
     parser.add_argument("--run", required=True, help="repository-relative ExperimentRun YAML")
     parser.add_argument("--seeds", default="all", help="all or comma-separated integer seeds")
     parser.add_argument("--dry-run", action="store_true", help="create bundle without touching Kubernetes")
+    parser.add_argument("--exploratory-trial", action="store_true",
+                        help="run the seed104 Threshold gradual-ramp gateway observation at unqualified C=4, excluded from matched comparison")
+    parser.add_argument("--exploratory-campaign-cell", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
         "--matched-baseline-manifest",
         type=Path,
-        help="require matching HPA and KEDA evidence for a Headlight-v1 gateway evaluation",
+        help="require matching HPA and KEDA evidence for a Headlight-v1 or Threshold gateway evaluation",
     )
     args = parser.parse_args()
+    if args.exploratory_campaign_cell and not args.exploratory_trial:
+        parser.error("--exploratory-campaign-cell requires --exploratory-trial")
 
     manifest = resolve_run(Path(args.run))
     apply_protocol_metadata(manifest)
@@ -2111,11 +2252,17 @@ def main() -> int:
     output_dir_value = os.environ.get("HEADLIGHT_EXPERIMENT_OUTPUT_DIR", manifest["spec"]["run"]["output_dir"])
     output_dir_path = Path(output_dir_value)
     output_dir = output_dir_path if output_dir_path.is_absolute() else REPO_ROOT / output_dir_path
+    if args.exploratory_trial:
+        configure_exploratory_trial(
+            manifest, seeds, output_dir, args.matched_baseline_manifest,
+            campaign_cell=args.exploratory_campaign_cell,
+        )
+        apply_protocol_metadata(manifest)
     if args.matched_baseline_manifest is not None:
         controller = manifest["spec"]["controller"]["controller"]
         workload_pattern = manifest["spec"]["workload"]["pattern"]
-        if controller != "headlight":
-            raise ValueError("--matched-baseline-manifest is only supported for Headlight-v1")
+        if controller not in {"headlight", "threshold"}:
+            raise ValueError("--matched-baseline-manifest is only supported for Headlight-v1 or Threshold")
         if workload_pattern not in {"gradual-ramp", "flash-crowd", "diurnal"}:
             raise ValueError("--matched-baseline-manifest requires a registered paper workload")
         if not GATEWAY_PROTOCOL:
@@ -2126,8 +2273,10 @@ def main() -> int:
         args.matched_baseline_manifest = args.matched_baseline_manifest.resolve()
         if not args.matched_baseline_manifest.is_file():
             raise FileNotFoundError(f"matched baseline source manifest is absent: {args.matched_baseline_manifest}")
-        if not seeds or any(seed not in {101, 102, 103} for seed in seeds):
-            raise ValueError("matched v1 comparison supports only evaluation seeds 101, 102, and 103")
+        supported_seeds = {101, 102, 103} if controller == "headlight" else set(EVALUATION_SEEDS)
+        if not seeds or any(seed not in supported_seeds for seed in seeds):
+            permitted = "101, 102, and 103" if controller == "headlight" else "101 through 105"
+            raise ValueError(f"matched v1 comparison supports only evaluation seeds {permitted}")
         if len(seeds) != len(set(seeds)):
             raise ValueError("matched v1 comparison seed list must not contain duplicates")
         manifest["spec"]["run"]["matched_baseline_manifest"] = str(args.matched_baseline_manifest)

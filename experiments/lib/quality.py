@@ -349,6 +349,11 @@ def validate_bundle(seed_dir: Path, manifest: dict[str, Any], *, dry_run: bool =
         ]
     gateway_reference = manifest["spec"]["run"].get("protocol", {}).get("gateway_protocol")
     matched_source = manifest["spec"]["run"].get("matched_baseline_manifest")
+    exploratory = manifest["spec"]["run"].get("exploratory_trial")
+    if exploratory is not None:
+        required.append("raw/exploratory_trial.json")
+        if not dry_run:
+            required.append("raw/controller_runtime.json")
     if matched_source is not None:
         required.append("raw/matched_baseline_comparison.json")
         if not dry_run:
@@ -360,6 +365,44 @@ def validate_bundle(seed_dir: Path, manifest: dict[str, Any], *, dry_run: bool =
     missing = [relative for relative in required if not (seed_dir / relative).exists()]
     if missing:
         raise BundleQualityError(seed_dir, [QualityIssue("missing_files", f"missing {', '.join(missing)}")])
+    with (seed_dir / "summaries/summary.csv").open(newline="") as handle:
+        scope_summary = next(csv.DictReader(handle), {})
+    exploratory_indicators = ((seed_dir / "raw/exploratory_trial.json").exists()
+                              or manifest["spec"]["run"].get("protocol", {}).get("experiment_scope") == "exploratory_trial"
+                              or scope_summary.get("experiment_scope") == "exploratory_trial")
+    if exploratory is None and exploratory_indicators:
+        raise BundleQualityError(seed_dir, [QualityIssue("exploratory_trial", "exploratory evidence lacks its manifest scope marker")])
+    if exploratory is not None:
+        try:
+            recorded_trial = json.loads((seed_dir / "raw/exploratory_trial.json").read_text())
+            with (seed_dir / "summaries/summary.csv").open(newline="") as handle:
+                trial_summary = next(csv.DictReader(handle))
+            consistent = (recorded_trial == exploratory
+                          and recorded_trial["capacity_qualified"] is False
+                          and recorded_trial["matched_comparison_eligible"] is False
+                          and recorded_trial["comparison_status"] == "exploratory_not_matched"
+                          and f"seed-{recorded_trial['seed']}" == seed_dir.name
+                          and recorded_trial.get("workload", manifest["spec"]["workload"]["pattern"])
+                              == manifest["spec"]["workload"]["pattern"]
+                          and matched_source is None
+                          and trial_summary["experiment_scope"] == "exploratory_trial"
+                          and trial_summary["matched_comparison_eligible"] == "False"
+                          and trial_summary["capacity_qualified"] == "False"
+                          and recorded_trial["load_trace_sha256"] == hashlib.sha256((seed_dir / "raw/load_profile.csv").read_bytes()).hexdigest()
+                          and not (seed_dir / "raw/capacity_contract.json").exists())
+            if not dry_run:
+                runtime = json.loads((seed_dir / "raw/controller_runtime.json").read_text())
+                consistent = (consistent and runtime["active_actuation"] is True and runtime["shadow_mode"] == "0"
+                              and runtime["controller"] == "threshold"
+                              and runtime["image"] == recorded_trial["controller_image"]
+                              and bool(recorded_trial["controller_image_digest"])
+                              and runtime["expected_image_digest"] == recorded_trial["controller_image_digest"]
+                              and bool(runtime["pod_images"])
+                              and all(p["image_id"].split("@")[-1] == recorded_trial["controller_image_digest"] for p in runtime["pod_images"]))
+        except (OSError, ValueError, KeyError, TypeError, StopIteration):
+            consistent = False
+        if not consistent:
+            raise BundleQualityError(seed_dir, [QualityIssue("exploratory_trial", "exploratory scope or active-controller evidence is inconsistent")])
     if gateway_reference is not None:
         recorded = json.loads((seed_dir / "raw" / "gateway_protocol.json").read_text(encoding="utf-8"))
         if recorded.get("reference") != gateway_reference:
@@ -375,7 +418,8 @@ def validate_bundle(seed_dir: Path, manifest: dict[str, Any], *, dry_run: bool =
                 and comparison["capacity_users"] == 4
                 and comparison["workload"] == manifest["spec"]["workload"]["pattern"]
                 and f"seed-{comparison['seed']}" == seed_dir.name
-                and manifest["spec"]["controller"]["controller"] == "headlight"
+                and manifest["spec"]["controller"]["controller"] in {"headlight", "threshold"}
+                and comparison.get("comparison_controller", "headlight") == manifest["spec"]["controller"]["controller"]
                 and set(comparison["baselines"]) == {"hpa", "keda"}
                 and comparison["load_trace_sha256"] == hashlib.sha256((seed_dir / "raw" / "load_profile.csv").read_bytes()).hexdigest()
             )

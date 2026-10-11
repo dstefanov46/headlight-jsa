@@ -90,7 +90,7 @@ def _validate_one_baseline(
     workload_manifest_hashes: dict[str, Any],
     expected_trace_sha256: str,
 ) -> dict[str, Any]:
-    if row.get("technical_validity") != "valid" or row.get("performance_outcome") != "measured":
+    if row.get("technical_validity") != "valid" or row.get("performance_outcome") not in {"measured", "poor_but_valid"}:
         raise MatchedComparisonError(f"{controller}/{workload_pattern}/seed-{seed} is not a valid measured baseline")
 
     output_dir = _path(str(row.get("output_dir", "")))
@@ -189,7 +189,7 @@ def _validate_one_baseline(
         or summary.get("controller") != controller
         or summary.get("workload") != workload_pattern
         or summary.get("technical_validity") != "valid"
-        or summary.get("performance_outcome") != "measured"
+        or summary.get("performance_outcome") not in {"measured", "poor_but_valid"}
     ):
         raise MatchedComparisonError(f"{controller} summary does not confirm a valid measured cell")
 
@@ -231,10 +231,12 @@ def validate_matched_baseline_pair(
     workload_manifest_hashes: dict[str, Any],
 ) -> dict[str, Any]:
     """Require matching, measured HPA and KEDA cells for one v1 run."""
-    if controller != "headlight":
-        raise MatchedComparisonError("matched v1 comparison mode only supports the Headlight controller")
-    if seed not in {101, 102, 103}:
-        raise MatchedComparisonError("matched v1 comparison mode only supports seeds 101, 102, and 103")
+    if controller not in {"headlight", "threshold"}:
+        raise MatchedComparisonError("matched v1 comparison mode only supports Headlight and Threshold")
+    supported_seeds = {101, 102, 103} if controller == "headlight" else {101, 102, 103, 104, 105}
+    if seed not in supported_seeds:
+        permitted = "101, 102, and 103" if controller == "headlight" else "101 through 105"
+        raise MatchedComparisonError(f"matched v1 comparison mode only supports seeds {permitted}")
     if workload_pattern not in {"gradual-ramp", "flash-crowd", "diurnal"}:
         raise MatchedComparisonError(f"unsupported matched workload: {workload_pattern}")
     if capacity != 4:
@@ -282,6 +284,8 @@ def validate_matched_baseline_pair(
     return {
         "schema_version": "headlight.matched-v1-comparison/v1",
         "comparison_status": "matched_baseline_evidence_validated",
+        "comparison_controller": controller,
+        "environment_equivalence_established": False,
         "baseline_source_manifest": str(source_manifest_path),
         "baseline_source_manifest_sha256": _sha256(source_manifest_path),
         "capacity_users": capacity,

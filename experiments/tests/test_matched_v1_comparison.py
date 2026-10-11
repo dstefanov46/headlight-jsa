@@ -54,12 +54,12 @@ class MatchedV1ComparisonTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
-    def _source_manifest(self, *, gateway_hash: str = "gateway-hash", split_trace: bool = False) -> Path:
+    def _source_manifest(self, *, gateway_hash: str = "gateway-hash", split_trace: bool = False, seed: int = 101) -> Path:
         sources = []
         for controller in ("hpa", "keda"):
             output = self.root / controller
-            raw = output / "seed-101" / "raw"
-            summary = output / "seed-101" / "summaries" / "summary.csv"
+            raw = output / f"seed-{seed}" / "raw"
+            summary = output / f"seed-{seed}" / "summaries" / "summary.csv"
             raw.mkdir(parents=True)
             summary.parent.mkdir(parents=True)
             baseline_workload = {
@@ -103,7 +103,7 @@ class MatchedV1ComparisonTests(unittest.TestCase):
                 "1481,GET,route.list,200,50,\n", encoding="utf-8")
             summary.write_text(
                 "seed,controller,workload,technical_validity,performance_outcome\n"
-                f"101,{controller},gradual-ramp,valid,measured\n",
+                f"{seed},{controller},gradual-ramp,valid,measured\n",
                 encoding="utf-8",
             )
             (raw / "measurement_window.json").write_text(
@@ -120,7 +120,7 @@ class MatchedV1ComparisonTests(unittest.TestCase):
             )
             sources.append({
                 "controller": controller,
-                "seed": 101,
+                "seed": seed,
                 "workload": "gradual-ramp",
                 "load_trace_sha256": profile_hash,
                 "output_dir": str(output),
@@ -134,13 +134,13 @@ class MatchedV1ComparisonTests(unittest.TestCase):
         path.write_text(json.dumps({"sources": sources}), encoding="utf-8")
         return path
 
-    def _validate(self, path: Path) -> dict:
+    def _validate(self, path: Path, *, controller: str = "headlight", seed: int = 101) -> dict:
         with patch.dict(os.environ, {"HEADLIGHT_EVALUATION_CAPACITY": "4"}):
             return validate_matched_baseline_pair(
                 path,
-                controller="headlight",
+                controller=controller,
                 workload_pattern="gradual-ramp",
-                seed=101,
+                seed=seed,
                 capacity=4,
                 workload=self.workload,
                 measurement_seconds=1200,
@@ -155,6 +155,37 @@ class MatchedV1ComparisonTests(unittest.TestCase):
         evidence = self._validate(self._source_manifest())
         self.assertEqual(set(evidence["baselines"]), {"hpa", "keda"})
         self.assertEqual(evidence["capacity_users"], 4)
+
+    def test_threshold_accepts_extension_seeds_and_records_comparison_controller(self) -> None:
+        evidence = self._validate(self._source_manifest(seed=104), controller="threshold", seed=104)
+        self.assertEqual(evidence["comparison_controller"], "threshold")
+        self.assertEqual(evidence["seed"], 104)
+        self.assertEqual(set(evidence["baselines"]), {"hpa", "keda"})
+
+    def test_threshold_retains_poor_but_valid_baselines(self) -> None:
+        path = self._source_manifest(seed=105)
+        payload = json.loads(path.read_text())
+        for row in payload["sources"]:
+            row["performance_outcome"] = "poor_but_valid"
+            summary = Path(row["summary_csv"])
+            summary.write_text(summary.read_text().replace("valid,measured", "valid,poor_but_valid"))
+        path.write_text(json.dumps(payload))
+        evidence = self._validate(path, controller="threshold", seed=105)
+        self.assertEqual(evidence["seed"], 105)
+
+    def test_threshold_requires_capacity_contract_for_effective_gateway(self) -> None:
+        from experiments import run_experiment as runner
+        from experiments.lib.capacity_contract import CapacityContractError
+        manifest = {"spec": {"controller": {"controller": "threshold"},
+                             "workload": self.workload, "run": {}}}
+        env = {key: value for key, value in os.environ.items() if key != "HEADLIGHT_CAPACITY_CONTRACT"}
+        with patch.dict(os.environ, env, clear=True), patch.object(runner, "GATEWAY_PROTOCOL", {"reference": self.gateway_reference}):
+            with patch.object(runner, "validate_capacity_contract", side_effect=[
+                CapacityContractError("gateway protocol reference"), ({"selected_capacity": 4}, [])
+            ]) as validator:
+                with self.assertRaises(CapacityContractError):
+                    runner.prepare_capacity_contract(manifest, False, self.root, matched_baselines=True)
+                self.assertEqual(validator.call_count, 1)
 
     def test_rejects_baselines_with_different_gateway_reference(self) -> None:
         with self.assertRaisesRegex(MatchedComparisonError, "gateway protocol"):
@@ -240,10 +271,16 @@ class MatchedV1ComparisonTests(unittest.TestCase):
             self._validate(path)
 
     def test_matched_cli_dry_run_generates_c4_and_persists_mode(self) -> None:
+        self._check_matched_cli_dry_run("headlight", 101)
+
+    def test_threshold_cli_dry_run_validates_extension_seed_bundle(self) -> None:
+        self._check_matched_cli_dry_run("threshold", 104)
+
+    def _check_matched_cli_dry_run(self, controller: str, seed: int) -> None:
         from experiments.run_experiment import _rendered_workload_hashes
-        path = self._source_manifest()
+        path = self._source_manifest(seed=seed)
         payload = json.loads(path.read_text(encoding="utf-8"))
-        run_path = "experiments/configs/runs/headlight-gradual-ramp-multi-cluster-headlight.yaml"
+        run_path = f"experiments/configs/runs/{controller}-gradual-ramp-multi-cluster-headlight.yaml"
         manifest = resolve_run(Path(run_path))
         with patch.dict(os.environ, {
             "HEADLIGHT_GATEWAY_PROTOCOL_PATH": "experiments/configs/gateway-protocols/research-v4-gateway.yaml"
@@ -262,11 +299,11 @@ class MatchedV1ComparisonTests(unittest.TestCase):
         env["HEADLIGHT_EXPERIMENT_OUTPUT_DIR"] = str(output)
         result = subprocess.run(
             [sys.executable, "experiments/run_experiment.py", "--run", run_path,
-             "--seeds", "101", "--dry-run", "--matched-baseline-manifest", str(path)],
+             "--seeds", str(seed), "--dry-run", "--matched-baseline-manifest", str(path)],
             cwd=REPO_ROOT, env=env, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        raw = output / "seed-101" / "raw"
+        raw = output / f"seed-{seed}" / "raw"
         evidence = json.loads((raw / "matched_baseline_comparison.json").read_text(encoding="utf-8"))
         self.assertEqual(hashlib.sha256((raw / "load_profile.csv").read_bytes()).hexdigest(),
                          evidence["load_trace_sha256"])
@@ -276,10 +313,10 @@ class MatchedV1ComparisonTests(unittest.TestCase):
         changed = dict(evidence, load_trace_sha256="wrong-trace")
         (raw / "matched_baseline_comparison.json").write_text(json.dumps(changed), encoding="utf-8")
         with self.assertRaisesRegex(BundleQualityError, "matched comparison evidence"):
-            validate_bundle(output / "seed-101", saved, dry_run=True)
+            validate_bundle(output / f"seed-{seed}", saved, dry_run=True)
         (raw / "matched_baseline_comparison.json").unlink()
         with self.assertRaisesRegex(BundleQualityError, "matched_baseline_comparison"):
-            validate_bundle(output / "seed-101", saved, dry_run=True)
+            validate_bundle(output / f"seed-{seed}", saved, dry_run=True)
 
     def test_explicit_capacity_does_not_change_ordinary_shapes_or_environment(self) -> None:
         from experiments.lib.workloads import generate_shape
@@ -407,6 +444,28 @@ class MatchedV1ComparisonTests(unittest.TestCase):
             deployment["spec"]["template"]["spec"]["containers"][0]["env"][0]["value"] = "0"
             deployment["status"]["availableReplicas"] = 0
             with self.assertRaisesRegex(RuntimeError, "available"):
+                runner.verify_matched_controller_active(manifest, self.root)
+
+    def test_threshold_runtime_requires_expected_deployed_image_digest(self) -> None:
+        from experiments import run_experiment as runner
+        manifest = {"spec": {"controller": {"controller": "threshold"}, "topology": {"namespace": "trainticket"}}}
+        (self.root / "raw").mkdir()
+        image = "local/threshold:source-hash"
+        deployment = {"spec": {"replicas": 1, "template": {"spec": {"containers": [{
+            "name": "autoscaler", "image": image,
+            "env": [{"name": "HEADLIGHT_SHADOW_MODE", "value": "0"}],
+        }]}}}, "status": {"availableReplicas": 1}}
+        pod = {"metadata": {"name": "threshold-pod"}, "status": {"containerStatuses": [{
+            "name": "autoscaler", "ready": True, "imageID": "registry/import@sha256:expected",
+        }]}}
+        env = {"HEADLIGHT_THRESHOLD_IMAGE": image, "HEADLIGHT_THRESHOLD_IMAGE_ID": "sha256:expected"}
+        with patch.dict(os.environ, env), patch.object(runner, "kubectl_json", side_effect=[deployment, {"items": [pod]}]):
+            runner.verify_matched_controller_active(manifest, self.root)
+        evidence = json.loads((self.root / "raw/matched_controller_runtime.json").read_text())
+        self.assertEqual(evidence["pod_images"][0]["image_id"], "registry/import@sha256:expected")
+        pod["status"]["containerStatuses"][0]["imageID"] = "registry/import@sha256:other"
+        with patch.dict(os.environ, env), patch.object(runner, "kubectl_json", side_effect=[deployment, {"items": [pod]}]):
+            with self.assertRaisesRegex(RuntimeError, "image digest"):
                 runner.verify_matched_controller_active(manifest, self.root)
 
     def test_matched_telemetry_requires_full_window_and_actual_warmup(self) -> None:
