@@ -249,7 +249,8 @@ class BaselineExtensionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=campaign.REPO_ROOT / "results") as directory:
             kubeconfig = Path(directory) / "test-kubeconfig"
             kubeconfig.write_text("# External kubectl calls are replaced by test responses.\n")
-            with patch("experiments.scripts.prepare_hpa_keda_campaign.subprocess.run", side_effect=self._preparation_command), \
+            with patch.object(campaign, "LEGACY_STATE_DIR", Path(directory) / "shared-lock"), \
+                 patch("experiments.scripts.prepare_hpa_keda_campaign.subprocess.run", side_effect=self._preparation_command), \
                  patch("experiments.scripts.prepare_hpa_keda_campaign.check_prometheus_ready"), \
                  patch("experiments.scripts.prepare_hpa_keda_campaign.audit_baselines", return_value={"sources": []}), \
                  patch.dict(os.environ, {"HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined",
@@ -293,7 +294,8 @@ class BaselineExtensionTests(unittest.TestCase):
                             result.returncode, result.stderr = 1, "gateway unavailable"
                     return result
 
-                with patch("experiments.scripts.prepare_hpa_keda_campaign.subprocess.run", side_effect=command), \
+                with patch.object(campaign, "LEGACY_STATE_DIR", root / "shared-lock"), \
+                     patch("experiments.scripts.prepare_hpa_keda_campaign.subprocess.run", side_effect=command), \
                      patch("experiments.scripts.prepare_hpa_keda_campaign.check_prometheus_ready"), \
                      patch("experiments.scripts.prepare_hpa_keda_campaign.audit_baselines", return_value={"sources": []}), \
                      patch.dict(os.environ, {"HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined",
@@ -308,7 +310,8 @@ class BaselineExtensionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=campaign.REPO_ROOT / "results") as directory:
             args = campaign.parse_args(["--baseline-extension", "--campaign-dir", directory])
             with patch.multiple(campaign, SEEDS=campaign.SEEDS, CONTROLLERS=campaign.CONTROLLERS,
-                                CAMPAIGN_STATE_DIR=campaign.CAMPAIGN_STATE_DIR, BASELINE_EXTENSION=False), \
+                                CAMPAIGN_STATE_DIR=campaign.CAMPAIGN_STATE_DIR, BASELINE_EXTENSION=False,
+                                LEGACY_STATE_DIR=Path(directory) / "shared-lock"), \
                  patch.object(campaign, "parse_args", return_value=args), \
                  patch.object(campaign, "extension_plan", return_value={"cells": []}), \
                  patch.object(campaign, "validate_environment"), \
