@@ -118,6 +118,14 @@ if [[ "${HEADLIGHT_BUILD_LOCAL_IMAGES:-1}" == "1" ]]; then
   kind load docker-image local/headlight-lstm:dev --name cluster3
 fi
 
+echo "== Refreshing the shared TrainTicket gateway for current Kind node addresses =="
+HEADLIGHT_KUBECONFIG="$kubeconfig" \
+  "$repo_root/experiments/scripts/deploy_trainticket_gateway.sh"
+
+echo "== Checking the shared gateway end to end =="
+HEADLIGHT_KUBECONFIG="$kubeconfig" \
+  "$repo_root/experiments/scripts/smoke_trainticket_gateway.sh"
+
 echo
 echo "Paper testbed is ready."
 echo "KUBECONFIG=$kubeconfig"

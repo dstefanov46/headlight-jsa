@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 from contextlib import ExitStack
+import csv
 import fcntl
+import io
 import json
 import os
 from pathlib import Path
@@ -56,8 +58,63 @@ def _prepare_environment(root: Path) -> None:
         ], cwd=REPO_ROOT, check=True, capture_output=True, text=True, timeout=30)
         return result.stdout
 
+    def verify_gateway() -> None:
+        configmap = json.loads(kubectl(
+            "cluster1", "-n", "trainticket", "get", "configmap",
+            "trainticket-gateway-config", "-o", "json",
+        ))
+        config = configmap.get("data", {}).get("haproxy.cfg", "")
+        for context, service_port in (("cluster2", 80), ("cluster3", 80)):
+            node = json.loads(kubectl(context, "get", "nodes", "-o", "json"))["items"][0]
+            address = next(a["address"] for a in node["status"]["addresses"]
+                           if a["type"] == "InternalIP")
+            service = json.loads(kubectl(
+                context, "-n", "istio-system", "get", "service",
+                "istio-ingressgateway", "-o", "json",
+            ))
+            ports = service["spec"]["ports"]
+            http_port = next(p["nodePort"] for p in ports if p["port"] == service_port)
+            status_port = next(p["nodePort"] for p in ports if p["port"] == 15021)
+            expected = f"server {context} {address}:{http_port} check port {status_port} weight 0"
+            if config.count(expected) < 3:
+                raise RuntimeError(
+                    f"gateway config is stale for {context}; refresh it with "
+                    "experiments/scripts/deploy_trainticket_gateway.sh"
+                )
+
+        result = subprocess.run([
+            "kubectl", "--kubeconfig", environment["HEADLIGHT_KUBECONFIG"],
+            "--context", "cluster1", "-n", "trainticket", "exec", "-i",
+            "deployment/trainticket-gateway", "-c", "haproxy", "--", "nc",
+            "-w", "2", "127.0.0.1", "9999",
+        ], cwd=REPO_ROOT, input="show stat\n", check=False,
+            capture_output=True, text=True, timeout=15)
+        if result.returncode:
+            raise RuntimeError(f"cannot inspect HAProxy gateway health: {result.stderr.strip()}")
+        rows = csv.DictReader(io.StringIO(result.stdout))
+        backends = {"auth", "route", "travel"}
+        members = {"cluster2", "cluster3"}
+        states = {
+            (row["# pxname"], row["svname"]): row
+            for row in rows
+            if row.get("# pxname") in backends and row.get("svname") in members
+        }
+        expected_servers = {(backend, member) for backend in backends for member in members}
+        down = sorted(
+            f"{backend}/{member}={states.get((backend, member), {}).get('status', 'missing')}"
+            for backend, member in expected_servers
+            if states.get((backend, member), {}).get("status") != "UP"
+        )
+        if down:
+            raise RuntimeError(
+                "shared gateway backends are not healthy (" + ", ".join(down) + "); "
+                "refresh with experiments/scripts/deploy_trainticket_gateway.sh and "
+                "qualify with experiments/scripts/smoke_trainticket_gateway.sh"
+            )
+
     for context in ("karmada-host", "karmada-apiserver", "cluster1", "cluster2", "cluster3"):
         kubectl(context, "get", "--raw=/readyz")
+    verify_gateway()
 
     urls = []
     node_provenance = {}

@@ -176,31 +176,49 @@ class BaselineExtensionTests(unittest.TestCase):
                 self.assertEqual(row["controller"], cell["controller"])
                 self.assertEqual(campaign.sha256(root / "raw/load_profile.csv"), campaign.EXPECTED_TRACES[cell["workload"]])
 
+    def _preparation_command(self, args, **kwargs):
+        if args[0] == "docker":
+            value = '{"DockerRootDir":"/var/lib/docker","Driver":"overlay2"}'
+        elif "--raw=/readyz" in args:
+            value = "ok"
+        elif args[0] == "findmnt":
+            value = "ext4"
+        elif "configmap" in args:
+            config = "\n".join(
+                f"server {cluster} {ip}:30080 check port 30021 weight 0"
+                for _ in range(3)
+                for cluster, ip in (("cluster2", "172.18.0.10"), ("cluster3", "172.18.0.11"))
+            )
+            value = json.dumps({"data": {"haproxy.cfg": config}})
+        elif "exec" in args:
+            self.assertEqual(kwargs["input"], "show stat\n")
+            value = "# pxname,svname,status\n" + "".join(
+                f"{backend},{member},UP\n"
+                for backend in ("auth", "route", "travel")
+                for member in ("cluster2", "cluster3")
+            )
+        elif "istio-ingressgateway" in args:
+            value = json.dumps({"spec": {"ports": [
+                {"port": 80, "nodePort": 30080}, {"port": 15021, "nodePort": 30021}
+            ]}})
+        elif "service" in args:
+            value = json.dumps({"spec": {"type": "NodePort", "ports": [{"port": 9090, "nodePort": 32090}]}})
+        elif "nodes" in args:
+            cluster = args[args.index("--context") + 1]
+            ip = "172.18.0.10" if cluster == "cluster2" else "172.18.0.11"
+            value = json.dumps({"items": [{"status": {"addresses": [{"type": "InternalIP", "address": ip}],
+                                                       "nodeInfo": {"kubeletVersion": "v1.32.0"}}}]})
+        else:
+            self.fail(f"unexpected external command: {args}")
+        return subprocess.CompletedProcess(args, 0, stdout=value, stderr="")
+
     def test_preparation_discovers_current_endpoints_and_writes_private_environment(self):
         from experiments.scripts.prepare_hpa_keda_campaign import prepare_environment
-
-        def command(args, **kwargs):
-            if args[0] == "docker":
-                value = '{"DockerRootDir":"/var/lib/docker","Driver":"overlay2"}'
-            elif "--raw=/readyz" in args:
-                value = "ok"
-            elif args[0] == "findmnt":
-                value = "ext4"
-            elif "service" in args:
-                value = json.dumps({"spec": {"type": "NodePort", "ports": [{"port": 9090, "nodePort": 32090}]}})
-            elif "nodes" in args:
-                cluster = args[args.index("--context") + 1]
-                ip = "172.18.0.10" if cluster == "cluster2" else "172.18.0.11"
-                value = json.dumps({"items": [{"status": {"addresses": [{"type": "InternalIP", "address": ip}],
-                                                           "nodeInfo": {"kubeletVersion": "v1.32.0"}}}]})
-            else:
-                self.fail(f"unexpected external command: {args}")
-            return subprocess.CompletedProcess(args, 0, stdout=value, stderr="")
 
         with tempfile.TemporaryDirectory(dir=campaign.REPO_ROOT / "results") as directory:
             kubeconfig = Path(directory) / "test-kubeconfig"
             kubeconfig.write_text("# External kubectl calls are replaced by test responses.\n")
-            with patch("experiments.scripts.prepare_hpa_keda_campaign.subprocess.run", side_effect=command), \
+            with patch("experiments.scripts.prepare_hpa_keda_campaign.subprocess.run", side_effect=self._preparation_command), \
                  patch("experiments.scripts.prepare_hpa_keda_campaign.check_prometheus_ready"), \
                  patch("experiments.scripts.prepare_hpa_keda_campaign.audit_baselines", return_value={"sources": []}), \
                  patch.dict(os.environ, {"HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined",
@@ -216,6 +234,44 @@ class BaselineExtensionTests(unittest.TestCase):
             self.assertEqual(provenance["docker"]["DockerRootDir"], "/var/lib/docker")
             snapshot = campaign.REPO_ROOT / provenance["snapshot_path"]
             self.assertEqual(json.loads(snapshot.read_text()), provenance)
+
+    def test_preparation_rejects_stale_or_unhealthy_gateway_before_writing_environment(self):
+        from experiments.scripts.prepare_hpa_keda_campaign import prepare_environment
+
+        for scenario, message in (
+            ("stale", "gateway config is stale"),
+            ("down", "route/cluster3=DOWN"),
+            ("missing", "route/cluster3=missing"),
+            ("exec-error", "cannot inspect HAProxy gateway health"),
+        ):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory(dir=campaign.REPO_ROOT / "results") as directory:
+                root = Path(directory)
+                kubeconfig = root / "test-kubeconfig"
+                kubeconfig.write_text("# Mocked Kubernetes responses only.\n")
+
+                def command(args, **kwargs):
+                    result = self._preparation_command(args, **kwargs)
+                    if scenario == "stale" and "configmap" in args:
+                        result.stdout = result.stdout.replace("172.18.0.10", "172.18.0.99")
+                    elif "exec" in args:
+                        if scenario == "down":
+                            result.stdout = result.stdout.replace("route,cluster3,UP", "route,cluster3,DOWN")
+                        elif scenario == "missing":
+                            result.stdout = result.stdout.replace("route,cluster3,UP\n", "")
+                        elif scenario == "exec-error":
+                            result.returncode, result.stderr = 1, "gateway unavailable"
+                    return result
+
+                with patch("experiments.scripts.prepare_hpa_keda_campaign.subprocess.run", side_effect=command), \
+                     patch("experiments.scripts.prepare_hpa_keda_campaign.check_prometheus_ready"), \
+                     patch("experiments.scripts.prepare_hpa_keda_campaign.audit_baselines", return_value={"sources": []}), \
+                     patch.dict(os.environ, {"HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined",
+                                             "HEADLIGHT_KUBECONFIG": str(kubeconfig),
+                                             "HEADLIGHT_INTERNAL_KUBECONFIG": str(kubeconfig)}):
+                    with self.assertRaisesRegex(RuntimeError, message):
+                        prepare_environment(root)
+                self.assertFalse((root / "campaign-env.sh").exists())
+                self.assertFalse((root / "environment-provenance.json").exists())
 
     def test_extension_stops_after_first_technical_failure(self):
         with tempfile.TemporaryDirectory(dir=campaign.REPO_ROOT / "results") as directory:
