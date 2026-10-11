@@ -1,0 +1,19 @@
+{
+  "schema_version": "headlight.frozen-source-capsule/v1",
+  "archive": "source-1c1d8ea3fe6d.tar.gz",
+  "archive_sha256": "aeed29755bd5654add5264151dcfae7f60276cb61e328ba096ea1bede24ff8fd",
+  "source_sha256": "1c1d8ea3fe6d9e9e2c0c1ea8895219f91fb6df1995c6203ba81c4d30ed0d86ad",
+  "reference_git_commit": "2bba2043d06b86c624087128f4a8e8aecea4ec93",
+  "reference_worktree_modified": true,
+  "file_count": 66,
+  "recovered_from_reference_commit": [
+    "ai-module/ai-module/headlight/features.py",
+    "ai-module/ai-module/headlight/runtime.py",
+    "ai-module/ai_module_setup.sh",
+    "ai-module/baselines/threshold_controller.py",
+    "ai-module/tests/test_controller.py",
+    "ai-module/threshold_controller_setup.sh"
+  ],
+  "remaining_inputs": "Current checkout bytes verified individually against retained file_sha256; these include the historical dirty v2 changes.",
+  "historical_image_identity_verified": false
+}
