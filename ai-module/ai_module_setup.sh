@@ -222,6 +222,14 @@ fi
 kubectl --context="$context" -n trainticket set env deployment/ai-module \
   HEADLIGHT_SHADOW_MODE="${HEADLIGHT_SHADOW_MODE:-0}" \
   HEADLIGHT_POLICY_CONFIG="/config/policy/policy.json"
+kubectl --context="$context" -n trainticket set env deployment/ai-module \
+  HEADLIGHT_V1_DIAGNOSTIC_LOG="${HEADLIGHT_V1_DIAGNOSTIC_LOG:-}" \
+  HEADLIGHT_V1_DIAGNOSTIC_MAX_BYTES="${HEADLIGHT_V1_DIAGNOSTIC_MAX_BYTES:-134217728}" \
+  HEADLIGHT_V1_PROMETHEUS_CLUSTERS="${HEADLIGHT_V1_PROMETHEUS_CLUSTERS:-}" \
+  HEADLIGHT_RUN_ID="${HEADLIGHT_RUN_ID:-}" \
+  HEADLIGHT_SEED="${HEADLIGHT_SEED:-}" \
+  HEADLIGHT_CODE_REVISION="${HEADLIGHT_CODE_REVISION:-unknown}" \
+  HEADLIGHT_IMAGE_REVISION="${HEADLIGHT_IMAGE_REVISION:-unknown}"
 kubectl --context="$context" -n trainticket rollout restart deployment/ai-module
 kubectl --context="$context" -n trainticket rollout status deployment/ai-module --timeout="${HEADLIGHT_CONTROLLER_WAIT_TIMEOUT:-600s}"
 

@@ -534,6 +534,7 @@ class PrometheusMetricCollector:
         cluster_names: tuple[str, ...] | None = None,
         cpu_rate_window: str | None = None,
         observed_zero_error_rate: bool = False,
+        capture_observations: bool = False,
     ) -> None:
         self.base_urls = tuple(
             endpoint.strip().rstrip("/")
@@ -551,6 +552,8 @@ class PrometheusMetricCollector:
         self.diagnostic_logging = bool(diagnostic_logging)
         self.cpu_rate_window = cpu_rate_window
         self.observed_zero_error_rate = bool(observed_zero_error_rate)
+        self.capture_observations = bool(capture_observations)
+        self.observation_evidence: dict[str, Any] = {}
         if cluster_names is not None:
             if (
                 len(cluster_names) != len(self.base_urls)
@@ -567,11 +570,17 @@ class PrometheusMetricCollector:
         self.last_observed_at = np.full(shape, -1, dtype=np.int64)
 
     def _query(self, query: str, timestamp: int, feature_name: str) -> list[dict[str, Any]]:
+        evidence = {"query": query, "timestamp": timestamp, "endpoints": []}
+        if self.capture_observations:
+            self.observation_evidence[feature_name] = evidence
         if self.query_function is not None:
             started = time.perf_counter()
             try:
                 result = self.query_function(query, timestamp)
             except Exception as exc:
+                if self.capture_observations:
+                    evidence["endpoints"].append({"endpoint": "query_function", "cluster": None,
+                        "status": "error", "error_type": type(exc).__name__})
                 self._query_diagnostics.append({
                     "endpoint": "query_function", "status": "error",
                     "duration_ms": round((time.perf_counter() - started) * 1000, 3),
@@ -583,6 +592,9 @@ class PrometheusMetricCollector:
                 "duration_ms": round((time.perf_counter() - started) * 1000, 3),
                 **self._result_diagnostic(result, feature_name),
             })
+            if self.capture_observations:
+                evidence["endpoints"].append({"endpoint": "query_function", "cluster": None,
+                    "status": "ok", "result": result})
             return result
         params = urllib.parse.urlencode({"query": query, "time": timestamp})
         combined: list[dict[str, Any]] = []
@@ -599,12 +611,20 @@ class PrometheusMetricCollector:
                     raise RuntimeError(f"Prometheus query failed at {base_url}: {payload}")
                 result = payload.get("data", {}).get("result", [])
             except Exception as exc:
+                if self.capture_observations:
+                    evidence["endpoints"].append({"endpoint": base_url,
+                        "cluster": self.cluster_names[endpoint_index] if self.cluster_names else None,
+                        "status": "error", "error_type": type(exc).__name__})
                 self._query_diagnostics.append({
                     "endpoint": base_url, "status": "error",
                     "duration_ms": round((time.perf_counter() - started) * 1000, 3),
                     "error_type": type(exc).__name__,
                 })
                 raise
+            if self.capture_observations:
+                evidence["endpoints"].append({"endpoint": base_url,
+                    "cluster": self.cluster_names[endpoint_index] if self.cluster_names else None,
+                    "status": "ok", "result": result})
             self._query_diagnostics.append({
                 "endpoint": base_url, "status": "ok", "result_count": len(result),
                 "duration_ms": round((time.perf_counter() - started) * 1000, 3),

@@ -8,6 +8,7 @@ import subprocess
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 try:
     import numpy as np
@@ -651,8 +652,10 @@ class ControllerTests(unittest.TestCase):
                 "lstm",
                 root / "actions.jsonl",
             )
-            for sample_index in range(24):
-                result = runtime.run_once(1000 + sample_index * 15)
+            output = io.StringIO()
+            with redirect_stdout(output):
+                for sample_index in range(24):
+                    result = runtime.run_once(1000 + sample_index * 15)
             self.assertIsNotNone(result["inference_duration_ms"])
             self.assertEqual(len(session.calls), 1)
             self.assertEqual(runtime.buffers["ts-auth"][-1][BASE_FEATURES.index("request_rate")], 24)
@@ -662,6 +665,18 @@ class ControllerTests(unittest.TestCase):
             ]
             self.assertTrue(any(row["prediction"] for row in rows))
             self.assertTrue(any(row["desired_replicas"] != row["previous_replicas"] for row in rows))
+            streamed = [json.loads(line.split("HEADLIGHT_ACTION_JSON ", 1)[1])
+                        for line in output.getvalue().splitlines() if line.startswith("HEADLIGHT_ACTION_JSON ")]
+            self.assertEqual(streamed, rows)
+            failed_output = io.StringIO()
+            with redirect_stdout(failed_output), patch.object(actuator, "apply", side_effect=RuntimeError("actuation disconnected")):
+                with self.assertRaisesRegex(RuntimeError, "actuation disconnected"):
+                    runtime.run_once(1360)
+            proposals = [json.loads(line.split("HEADLIGHT_PROPOSAL_JSON ", 1)[1])
+                         for line in failed_output.getvalue().splitlines() if line.startswith("HEADLIGHT_PROPOSAL_JSON ")]
+            self.assertEqual(len(proposals), 18)
+            self.assertTrue(all(record["timestamp"] == 1360 for record in proposals))
+            self.assertTrue(all("desired_replicas" in record and "prediction" in record for record in proposals))
 
     def test_headlight_and_lstm_load_same_frozen_policy_configuration(self) -> None:
         headlight_policy = ForecastPlacementPolicy(self.advanced, self._capacity())
