@@ -17,6 +17,47 @@ from experiments.lib.config import REPO_ROOT, resolve_run
 
 
 class ThresholdExploratoryTests(unittest.TestCase):
+    def test_selected_seed_set_expands_to_all_registered_workloads(self):
+        from experiments.scripts import run_threshold_exploratory_campaign as campaign
+
+        cells = campaign.campaign_cells_for_seeds([101, 102, 103])
+
+        self.assertEqual(len(cells), 9)
+        self.assertEqual({seed for seed, _ in cells}, {101, 102, 103})
+        self.assertEqual(
+            {(seed, workload) for seed, workload in cells},
+            {
+                (seed, workload)
+                for seed in (101, 102, 103)
+                for workload in ("gradual-ramp", "diurnal", "flash-crowd")
+            },
+        )
+
+    def test_selected_campaign_cells_keep_exploratory_unmatched_metadata(self):
+        from experiments import run_experiment as runner
+
+        env = {
+            "HEADLIGHT_EVALUATION_CAPACITY": "4",
+            "HEADLIGHT_TRAINTICKET_PATH": "advanced-ticket",
+            "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": "capacity-vm",
+            "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined",
+        }
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            runner, "GATEWAY_PROTOCOL", {"reference": {}}
+        ), patch.dict(os.environ, env):
+            for seed in (101, 102, 103):
+                output = Path(directory) / f"seed-{seed}"
+                manifest = resolve_run(
+                    Path("experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml")
+                )
+                runner.configure_exploratory_trial(
+                    manifest, [seed], output, None, campaign_cell=True
+                )
+                evidence = runner.exploratory_trial_metadata(manifest)
+                self.assertEqual(evidence["seed"], seed)
+                self.assertFalse(evidence["capacity_qualified"])
+                self.assertFalse(evidence["matched_comparison_eligible"])
+
     def test_campaign_import_does_not_load_runner_before_prepared_environment(self):
         result = subprocess.run(
             [sys.executable, "-c", (

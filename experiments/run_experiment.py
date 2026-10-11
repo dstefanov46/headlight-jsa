@@ -209,8 +209,8 @@ def configure_exploratory_trial(
         raise ValueError("exploratory trials require Threshold and the shared gateway protocol")
     workload = manifest["spec"]["workload"]["pattern"]
     allowed_cells = (
-        {(104, "diurnal"), (104, "flash-crowd"), (105, "gradual-ramp"),
-         (105, "diurnal"), (105, "flash-crowd")}
+        {(seed, pattern) for seed in (101, 102, 103, 104, 105)
+         for pattern in EXPLORATORY_TRACE_HASHES}
         if campaign_cell else {(104, "gradual-ramp")}
     )
     if len(seeds) != 1 or workload not in EXPLORATORY_TRACE_HASHES or (seeds[0], workload) not in allowed_cells:
@@ -252,7 +252,7 @@ def exploratory_trial_metadata(manifest: dict[str, Any]) -> dict[str, Any] | Non
             or manifest["spec"]["run"]["seeds"] != [trial.get("seed")]
             or (trial.get("seed"), trial.get("workload", manifest["spec"]["workload"]["pattern"])) not in {
                 (seed, pattern)
-                for seed in (104, 105)
+                for seed in (101, 102, 103, 104, 105)
                 for pattern in EXPLORATORY_TRACE_HASHES
             }
             or manifest["spec"]["run"].get("matched_baseline_manifest") is not None

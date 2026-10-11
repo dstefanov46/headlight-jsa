@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the five remaining Threshold seed-104/105 cells as exploratory evidence."""
+"""Run selected Threshold evaluation cells as explicitly exploratory evidence."""
 from __future__ import annotations
 
 import argparse
@@ -27,13 +27,15 @@ from experiments.lib.baseline_extension import TRACE_HASHES, baseline_environmen
 PREPARATION_ROOT = REPO_ROOT / "results/threshold-preparation/20261011T071451Z"
 PREPARED_SETTINGS = PREPARATION_ROOT / "prepared-settings.json"
 SMOKE_REPORT = PREPARATION_ROOT / "crp-smoke-verified-cleanup/report.json"
-CELLS = (
+DEFAULT_CELLS = (
     (104, "diurnal"),
     (104, "flash-crowd"),
     (105, "gradual-ramp"),
     (105, "diurnal"),
     (105, "flash-crowd"),
 )
+EXPLORATORY_SEEDS = (101, 102, 103, 104, 105)
+WORKLOADS = tuple(TRACE_HASHES)
 RUN_FILES = {name: f"experiments/configs/runs/threshold-{name}-multi-cluster-headlight.yaml"
              for name in TRACE_HASHES}
 NAMESPACE = "trainticket"
@@ -47,7 +49,21 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def campaign_identity(settings: dict[str, str]) -> dict[str, Any]:
+def campaign_cells_for_seeds(seeds: list[int] | tuple[int, ...]) -> tuple[tuple[int, str], ...]:
+    selected = tuple(int(seed) for seed in seeds)
+    if not selected:
+        raise ValueError("at least one exploratory seed is required")
+    if len(selected) != len(set(selected)):
+        raise ValueError("exploratory seed selection cannot contain duplicates")
+    unsupported = sorted(set(selected) - set(EXPLORATORY_SEEDS))
+    if unsupported:
+        raise ValueError(f"exploratory seeds must be selected from {EXPLORATORY_SEEDS}; got {unsupported}")
+    return tuple((seed, workload) for seed in sorted(selected) for workload in WORKLOADS)
+
+
+def campaign_identity(
+    settings: dict[str, str], cells: tuple[tuple[int, str], ...] = DEFAULT_CELLS,
+) -> dict[str, Any]:
     return {
         "schema_version": "headlight.threshold-exploratory-campaign/v1",
         "scope": "exploratory_not_matched",
@@ -60,7 +76,7 @@ def campaign_identity(settings: dict[str, str]) -> dict[str, Any]:
         "threshold_image_digest": settings["HEADLIGHT_THRESHOLD_IMAGE_ID"],
         "cells": [
             {"seed": seed, "workload": workload, "trace_sha256": TRACE_HASHES[workload]}
-            for seed, workload in CELLS
+            for seed, workload in cells
         ],
     }
 
@@ -401,7 +417,10 @@ def _is_valid_attempt(attempt: Path, seed: int) -> bool:
         return False
 
 
-def run_cell(runner, root: Path, seed: int, workload: str, status: dict[str, Any]) -> dict[str, Any]:
+def run_cell(
+    runner, root: Path, seed: int, workload: str, status: dict[str, Any],
+    cells: tuple[tuple[int, str], ...],
+) -> dict[str, Any]:
     cell_root = root / "cells" / f"{workload}-seed-{seed}"
     previous = _attempts(cell_root)
     valid = _valid_attempts(cell_root, seed)
@@ -418,7 +437,7 @@ def run_cell(runner, root: Path, seed: int, workload: str, status: dict[str, Any
                   "status": "running", "started_at": datetime.now(timezone.utc).isoformat()}
     atomic_json(attempt_root / "campaign-cell-status.json", status_row)
     status[(seed, workload)] = status_row
-    atomic_json(root / "campaign-status.json", {"cells": [status[key] for key in CELLS], "updated_at": time.time()})
+    atomic_json(root / "campaign-status.json", {"cells": [status[key] for key in cells], "updated_at": time.time()})
 
     old_argv = sys.argv
     old_output = os.environ.get("HEADLIGHT_EXPERIMENT_OUTPUT_DIR")
@@ -463,21 +482,27 @@ def run_cell(runner, root: Path, seed: int, workload: str, status: dict[str, Any
             status_row["cleanup_error"] = "could not remove campaign Locust Job/ConfigMap"
         atomic_json(attempt_root / "campaign-cell-status.json", status_row)
         status[(seed, workload)] = status_row
-        atomic_json(root / "campaign-status.json", {"cells": [status[key] for key in CELLS], "updated_at": time.time()})
+        atomic_json(root / "campaign-status.json", {"cells": [status[key] for key in cells], "updated_at": time.time()})
     if not cleanup_successful:
         raise RuntimeError(f"load cleanup failed for {workload}/seed-{seed}; see {attempt_root / 'load-cleanup.log'}")
     return status_row
 
 
-def run_campaign(campaign_dir: Path, prepared_path: Path, *, resume: bool) -> int:
+def run_campaign(
+    campaign_dir: Path, prepared_path: Path, *, resume: bool,
+    cells: tuple[tuple[int, str], ...] = DEFAULT_CELLS,
+) -> int:
     locks = acquire_testbed_locks()
     try:
-        return _run_campaign_locked(campaign_dir, prepared_path, resume=resume)
+        return _run_campaign_locked(campaign_dir, prepared_path, resume=resume, cells=cells)
     finally:
         locks.close()
 
 
-def _run_campaign_locked(campaign_dir: Path, prepared_path: Path, *, resume: bool) -> int:
+def _run_campaign_locked(
+    campaign_dir: Path, prepared_path: Path, *, resume: bool,
+    cells: tuple[tuple[int, str], ...] = DEFAULT_CELLS,
+) -> int:
     root = validate_campaign_root(campaign_dir, resume=resume)
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     root.chmod(0o700)
@@ -490,7 +515,7 @@ def _run_campaign_locked(campaign_dir: Path, prepared_path: Path, *, resume: boo
         raise RuntimeError(f"another process holds campaign lock: {lock_path}") from exc
 
     env, preflight = initialize_environment(root, prepared_path)
-    identity = campaign_identity(env)
+    identity = campaign_identity(env, cells)
     identity["prepared_settings_sha256"] = sha256(prepared_path)
     identity["created_at"] = datetime.now(timezone.utc).isoformat()
     campaign_json = root / "campaign.json"
@@ -506,7 +531,7 @@ def _run_campaign_locked(campaign_dir: Path, prepared_path: Path, *, resume: boo
         atomic_json(root / "preflight.json", preflight)
 
     status: dict[tuple[int, str], dict[str, Any]] = {}
-    for seed, workload in CELLS:
+    for seed, workload in cells:
         status[(seed, workload)] = {"seed": seed, "workload": workload, "status": "pending"}
     status_path = root / "campaign-status.json"
     if resume and status_path.is_file():
@@ -527,7 +552,7 @@ def _run_campaign_locked(campaign_dir: Path, prepared_path: Path, *, resume: boo
         install_readiness_guard(runner, guard, guard_dir)
         metric_stop, metric_thread = start_metrics_observer(root)
         print(f"CAMPAIGN_DIR={root}", flush=True)
-        for seed, workload in CELLS:
+        for seed, workload in cells:
             valid_attempts = _valid_attempts(root / "cells" / f"{workload}-seed-{seed}", seed)
             if len(valid_attempts) > 1:
                 raise RuntimeError(f"multiple valid attempts exist for {workload}/seed-{seed}")
@@ -535,11 +560,11 @@ def _run_campaign_locked(campaign_dir: Path, prepared_path: Path, *, resume: boo
                 valid_attempt = valid_attempts[0]
                 status[(seed, workload)] = {"seed": seed, "workload": workload, "status": "valid",
                                             "attempt": valid_attempt.name, "resumed": True}
-                atomic_json(status_path, {"cells": [status[key] for key in CELLS], "updated_at": time.time()})
+                atomic_json(status_path, {"cells": [status[key] for key in cells], "updated_at": time.time()})
                 continue
             if (guard_dir / "ABORT").exists():
                 raise RuntimeError("campaign host memory guard aborted before next cell")
-            run_cell(runner, root, seed, workload, status)
+            run_cell(runner, root, seed, workload, status, cells)
     except BaseException as exc:
         error = f"{type(exc).__name__}: {exc}"
         raise
@@ -555,7 +580,7 @@ def _run_campaign_locked(campaign_dir: Path, prepared_path: Path, *, resume: boo
             "status": "complete" if error is None else "interrupted_or_failed",
             "error": error,
             "finished_at": datetime.now(timezone.utc).isoformat(),
-            "cells": [status[key] for key in CELLS],
+            "cells": [status[key] for key in cells],
             "matched_comparison_eligible": False,
             "capacity_qualified": False,
         }
@@ -570,13 +595,23 @@ def main() -> int:
     parser.add_argument("--campaign-dir", type=Path,
                         help="new output directory; defaults to a timestamped results/threshold-exploratory path")
     parser.add_argument("--prepared-settings", type=Path, default=PREPARED_SETTINGS)
+    parser.add_argument("--seeds", type=int, nargs="+", choices=EXPLORATORY_SEEDS,
+                        help="run all three workloads for these seeds; without this, run the original five remaining 104/105 cells")
     parser.add_argument("--resume", action="store_true", help="continue this campaign without replacing prior attempts")
     args = parser.parse_args()
-    campaign_dir = args.campaign_dir or (
-        REPO_ROOT / "results/threshold-exploratory" /
-        f"seed104-105-five-cells-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
-    )
-    return run_campaign(campaign_dir, args.prepared_settings, resume=args.resume)
+    cells = DEFAULT_CELLS if args.seeds is None else campaign_cells_for_seeds(args.seeds)
+    if args.campaign_dir is None:
+        if args.seeds is None:
+            campaign_name = "seed104-105-five-cells"
+        else:
+            seed_label = "-".join(str(seed) for seed in sorted(set(args.seeds)))
+            campaign_name = f"seed{seed_label}-exploratory"
+        campaign_dir = REPO_ROOT / "results/threshold-exploratory" / (
+            f"{campaign_name}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+        )
+    else:
+        campaign_dir = args.campaign_dir
+    return run_campaign(campaign_dir, args.prepared_settings, resume=args.resume, cells=cells)
 
 
 if __name__ == "__main__":
