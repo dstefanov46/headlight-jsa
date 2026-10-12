@@ -1,0 +1,107 @@
+{
+  "cells": [
+    {
+      "attempt_count": 2,
+      "controller": "hpa",
+      "seed": 104,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/gradual-ramp-seed-104/hpa-attempt-2",
+      "workload": "gradual-ramp"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "keda",
+      "seed": 104,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/gradual-ramp-seed-104/keda",
+      "workload": "gradual-ramp"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "hpa",
+      "seed": 104,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/diurnal-seed-104/hpa",
+      "workload": "diurnal"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "keda",
+      "seed": 104,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/diurnal-seed-104/keda",
+      "workload": "diurnal"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "hpa",
+      "seed": 104,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/flash-crowd-seed-104/hpa",
+      "workload": "flash-crowd"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "keda",
+      "seed": 104,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/flash-crowd-seed-104/keda",
+      "workload": "flash-crowd"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "hpa",
+      "seed": 105,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/gradual-ramp-seed-105/hpa",
+      "workload": "gradual-ramp"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "keda",
+      "seed": 105,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/gradual-ramp-seed-105/keda",
+      "workload": "gradual-ramp"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "hpa",
+      "seed": 105,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/diurnal-seed-105/hpa",
+      "workload": "diurnal"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "keda",
+      "seed": 105,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/diurnal-seed-105/keda",
+      "workload": "diurnal"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "hpa",
+      "seed": 105,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/flash-crowd-seed-105/hpa",
+      "workload": "flash-crowd"
+    },
+    {
+      "attempt_count": 1,
+      "controller": "keda",
+      "seed": 105,
+      "status": "valid",
+      "valid_output_dir": "results/hpa-keda-extension/seed104-105-20261010T175756Z/cells/flash-crowd-seed-105/keda",
+      "workload": "flash-crowd"
+    }
+  ],
+  "expected_cell_count": 12,
+  "reason": "",
+  "remaining_cell_count": 0,
+  "schema_version": "headlight.campaign-status/v1",
+  "status": "complete",
+  "updated_at": "2026-10-11T03:11:55Z",
+  "valid_cell_count": 12
+}
