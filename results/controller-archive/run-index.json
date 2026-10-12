@@ -1,53 +1,32 @@
 {
   "schema_version": "headlight.controller-archive/v1",
-  "scope": "Controller measurements continuing the HeadLight v2/HPA/KEDA seed 101-103 archive, plus exploratory Threshold runs.",
+  "scope": "Controller measurements continuing the HeadLight v2/HPA/KEDA seed 101–103 archive, HeadLight v2/HPA/KEDA follow-up runs for seeds 104–105, plus exploratory Threshold runs.",
   "expected_cell_count": 60,
-  "archived_cell_count": 54,
+  "archived_cell_count": 60,
   "metric_implementation": "experiments/lib/metrics.py",
   "cohorts": {
     "historical_seed101_103": "Existing 27 measured runs. Preserve the source-manifest comparability notes, including older September 27 seed-101 HPA/KEDA gradual-ramp runs and exploratory seed-101 HeadLight v2 gateway runs.",
     "hpa_keda_followup": "12 completed HPA/KEDA follow-up runs for seeds 104-105. Docker storage changed from tmpfs to persistent disk; equivalence with the historical host/storage environment is not established.",
-    "threshold_exploratory": "15 measured Threshold runs for seeds 101-105. Capacity qualification and matched-comparison eligibility are explicitly false; the historical gateway image was not verified."
+    "threshold_exploratory": "15 measured Threshold runs for seeds 101-105. Capacity qualification and matched-comparison eligibility are explicitly false; the historical gateway image was not verified.",
+    "headlight_v2_followup": "Six measured HeadLight v2 follow-up runs for seeds 104–105 using the emergency-disabled policy. Environment equivalence with historical runs is not established; keep this cohort separate and do not treat it as a matched comparison."
   },
-  "missing_cells": [
-    {
-      "controller": "headlight-v2",
-      "workload": "diurnal",
-      "seed": 104,
-      "reason": "No measured HeadLight v2 extension output is present in this archive."
-    },
-    {
-      "controller": "headlight-v2",
-      "workload": "diurnal",
-      "seed": 105,
-      "reason": "No measured HeadLight v2 extension output is present in this archive."
-    },
-    {
-      "controller": "headlight-v2",
-      "workload": "flash-crowd",
-      "seed": 104,
-      "reason": "No measured HeadLight v2 extension output is present in this archive."
-    },
-    {
-      "controller": "headlight-v2",
-      "workload": "flash-crowd",
-      "seed": 105,
-      "reason": "No measured HeadLight v2 extension output is present in this archive."
-    },
-    {
-      "controller": "headlight-v2",
-      "workload": "gradual-ramp",
-      "seed": 104,
-      "reason": "No measured HeadLight v2 extension output is present in this archive."
-    },
-    {
-      "controller": "headlight-v2",
-      "workload": "gradual-ramp",
-      "seed": 105,
-      "reason": "No measured HeadLight v2 extension output is present in this archive."
-    }
-  ],
+  "missing_cells": [],
   "provenance_artifacts": [
+    {
+      "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/campaign-status.json",
+      "sha256": "fb14db4e5d1b93ab658701ef81c94d88a7e6c96630a438b163538764cac87e68",
+      "size_bytes": 1912
+    },
+    {
+      "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/environment-provenance.json",
+      "sha256": "720e72a88470447810b0122cf9016033b09a9d8a1ea77336242f7184c334ddff",
+      "size_bytes": 4831
+    },
+    {
+      "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/image-build/image-build-provenance.json",
+      "sha256": "5d211652c13e36c92f7e9748f26639412662d00dfc613631466062cba1bf06f5",
+      "size_bytes": 13460
+    },
     {
       "path": "results/headlight-v2-live/qualification-seed102-103-20261004/campaign-status.json",
       "sha256": "98eb1f5f24c030bec86ed648e67607e96e38b6e5a77d1669af1a0bb3d3b6ffe2",
@@ -415,6 +394,308 @@
     },
     {
       "controller": "headlight-v2",
+      "seed": 104,
+      "workload": "diurnal",
+      "cohort": "headlight_v2_followup",
+      "output_dir": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2",
+      "provenance_path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/environment-provenance.json",
+      "experiment_scope": null,
+      "capacity_qualified": null,
+      "matched_comparison_eligible": false,
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "sla_latency_ms": 1000.0,
+      "artifacts": {
+        "environment": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/environment.json",
+          "sha256": "c3e5cb7ec1a74c2ebe1d50365811471130404b817ad3397a0bbfce6df0b24be4",
+          "size_bytes": 1548
+        },
+        "manifest": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/manifest.yaml",
+          "sha256": "ddfd0c937ddcfc4a8496fe6891286c337ea1d45ca4e2dfdd2459f54ae7ab0a96",
+          "size_bytes": 3872
+        },
+        "summary": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/summaries/summary.csv",
+          "sha256": "5cad4080a29cc49ddac336a2572787d773a861e8bc76d9d1365808ef461065df",
+          "size_bytes": 1063
+        },
+        "requests": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/request_events.csv",
+          "sha256": "f0e4fd873d066eaf003e55232c687635f7cf094fa2b2f13d3aa1f9262f2c832e",
+          "size_bytes": 703338
+        },
+        "measurement_window": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/measurement_window.json",
+          "sha256": "5bc29e8224fa9432d5343949415ac3309ae34dd7a0b853029cff2951f8057f25",
+          "size_bytes": 494
+        },
+        "load_profile": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/load_profile.csv",
+          "sha256": "ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2",
+          "size_bytes": 2082
+        },
+        "prometheus": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/prometheus_range_data.json",
+          "sha256": "cd0c463a030b1d95345468c9defaa81065909cd00fa37a533fd270dc3332c804",
+          "size_bytes": 2403215
+        },
+        "controller_actions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/controller_actions.jsonl",
+          "sha256": "61d4e98955dbbd41d9bc781f1f058272d3bc938f8ad64c4c03d83ab3a3ed8e37",
+          "size_bytes": 1858615
+        },
+        "gateway_protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/gateway_protocol.json",
+          "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+          "size_bytes": 1484
+        },
+        "protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/protocol.json",
+          "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+          "size_bytes": 11528
+        },
+        "resource_calculation": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/resource_calculation.json",
+          "sha256": "c3d1ee8fd4af053f9a82c811126e2a2c2350cac72d7d341a4e66a5fbf9c76816",
+          "size_bytes": 699
+        },
+        "prometheus_queries": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/prometheus_queries.json",
+          "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e",
+          "size_bytes": 922
+        },
+        "phase_timestamps": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/phase_timestamps.json",
+          "sha256": "287ea5ac09d77bdf0004e0d2f0f1be84807bc0c4dfc9ea32be81ddf50da56e0b",
+          "size_bytes": 774
+        },
+        "workload_manifest_hashes": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/workload_manifest_hashes.json",
+          "sha256": "697069a5c53c374eb3310b01f78293aaf6a824302ceae9186d943ff00ab5c1d8",
+          "size_bytes": 352
+        },
+        "topology": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/topology.json",
+          "sha256": "37fb6b8b9a3a3fdd8cf707e8dc88d15a4b3117232d8cb22bdbfa1ee2e5efdb51",
+          "size_bytes": 2434
+        },
+        "attempt_status": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/attempt_status.json",
+          "sha256": "49637009dc583974aa7b16eace208b2f19c4899386d51f29aa97f0f3c067d10e",
+          "size_bytes": 103
+        },
+        "ceiling_binding": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/ceiling_binding.json",
+          "sha256": "6213157446627037b29cf0bdb18d39c4cf4f07ee8757470a63a08dd48dc70984",
+          "size_bytes": 982
+        },
+        "actions_handler_batches": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/actions_handler_batches.json",
+          "sha256": "e51a0ae7bd2bbc5dcc43bcbd623d1cb787225ea2a0f1c5718910b9ae479669b0",
+          "size_bytes": 7141
+        },
+        "crp_transitions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/crp_transitions.json",
+          "sha256": "b51d7a4b69e90f358147dac6caeb0db783e4727e74e56b15d51c0d3d91af7daf",
+          "size_bytes": 28367
+        },
+        "kubernetes_events": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/kubernetes_events.json",
+          "sha256": "a2f6a396d0f41eed767201936cae8d3b3335b51017d034f09c400f764506c0e4",
+          "size_bytes": 874227
+        },
+        "hpa_controller_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/hpa_controller_metadata.json",
+          "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "size_bytes": 3
+        },
+        "ai_inference_times": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/ai_inference_times.csv",
+          "sha256": "b284d8e754328c81b70b3acba269fff39fbde6217d0444b1ec63b104a43ce99e",
+          "size_bytes": 1678
+        },
+        "controller_pod_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/controller_pod_provenance.json",
+          "sha256": "20deac7ddd98a1cf18c48bc5c5ed5b14b7878d4d80272119b013825a977080a9",
+          "size_bytes": 20687
+        },
+        "host_resources": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/host_resources.jsonl",
+          "sha256": "fc095d5756d94d649ff1d22525b3f93574c79bff2a5f8aed8d7e4d80ab8076d6",
+          "size_bytes": 283972
+        },
+        "model_bundle_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/model_bundle_metadata.json",
+          "sha256": "4c9a5e14bf7591843eab190c2e7484770f8268708e47e35973ab9b84c27d2d04",
+          "size_bytes": 4088
+        },
+        "model_bundle_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/model_bundle_provenance.json",
+          "sha256": "ffaacf3c41f9d93271ea566a879e1a93ed37327d4a51dd19ab349a86b5133f46",
+          "size_bytes": 5419
+        },
+        "policy_config": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-104/headlight-v2/seed-104/raw/policy_config.json",
+          "sha256": "7201bee951154ad21803ac84f975a1cf01dab7c70633f300c841a573c70cb11e",
+          "size_bytes": 1771
+        }
+      }
+    },
+    {
+      "controller": "headlight-v2",
+      "seed": 105,
+      "workload": "diurnal",
+      "cohort": "headlight_v2_followup",
+      "output_dir": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2",
+      "provenance_path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/environment-provenance.json",
+      "experiment_scope": null,
+      "capacity_qualified": null,
+      "matched_comparison_eligible": false,
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "sla_latency_ms": 1000.0,
+      "artifacts": {
+        "environment": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/environment.json",
+          "sha256": "51a78c2acca1b73078e32fa754e7e3256f1e0b6c344436e8fea4f2fc97eed276",
+          "size_bytes": 1548
+        },
+        "manifest": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/manifest.yaml",
+          "sha256": "40d000d6c174f8aea5078311192bd81cc7de564cd2edd0d41f735d9d154b30ae",
+          "size_bytes": 3872
+        },
+        "summary": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/summaries/summary.csv",
+          "sha256": "c2866f1b02b36cb4cb5693f84b3f2c6ee39890d74fc0bc13be81c0eb265b6f29",
+          "size_bytes": 1061
+        },
+        "requests": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/request_events.csv",
+          "sha256": "b5ea4bf3182b3baa8685bec0c184423543b3bddb5d4d9936a37de33e9bfd86c8",
+          "size_bytes": 697914
+        },
+        "measurement_window": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/measurement_window.json",
+          "sha256": "df6b9cecf6bd280a75fefb60a03977c0297a2ab587b6bd104bedb77ad8255896",
+          "size_bytes": 494
+        },
+        "load_profile": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/load_profile.csv",
+          "sha256": "ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2",
+          "size_bytes": 2082
+        },
+        "prometheus": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/prometheus_range_data.json",
+          "sha256": "189d80cfab97bc3ad6595b71aab924b6b1a060092ef93765d078f47a610c7ca5",
+          "size_bytes": 2343278
+        },
+        "controller_actions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/controller_actions.jsonl",
+          "sha256": "dd3d13efae2089217eb4d42c9d7e5d865d4cfbbcdb12949a2122a19f58a419c5",
+          "size_bytes": 1858699
+        },
+        "gateway_protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/gateway_protocol.json",
+          "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+          "size_bytes": 1484
+        },
+        "protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/protocol.json",
+          "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+          "size_bytes": 11528
+        },
+        "resource_calculation": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/resource_calculation.json",
+          "sha256": "ce318852bac918908d55cf1571f713a55660812f85a453a0a94273f66a527796",
+          "size_bytes": 699
+        },
+        "prometheus_queries": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/prometheus_queries.json",
+          "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e",
+          "size_bytes": 922
+        },
+        "phase_timestamps": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/phase_timestamps.json",
+          "sha256": "23f1e1020668e21cb702221aff87b7030b18d793cdb561472c398ade20077666",
+          "size_bytes": 774
+        },
+        "workload_manifest_hashes": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/workload_manifest_hashes.json",
+          "sha256": "697069a5c53c374eb3310b01f78293aaf6a824302ceae9186d943ff00ab5c1d8",
+          "size_bytes": 352
+        },
+        "topology": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/topology.json",
+          "sha256": "37fb6b8b9a3a3fdd8cf707e8dc88d15a4b3117232d8cb22bdbfa1ee2e5efdb51",
+          "size_bytes": 2434
+        },
+        "attempt_status": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/attempt_status.json",
+          "sha256": "7750c98371ab167ff385628fd0012b02f9371edb16004fbb878c34ff520c81bd",
+          "size_bytes": 103
+        },
+        "ceiling_binding": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/ceiling_binding.json",
+          "sha256": "6213157446627037b29cf0bdb18d39c4cf4f07ee8757470a63a08dd48dc70984",
+          "size_bytes": 982
+        },
+        "actions_handler_batches": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/actions_handler_batches.json",
+          "sha256": "a1a2fd0e28ccf1f3e41bac0af2d0d2ef96c6d5904a9a59e0fe4dc9cc399fc00b",
+          "size_bytes": 17677
+        },
+        "crp_transitions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/crp_transitions.json",
+          "sha256": "2abcab45c730b209bba5edfe3acd87e0634df42669e2eb566b045accd045f0a5",
+          "size_bytes": 28367
+        },
+        "kubernetes_events": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/kubernetes_events.json",
+          "sha256": "51ef0df613a6c7868c39413605d055c52e28ecf65713173de973fc05fa09b5e2",
+          "size_bytes": 929756
+        },
+        "hpa_controller_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/hpa_controller_metadata.json",
+          "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "size_bytes": 3
+        },
+        "ai_inference_times": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/ai_inference_times.csv",
+          "sha256": "54ae743b665cebd1d19dbc058bf46a9df36f89220177b3b668385db62feaeb1f",
+          "size_bytes": 1676
+        },
+        "controller_pod_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/controller_pod_provenance.json",
+          "sha256": "8f23df92e2d3e435bae90b1c514652924afca254192a5b415b0e2629014d121d",
+          "size_bytes": 20685
+        },
+        "host_resources": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/host_resources.jsonl",
+          "sha256": "0459fd074b38a11b39b9eb43370bb050b8876ffc2f4a667ecf916669861c9db3",
+          "size_bytes": 283982
+        },
+        "model_bundle_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/model_bundle_metadata.json",
+          "sha256": "4c9a5e14bf7591843eab190c2e7484770f8268708e47e35973ab9b84c27d2d04",
+          "size_bytes": 4088
+        },
+        "model_bundle_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/model_bundle_provenance.json",
+          "sha256": "ffaacf3c41f9d93271ea566a879e1a93ed37327d4a51dd19ab349a86b5133f46",
+          "size_bytes": 5419
+        },
+        "policy_config": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/diurnal-seed-105/headlight-v2/seed-105/raw/policy_config.json",
+          "sha256": "7201bee951154ad21803ac84f975a1cf01dab7c70633f300c841a573c70cb11e",
+          "size_bytes": 1771
+        }
+      }
+    },
+    {
+      "controller": "headlight-v2",
       "seed": 101,
       "workload": "flash-crowd",
       "cohort": "historical_seed101_103",
@@ -623,6 +904,308 @@
           "path": "results/headlight-v2-live/qualification-flash-crowd-c4-seed-103-20261004/headlight-v2/seed-103/raw/resource_calculation.json",
           "sha256": "a279fa5bf3be93ee1d6c0a7db1188d8ca61d16a80e68eefb93ad5322dd7e0755",
           "size_bytes": 699
+        }
+      }
+    },
+    {
+      "controller": "headlight-v2",
+      "seed": 104,
+      "workload": "flash-crowd",
+      "cohort": "headlight_v2_followup",
+      "output_dir": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2",
+      "provenance_path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/environment-provenance.json",
+      "experiment_scope": null,
+      "capacity_qualified": null,
+      "matched_comparison_eligible": false,
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "sla_latency_ms": 1000.0,
+      "artifacts": {
+        "environment": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/environment.json",
+          "sha256": "e4cead2b61daaf82f53881fcb21d13985b4a4ec3dbbba79c792f237c4cf4198e",
+          "size_bytes": 1548
+        },
+        "manifest": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/manifest.yaml",
+          "sha256": "2f946e774e47663205022da984f428ba529840406ea80c6abf800af05ec7cf5a",
+          "size_bytes": 3969
+        },
+        "summary": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/summaries/summary.csv",
+          "sha256": "1126a71fdfd20a13de1a17c56c1b1e747324d8da70a52c896ac304a8b094aa7c",
+          "size_bytes": 1065
+        },
+        "requests": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/request_events.csv",
+          "sha256": "2a3775e51063ea6039c31b3b6e2cc41a33db1a26bf8260b4eb332ff63515373a",
+          "size_bytes": 296918
+        },
+        "measurement_window": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/measurement_window.json",
+          "sha256": "7744d7edc0ce845ccb7cbaa5455956be5484bb1c4676d0804753d1fbf794319a",
+          "size_bytes": 494
+        },
+        "load_profile": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/load_profile.csv",
+          "sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116",
+          "size_bytes": 1202
+        },
+        "prometheus": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/prometheus_range_data.json",
+          "sha256": "d900df002eeab9394433498267001bd783b50432ac09380a57eda57ae40d73c2",
+          "size_bytes": 1192574
+        },
+        "controller_actions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/controller_actions.jsonl",
+          "sha256": "d778658ba8e1d57641ef8a139f4917c33fb0d21d4dd1e7ef7350ebdc84f44d01",
+          "size_bytes": 995422
+        },
+        "gateway_protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/gateway_protocol.json",
+          "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+          "size_bytes": 1484
+        },
+        "protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/protocol.json",
+          "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+          "size_bytes": 11528
+        },
+        "resource_calculation": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/resource_calculation.json",
+          "sha256": "14d1385ba7c8229f219adac9588b3a30761df08750b371abcdf1ef05c4e1029b",
+          "size_bytes": 699
+        },
+        "prometheus_queries": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/prometheus_queries.json",
+          "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e",
+          "size_bytes": 922
+        },
+        "phase_timestamps": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/phase_timestamps.json",
+          "sha256": "3848cb653f883e99984448a2c49b946db60f42ac22d20779722567e2c493faf7",
+          "size_bytes": 774
+        },
+        "workload_manifest_hashes": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/workload_manifest_hashes.json",
+          "sha256": "697069a5c53c374eb3310b01f78293aaf6a824302ceae9186d943ff00ab5c1d8",
+          "size_bytes": 352
+        },
+        "topology": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/topology.json",
+          "sha256": "37fb6b8b9a3a3fdd8cf707e8dc88d15a4b3117232d8cb22bdbfa1ee2e5efdb51",
+          "size_bytes": 2434
+        },
+        "attempt_status": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/attempt_status.json",
+          "sha256": "bc5e1ef98e7a2a78f6e18797b39285773d6c2dd021154c36ca5900fcab779804",
+          "size_bytes": 103
+        },
+        "ceiling_binding": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/ceiling_binding.json",
+          "sha256": "bca4afe308655341f34ff74a6f89a50f99dfd7213dc5492e6cac24928c3c5683",
+          "size_bytes": 986
+        },
+        "actions_handler_batches": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/actions_handler_batches.json",
+          "sha256": "24d199db455d6b17912d940b1a26c16174a361e576cfd6d031e978f5daa8d50a",
+          "size_bytes": 10549
+        },
+        "crp_transitions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/crp_transitions.json",
+          "sha256": "cb906418c3a7962a05435e913d099de7a6e3aea90dd7289339073a910d573d80",
+          "size_bytes": 28367
+        },
+        "kubernetes_events": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/kubernetes_events.json",
+          "sha256": "9eea9b4dcea880c8c2e983658c47403a6985fa60e8f0c067897ee10e5f697bfa",
+          "size_bytes": 912996
+        },
+        "hpa_controller_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/hpa_controller_metadata.json",
+          "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "size_bytes": 3
+        },
+        "ai_inference_times": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/ai_inference_times.csv",
+          "sha256": "7ae1199ce17dc3405497c49c634cf4bbda50f72caf15e5850ef9d54ba533be30",
+          "size_bytes": 2967
+        },
+        "controller_pod_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/controller_pod_provenance.json",
+          "sha256": "d33779d1b132f4526e6cfb82103e1daa54c930942d2303dca95bc82c02de7ffc",
+          "size_bytes": 20693
+        },
+        "host_resources": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/host_resources.jsonl",
+          "sha256": "e73229722b4a638c2fa2837555b53f7d272ef41a382886555f218ac79063bb11",
+          "size_bytes": 177477
+        },
+        "model_bundle_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/model_bundle_metadata.json",
+          "sha256": "4c9a5e14bf7591843eab190c2e7484770f8268708e47e35973ab9b84c27d2d04",
+          "size_bytes": 4088
+        },
+        "model_bundle_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/model_bundle_provenance.json",
+          "sha256": "ffaacf3c41f9d93271ea566a879e1a93ed37327d4a51dd19ab349a86b5133f46",
+          "size_bytes": 5419
+        },
+        "policy_config": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-104/headlight-v2/seed-104/raw/policy_config.json",
+          "sha256": "7201bee951154ad21803ac84f975a1cf01dab7c70633f300c841a573c70cb11e",
+          "size_bytes": 1771
+        }
+      }
+    },
+    {
+      "controller": "headlight-v2",
+      "seed": 105,
+      "workload": "flash-crowd",
+      "cohort": "headlight_v2_followup",
+      "output_dir": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2",
+      "provenance_path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/environment-provenance.json",
+      "experiment_scope": null,
+      "capacity_qualified": null,
+      "matched_comparison_eligible": false,
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "sla_latency_ms": 1000.0,
+      "artifacts": {
+        "environment": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/environment.json",
+          "sha256": "d7d4af83ec071e06d397bfc6aeb977b34ec36826931ba529d0b58f9b30193833",
+          "size_bytes": 1548
+        },
+        "manifest": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/manifest.yaml",
+          "sha256": "848fe3ec78619d792186031473e1d7f078c2d2f48f4b269956e60443eefea90e",
+          "size_bytes": 3969
+        },
+        "summary": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/summaries/summary.csv",
+          "sha256": "fcd1471fabe9e326c919bc19efc5805f95cc6afd5c8b93029e4914629b51adc7",
+          "size_bytes": 1062
+        },
+        "requests": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/request_events.csv",
+          "sha256": "73b893a586a0be0a014426bcb0f76cca9e79124f137782bb04cc8030cef3ba08",
+          "size_bytes": 292408
+        },
+        "measurement_window": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/measurement_window.json",
+          "sha256": "85fa5500d1c1b7ab6338906e1b8175e63a2a772adfb56d37942e76e2ff41fed5",
+          "size_bytes": 494
+        },
+        "load_profile": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/load_profile.csv",
+          "sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116",
+          "size_bytes": 1202
+        },
+        "prometheus": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/prometheus_range_data.json",
+          "sha256": "637265a8fe489a35ed4aa5c9953958e43bdbd2ee4e18cf2ed9092423695e5318",
+          "size_bytes": 1143740
+        },
+        "controller_actions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/controller_actions.jsonl",
+          "sha256": "5e587e71de6bdc37edba71d45d39dfe0bf363ade21dde658bc43310fa636daa7",
+          "size_bytes": 995757
+        },
+        "gateway_protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/gateway_protocol.json",
+          "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+          "size_bytes": 1484
+        },
+        "protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/protocol.json",
+          "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+          "size_bytes": 11528
+        },
+        "resource_calculation": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/resource_calculation.json",
+          "sha256": "cf99435a97998a90249a49c2003e6847df78131e43addc22e76121ab9ec08ab2",
+          "size_bytes": 699
+        },
+        "prometheus_queries": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/prometheus_queries.json",
+          "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e",
+          "size_bytes": 922
+        },
+        "phase_timestamps": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/phase_timestamps.json",
+          "sha256": "18c8d868736ce419e4908b9db9276feb7990581bbae9f5e8992c26821beb96e9",
+          "size_bytes": 774
+        },
+        "workload_manifest_hashes": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/workload_manifest_hashes.json",
+          "sha256": "697069a5c53c374eb3310b01f78293aaf6a824302ceae9186d943ff00ab5c1d8",
+          "size_bytes": 352
+        },
+        "topology": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/topology.json",
+          "sha256": "37fb6b8b9a3a3fdd8cf707e8dc88d15a4b3117232d8cb22bdbfa1ee2e5efdb51",
+          "size_bytes": 2434
+        },
+        "attempt_status": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/attempt_status.json",
+          "sha256": "bcfd7c2c624a6e3226bee165e2855fa631aa27ec8fcd36818c2323502c245171",
+          "size_bytes": 103
+        },
+        "ceiling_binding": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/ceiling_binding.json",
+          "sha256": "bca4afe308655341f34ff74a6f89a50f99dfd7213dc5492e6cac24928c3c5683",
+          "size_bytes": 986
+        },
+        "actions_handler_batches": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/actions_handler_batches.json",
+          "sha256": "38a816500fde32f8d462571502423dab3f7091b2820d55681d920d9df0f667c6",
+          "size_bytes": 19798
+        },
+        "crp_transitions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/crp_transitions.json",
+          "sha256": "dec88d9a97b49a5d536c0285619d1ced14e63e2077666496c533a1aa74c60d61",
+          "size_bytes": 28367
+        },
+        "kubernetes_events": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/kubernetes_events.json",
+          "sha256": "2b183a468406c8af87c35731dca7a8a1033183d6ec372df61aef87350601084a",
+          "size_bytes": 896669
+        },
+        "hpa_controller_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/hpa_controller_metadata.json",
+          "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "size_bytes": 3
+        },
+        "ai_inference_times": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/ai_inference_times.csv",
+          "sha256": "0fb425b420914ade0920e5d61e6de928ed85f80c27a5124c86fa33cca009501a",
+          "size_bytes": 2966
+        },
+        "controller_pod_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/controller_pod_provenance.json",
+          "sha256": "5ea7d6bca77cf1993187172f8c642d670406727253382171c8f41103f1d57d59",
+          "size_bytes": 20693
+        },
+        "host_resources": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/host_resources.jsonl",
+          "sha256": "fa66ebda31d7757a0ed2ca19ecfe1daaf015585c92e24fed5ccc60da3dc97394",
+          "size_bytes": 177492
+        },
+        "model_bundle_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/model_bundle_metadata.json",
+          "sha256": "4c9a5e14bf7591843eab190c2e7484770f8268708e47e35973ab9b84c27d2d04",
+          "size_bytes": 4088
+        },
+        "model_bundle_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/model_bundle_provenance.json",
+          "sha256": "ffaacf3c41f9d93271ea566a879e1a93ed37327d4a51dd19ab349a86b5133f46",
+          "size_bytes": 5419
+        },
+        "policy_config": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/flash-crowd-seed-105/headlight-v2/seed-105/raw/policy_config.json",
+          "sha256": "7201bee951154ad21803ac84f975a1cf01dab7c70633f300c841a573c70cb11e",
+          "size_bytes": 1771
         }
       }
     },
@@ -881,6 +1464,308 @@
           "path": "results/headlight-v2-live/qualification-gradual-ramp-c4-seed-103-20261004/headlight-v2/seed-103/raw/resource_calculation.json",
           "sha256": "4a09bea5edfee203cb873a8532238e363adc24b73c937cca990984aa62cc7560",
           "size_bytes": 699
+        }
+      }
+    },
+    {
+      "controller": "headlight-v2",
+      "seed": 104,
+      "workload": "gradual-ramp",
+      "cohort": "headlight_v2_followup",
+      "output_dir": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2",
+      "provenance_path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/environment-provenance.json",
+      "experiment_scope": null,
+      "capacity_qualified": null,
+      "matched_comparison_eligible": false,
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "sla_latency_ms": 1000.0,
+      "artifacts": {
+        "environment": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/environment.json",
+          "sha256": "dfbbfeec268a2320ef7feb54979ff87306655df9d8785d13ea39bdca4b4ff5c8",
+          "size_bytes": 1548
+        },
+        "manifest": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/manifest.yaml",
+          "sha256": "3a87be4df0e7c6d64e87d4d50aecf9b38d74639726c77f04c3abdeec95e30dc3",
+          "size_bytes": 3896
+        },
+        "summary": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/summaries/summary.csv",
+          "sha256": "7882a57affc7a894cb69c6fb8f40ff6d523cd9674fce7d494452df5ce098179f",
+          "size_bytes": 1057
+        },
+        "requests": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/request_events.csv",
+          "sha256": "66244ae0c4788f87ba60e43f65090e39a691a717ff1573052a98979b4ed9e0f3",
+          "size_bytes": 418227
+        },
+        "measurement_window": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/measurement_window.json",
+          "sha256": "4eed439554197d72dd07275a92c5d12d702fc8b91a45c965ba34f1c8dd256564",
+          "size_bytes": 494
+        },
+        "load_profile": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/load_profile.csv",
+          "sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca",
+          "size_bytes": 1202
+        },
+        "prometheus": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/prometheus_range_data.json",
+          "sha256": "4651fa1325c2c7c7190ef3374b9c1fc1654a99e31c99a063505fab987e79628e",
+          "size_bytes": 1159534
+        },
+        "controller_actions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/controller_actions.jsonl",
+          "sha256": "d388f65a3e23e7394d0e636123363d7bdd819b115cb089ec8d9116235085aa4b",
+          "size_bytes": 1008268
+        },
+        "gateway_protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/gateway_protocol.json",
+          "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+          "size_bytes": 1484
+        },
+        "protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/protocol.json",
+          "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+          "size_bytes": 11528
+        },
+        "resource_calculation": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/resource_calculation.json",
+          "sha256": "55ba22caf04ed2f98e8ebc9e59ce0ab9b7f74011e540b0f5583f02a37cd1a4f4",
+          "size_bytes": 699
+        },
+        "prometheus_queries": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/prometheus_queries.json",
+          "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e",
+          "size_bytes": 922
+        },
+        "phase_timestamps": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/phase_timestamps.json",
+          "sha256": "f6657544b5f1807f9a191918531cc09e7d853a72694965567c23f2bba4e0d490",
+          "size_bytes": 774
+        },
+        "workload_manifest_hashes": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/workload_manifest_hashes.json",
+          "sha256": "697069a5c53c374eb3310b01f78293aaf6a824302ceae9186d943ff00ab5c1d8",
+          "size_bytes": 352
+        },
+        "topology": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/topology.json",
+          "sha256": "37fb6b8b9a3a3fdd8cf707e8dc88d15a4b3117232d8cb22bdbfa1ee2e5efdb51",
+          "size_bytes": 2434
+        },
+        "attempt_status": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/attempt_status.json",
+          "sha256": "6a10b65ebb771863984d5932bdd14a5879e699857ca4b0d559930490e3d0482d",
+          "size_bytes": 103
+        },
+        "ceiling_binding": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/ceiling_binding.json",
+          "sha256": "e6b9e61cde959f3e32cd0b2e02a6186aad6382e6e855efd94a778ee123da347f",
+          "size_bytes": 987
+        },
+        "actions_handler_batches": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/actions_handler_batches.json",
+          "sha256": "4575aa525cbf6a99be1c33c00e664bf1f7fd6effd8a12a2a47359489b08390aa",
+          "size_bytes": 3815
+        },
+        "crp_transitions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/crp_transitions.json",
+          "sha256": "6431398f6ff02970b61f7e7b214900f228180737dba795e99b6b71cf14c0d4c8",
+          "size_bytes": 28353
+        },
+        "kubernetes_events": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/kubernetes_events.json",
+          "sha256": "d99617bb3af5fff6334f430d6b1f4e3774efda8c3be91fe5f2acacf3dc462556",
+          "size_bytes": 1244780
+        },
+        "hpa_controller_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/hpa_controller_metadata.json",
+          "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "size_bytes": 3
+        },
+        "ai_inference_times": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/ai_inference_times.csv",
+          "sha256": "bf687ee4f5d8b71717d21f865266806291ca29c35560c9398cbdb2bad76788f8",
+          "size_bytes": 3285
+        },
+        "controller_pod_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/controller_pod_provenance.json",
+          "sha256": "f275b3720485b2322bc9a339fdc8418d504d614ec4031e8550ee17a405473cfe",
+          "size_bytes": 20691
+        },
+        "host_resources": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/host_resources.jsonl",
+          "sha256": "f62d01a3fbf6bcb5a82ae9ce96042075856f380380bf35c7445108c8c7862060",
+          "size_bytes": 192567
+        },
+        "model_bundle_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/model_bundle_metadata.json",
+          "sha256": "4c9a5e14bf7591843eab190c2e7484770f8268708e47e35973ab9b84c27d2d04",
+          "size_bytes": 4088
+        },
+        "model_bundle_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/model_bundle_provenance.json",
+          "sha256": "ffaacf3c41f9d93271ea566a879e1a93ed37327d4a51dd19ab349a86b5133f46",
+          "size_bytes": 5419
+        },
+        "policy_config": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-104/headlight-v2-attempt-2/seed-104/raw/policy_config.json",
+          "sha256": "7201bee951154ad21803ac84f975a1cf01dab7c70633f300c841a573c70cb11e",
+          "size_bytes": 1771
+        }
+      }
+    },
+    {
+      "controller": "headlight-v2",
+      "seed": 105,
+      "workload": "gradual-ramp",
+      "cohort": "headlight_v2_followup",
+      "output_dir": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2",
+      "provenance_path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/environment-provenance.json",
+      "experiment_scope": null,
+      "capacity_qualified": null,
+      "matched_comparison_eligible": false,
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "sla_latency_ms": 1000.0,
+      "artifacts": {
+        "environment": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/environment.json",
+          "sha256": "728512179880c576a00e1bf1e47376eb47589ed11a867c0626dee011bf039f9c",
+          "size_bytes": 1548
+        },
+        "manifest": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/manifest.yaml",
+          "sha256": "a2dccf773dd4fb85b88c68fbedf606c28859302d63f4d0181744a71b2b074e0d",
+          "size_bytes": 3896
+        },
+        "summary": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/summaries/summary.csv",
+          "sha256": "bf129af8026c4f23ffb0e6e6c7a2acf148b9ffe8533b9d20730cb3e54428e67c",
+          "size_bytes": 1064
+        },
+        "requests": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/request_events.csv",
+          "sha256": "f35bdad8d2b037d9142a5c8439f37deadbf2a7aad8af88afbf87ac5216eb3031",
+          "size_bytes": 420882
+        },
+        "measurement_window": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/measurement_window.json",
+          "sha256": "cdf58dba2aaf17ca93a2104c717fc12412c87836da387092bc5b16250764334c",
+          "size_bytes": 494
+        },
+        "load_profile": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/load_profile.csv",
+          "sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca",
+          "size_bytes": 1202
+        },
+        "prometheus": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/prometheus_range_data.json",
+          "sha256": "08dac421af6b96e692d8917131cde4724edccd863ef6cad28ed34888be01742a",
+          "size_bytes": 1158375
+        },
+        "controller_actions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/controller_actions.jsonl",
+          "sha256": "7b4a44a88242d85bbad64653878f590f528405ed3b7bd5d548c096f2b27381fa",
+          "size_bytes": 997262
+        },
+        "gateway_protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/gateway_protocol.json",
+          "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+          "size_bytes": 1484
+        },
+        "protocol": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/protocol.json",
+          "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+          "size_bytes": 11528
+        },
+        "resource_calculation": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/resource_calculation.json",
+          "sha256": "b1bf54f8b30ed5cb17d7be2652d55e903244c6903f4425a7753ce1b3d021234e",
+          "size_bytes": 699
+        },
+        "prometheus_queries": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/prometheus_queries.json",
+          "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e",
+          "size_bytes": 922
+        },
+        "phase_timestamps": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/phase_timestamps.json",
+          "sha256": "a29f06d286be9f1f8523b73989b135d19d650e8ad3c6abc00f38e27719879c2b",
+          "size_bytes": 774
+        },
+        "workload_manifest_hashes": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/workload_manifest_hashes.json",
+          "sha256": "697069a5c53c374eb3310b01f78293aaf6a824302ceae9186d943ff00ab5c1d8",
+          "size_bytes": 352
+        },
+        "topology": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/topology.json",
+          "sha256": "37fb6b8b9a3a3fdd8cf707e8dc88d15a4b3117232d8cb22bdbfa1ee2e5efdb51",
+          "size_bytes": 2434
+        },
+        "attempt_status": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/attempt_status.json",
+          "sha256": "ea6554557251797949dea0eee2d36406292bcb2fab2c6b86feaf6f5bfd464d30",
+          "size_bytes": 103
+        },
+        "ceiling_binding": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/ceiling_binding.json",
+          "sha256": "e6b9e61cde959f3e32cd0b2e02a6186aad6382e6e855efd94a778ee123da347f",
+          "size_bytes": 987
+        },
+        "actions_handler_batches": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/actions_handler_batches.json",
+          "sha256": "662aab421911d4eb8617d92019613f9031be2f81e8a099e821687f7b5032e48d",
+          "size_bytes": 13601
+        },
+        "crp_transitions": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/crp_transitions.json",
+          "sha256": "58e5f4d6c33dac3bc02586e1933a105d8ff43a0b10b61af8e4c6cbf47d3ef5d2",
+          "size_bytes": 28367
+        },
+        "kubernetes_events": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/kubernetes_events.json",
+          "sha256": "99a4e5215746fa5e038c9bec5c1f1eee04efa9d67b941ef6b87101a15a53910a",
+          "size_bytes": 1008777
+        },
+        "hpa_controller_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/hpa_controller_metadata.json",
+          "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "size_bytes": 3
+        },
+        "ai_inference_times": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/ai_inference_times.csv",
+          "sha256": "926bcd98eaddc7e67fa3f1e03d14cd990ddfe52e1eef85ca644a0302cf0136ac",
+          "size_bytes": 2968
+        },
+        "controller_pod_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/controller_pod_provenance.json",
+          "sha256": "d26478862333c5ad1dbf32babaedf6a421d9d1ab8c8b89ca2150f07b39aaf992",
+          "size_bytes": 20694
+        },
+        "host_resources": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/host_resources.jsonl",
+          "sha256": "4e80997d0acb098595eccfdac199b03902ca8280b3efcd46e59850362948e27b",
+          "size_bytes": 177482
+        },
+        "model_bundle_metadata": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/model_bundle_metadata.json",
+          "sha256": "4c9a5e14bf7591843eab190c2e7484770f8268708e47e35973ab9b84c27d2d04",
+          "size_bytes": 4088
+        },
+        "model_bundle_provenance": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/model_bundle_provenance.json",
+          "sha256": "ffaacf3c41f9d93271ea566a879e1a93ed37327d4a51dd19ab349a86b5133f46",
+          "size_bytes": 5419
+        },
+        "policy_config": {
+          "path": "results/headlight-v2-extension/seed104-105-20261011T191028Z/cells/gradual-ramp-seed-105/headlight-v2/seed-105/raw/policy_config.json",
+          "sha256": "7201bee951154ad21803ac84f975a1cf01dab7c70633f300c841a573c70cb11e",
+          "size_bytes": 1771
         }
       }
     },

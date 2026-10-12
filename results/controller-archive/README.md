@@ -1,24 +1,26 @@
 # Controller measurements for seeds 101–105
 
 This archive continues the existing HeadLight v2, HPA, and KEDA measurements for
-seeds 101–103 and adds HPA/KEDA measurements for seeds 104–105 and exploratory
-Threshold measurements for seeds 101–105. All paths are relative to the repository
-root. The index covers 54 measured runs across gradual-ramp, diurnal, and
-flash-crowd workloads.
+seeds 101–103, adds HeadLight v2/HPA/KEDA follow-up measurements for seeds 104–105,
+and includes exploratory Threshold measurements for seeds 101–105. All paths are
+relative to the repository root. The index covers 60 measured runs across
+gradual-ramp, diurnal, and flash-crowd workloads.
 
 | Controller | Seeds | Runs | Cohort |
 | --- | --- | ---: | --- |
 | HeadLight v2 | 101–103 | 9 | Historical qualification |
+| HeadLight v2 | 104–105 | 6 | Follow-up measurements |
 | HPA | 101–103 | 9 | Historical qualification |
 | HPA | 104–105 | 6 | Follow-up measurements |
 | KEDA | 101–103 | 9 | Historical qualification |
 | KEDA | 104–105 | 6 | Follow-up measurements |
 | Threshold | 101–105 | 15 | Exploratory measurements |
 
-HeadLight v2 has no archived measurements for seeds 104–105. The six missing
-controller/workload/seed combinations are listed explicitly in `run-index.json`.
-The older HeadLight/LSTM/Threshold paper matrix under `results/socc26/matrix-v2`
-is a separate archive; its coverage does not fill these HeadLight v2 gaps.
+HeadLight v2 seeds 104–105 are a separate follow-up cohort. Its archived
+provenance records `environment_equivalence_established=false`; do not treat it
+as a matched comparison with the historical cohort. The older
+HeadLight/LSTM/Threshold paper matrix under `results/socc26/matrix-v2` is a
+separate archive.
 
 ## Files and provenance
 
@@ -28,14 +30,16 @@ is a separate archive; its coverage does not fill these HeadLight v2 gaps.
 - [run-index.json](run-index.json) includes the same runs, SHA-256 hashes and sizes
   for every indexed artifact, campaign provenance, cohort notes, and missing cells.
   Optional artifacts include native controller metadata, Kubernetes events,
-  action-handler batches, and CRP transitions where they were captured and archived.
+  action-handler batches, CRP transitions, model-bundle provenance, and controller
+  resource samples where they were captured and archived.
 - [SHA256SUMS](SHA256SUMS) checks all indexed run inputs, campaign provenance, the
   index files, this documentation, and the metric implementation.
 
 The HPA/KEDA campaign status selects 12 valid outputs. Gradual-ramp HPA seed 104
-uses `hpa-attempt-2`. The Threshold campaigns select nine runs for seeds 101–103
-and five for seeds 104–105; diurnal seed 104 uses `attempt-2`. Threshold
-gradual-ramp seed 104 comes from the separate completed trial at
+uses `hpa-attempt-2`. The HeadLight v2 extension selects all six valid outputs;
+gradual-ramp seed 104 uses `headlight-v2-attempt-2`. The Threshold campaigns select
+nine runs for seeds 101–103 and five for seeds 104–105; diurnal seed 104 uses
+`attempt-2`. Threshold gradual-ramp seed 104 comes from the separate completed trial at
 `results/threshold-exploratory/gradual-ramp-seed104-20261011T083355Z/cell`.
 Use the index to select runs rather than recursively discovering `summary.csv`
 files, which can include dry runs and unsuccessful attempts retained locally.
@@ -103,7 +107,7 @@ but they are not a complete continuous history of native scaling or migration.
 
 ## Interpretation
 
-All 54 indexed summaries are recorded as technically `valid` and `measured`.
+All 60 indexed summaries are recorded as technically `valid` and `measured`.
 These fields describe the captured runs; they do not establish environment
 equivalence or a validated matched controller comparison.
 
@@ -119,6 +123,11 @@ trace hashes do not establish host or storage equivalence. Report this follow-up
 cohort separately when interpreting results across dates; any pooled descriptive
 statistics must retain the cohort distinction and its limitation.
 
+The HeadLight v2 seed 104–105 extension uses the emergency-disabled policy and a
+frozen model bundle. Its provenance records
+`environment_equivalence_established=false`; keep it separate from the historical
+HeadLight v2 runs and do not interpret it as a matched controller comparison.
+
 All Threshold runs explicitly record `capacity_qualified=false` and
 `matched_comparison_eligible=false`; the historical gateway image was not
 verified. Their raw data supports metric calculation and exploratory analysis.
@@ -128,5 +137,5 @@ index and blank in the CSV instead of being inferred.
 
 Captured inputs are preserved as recorded. The archive checksums establish file
 integrity, not new experimental qualification. The request, resource, and action
-metrics were recalculated for all 54 runs before archiving: 1,134 comparisons
+metrics were recalculated for all 60 runs before archiving: 1,260 comparisons
 against recorded summary fields matched within floating-point tolerance.

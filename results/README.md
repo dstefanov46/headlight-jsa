@@ -2,10 +2,10 @@
 
 Selected experiment outputs are committed on this branch so measurements can be
 cloned and analyzed elsewhere. The [controller archive](controller-archive/README.md)
-indexes the HeadLight v2/HPA/KEDA seed 101–103 measurements, HPA/KEDA seed 104–105
-follow-up measurements, and exploratory Threshold seed 101–105 measurements.
-It includes checksums, analysis instructions, comparison limitations, and the six
-missing HeadLight v2 cells. The older paper matrix is described in
+indexes the HeadLight v2/HPA/KEDA seed 101–103 measurements, HeadLight v2/HPA/KEDA
+seed 104–105 follow-up measurements, and exploratory Threshold seed 101–105
+measurements. It includes checksums, analysis instructions, cohort distinctions,
+and comparison limitations. The older paper matrix is described in
 [ARCHIVE_MANIFEST.md](ARCHIVE_MANIFEST.md).
 
 Retained local result files in this checkout are not automatically validated by
