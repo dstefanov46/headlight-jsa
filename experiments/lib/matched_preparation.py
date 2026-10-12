@@ -232,12 +232,16 @@ def assess_holdout(comparison, output, model, device):
     if not report['qualified']: raise ValueError('LSTM holdout gates failed; evidence preserved; no retuning permitted')
     return report
 
-def search(comparison, output, family):
+def search(comparison, output, family, *, allow_provisional_lstm=False):
     from experiments.lib.matched_closed_loop import run_development_episode
     from experiments.lib.static_plan_matched import build_matched_static_plan
     candidates=[f'static-{n:02d}' for n in comparison['static_totals']] if family=='static' else list(comparison['candidate_weights'])
-    if family=='lstm' and not read_json(output/'holdout-report.json')['qualified']:
+    if family=='lstm' and not read_json(output/'holdout-report.json')['qualified'] and not allow_provisional_lstm:
         raise ValueError('unqualified LSTM cannot enter policy selection')
+    if family=='lstm' and allow_provisional_lstm:
+        report=read_json(output/'holdout-report.json')
+        if report.get('holdout_assessments')!=1 or {k for k,v in report.get('gates',{}).items() if not v} != {'latency','boundary'}:
+            raise ValueError('provisional LSTM policy selection requires the recorded single assessment with only latency and boundary gates failed')
     comparison={**comparison,'lstm_bundle':str(output/'lstm-bundle')}
     records=[]; summaries=[]
     episode_dir=output/f'{family}-episode-records'; episode_dir.mkdir(exist_ok=True)
@@ -282,14 +286,24 @@ def search(comparison, output, family):
         summary={'candidate_id':candidate,'episodes':len(rows),**{k:statistics.fmean(r[k] for r in rows) for k in ('success_rate','request_sla_violation_rate','mean_pod_count','migration_proxy')}}
         summary.update({'total_replicas':int(candidate.split('-')[-1])} if family=='static' else {'weights':comparison['candidate_weights'][candidate]})
         summaries.append(summary)
-    with (output/f'{family}-episodes.jsonl').open('x') as stream:
-        for row in records: stream.write(json.dumps(row,allow_nan=False)+'\n')
+    episodes_path=output/f'{family}-episodes.jsonl'
+    episodes_text=''.join(json.dumps(row,allow_nan=False)+'\n' for row in records)
+    if episodes_path.exists():
+        if episodes_path.read_text()!=episodes_text: raise ValueError('completed episode summary differs from resumed records')
+    else:
+        with episodes_path.open('x') as stream: stream.write(episodes_text)
     selected=select_development_candidate(summaries)
     result={'selected':selected,'candidates':summaries,'episode_count':len(records)}
     if family=='lstm':
         from headlight.bundle_lstm_matched import MatchedLSTMBundle
         result['bundle_id']=MatchedLSTMBundle.load(output/'lstm-bundle').bundle_id
-    write_json(output/f'{family}-selection.json',result)
+    selection_path=output/f'{family}-selection.json'
+    if selection_path.exists():
+        existing=read_json(selection_path)
+        if existing.get('selected')!=result['selected'] or existing.get('candidates')!=result['candidates'] or existing.get('bundle_id')!=result.get('bundle_id'):
+            raise ValueError('completed selection differs from resumed development records')
+    else:
+        write_json(selection_path,result)
     if family=='static': write_json(output/'static-plan.json',build_matched_static_plan(selected,comparison))
     return result
 

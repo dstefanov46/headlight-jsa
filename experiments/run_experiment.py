@@ -799,9 +799,20 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path, seed: int | Non
     controller_name = manifest["spec"]["controller"]["controller"]
     if controller_name in {'static-matched','lstm-matched'}:
         from experiments.lib.matched_runtime_artifacts import capture_matched_artifacts
+        configured_amendment_dir = manifest["spec"]["run"].get("static_amendment_dir") or manifest["spec"]["run"].get("lstm_amendment_dir")
+        configured_freeze_dir = os.environ.get("HEADLIGHT_MATCHED_FREEZE_DIR")
+        if configured_amendment_dir:
+            configured_amendment_dir = str((REPO_ROOT / configured_amendment_dir).resolve())
+            if configured_freeze_dir and Path(configured_freeze_dir).resolve() != Path(configured_amendment_dir):
+                raise ValueError("HEADLIGHT_MATCHED_FREEZE_DIR differs from the manifest amendment directory")
+            os.environ["HEADLIGHT_MATCHED_FREEZE_DIR"] = configured_amendment_dir
         capture_matched_artifacts(controller_name, seed_dir/'raw')
         freeze_dir=Path(os.environ['HEADLIGHT_MATCHED_FREEZE_DIR']).resolve()
-        env.update(HEADLIGHT_MATCHED_FREEZE_DIR=str(freeze_dir),HEADLIGHT_STATIC_PLAN_FILE=str(freeze_dir/'static-plan.json'),HEADLIGHT_STATIC_MATCHED='1',HEADLIGHT_MATCHED_RUN_ID=manifest['metadata']['name'],HEADLIGHT_MATCHED_SEED=str(seed))
+        env.update(HEADLIGHT_MATCHED_FREEZE_DIR=str(freeze_dir),HEADLIGHT_MATCHED_RUN_ID=f"{manifest['metadata']['name']}__seed-{seed}",HEADLIGHT_MATCHED_SEED=str(seed))
+        if controller_name=='static-matched':
+            env.update(HEADLIGHT_STATIC_PLAN_FILE=str(freeze_dir/'static-plan.json'),HEADLIGHT_STATIC_MATCHED='1')
+        if manifest["spec"]["run"].get("lstm_amendment_dir"):
+            env["HEADLIGHT_MATCHED_EVALUATION_MODE"] = "1"
         for key in ('HEADLIGHT_MATCHED_LSTM_IMAGE','HEADLIGHT_MATCHED_LIVE_POLICY','HEADLIGHT_SERVICE_PROFILE_FILE'):
             if os.environ.get(key): env[key]=os.environ[key]
     qualification_kind = overrides.get("kind")
@@ -2261,6 +2272,16 @@ def main() -> int:
                         help="run the seed104 Threshold gradual-ramp gateway observation at unqualified C=4, excluded from matched comparison")
     parser.add_argument("--exploratory-campaign-cell", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
+        "--allow-provisional-static-amendment",
+        action="store_true",
+        help="explicitly allow execution of a static-matched manifest backed by a provisional amended selection",
+    )
+    parser.add_argument(
+        "--allow-provisional-lstm-amendment",
+        action="store_true",
+        help="explicitly allow execution of an lstm-matched manifest backed by a provisional amended selection",
+    )
+    parser.add_argument(
         "--matched-baseline-manifest",
         type=Path,
         help="require matching HPA and KEDA evidence for a Headlight-v1 or Threshold gateway evaluation",
@@ -2271,6 +2292,37 @@ def main() -> int:
 
     manifest = resolve_run(Path(args.run))
     apply_protocol_metadata(manifest)
+    run_spec = manifest["spec"]["run"]
+    amendment_dir_value = run_spec.get("static_amendment_dir")
+    lstm_amendment_dir_value = run_spec.get("lstm_amendment_dir")
+    if amendment_dir_value and lstm_amendment_dir_value:
+        raise ValueError("a run may use only one matched amendment")
+    if amendment_dir_value:
+        if manifest["spec"]["controller"]["controller"] != "static-matched":
+            raise ValueError("static_amendment_dir is valid only for static-matched")
+        from experiments.lib.matched_static_amendment import validate_static_amendment
+        amendment_dir = (REPO_ROOT / amendment_dir_value).resolve()
+        amendment = validate_static_amendment(amendment_dir)
+        configured_protocol = (REPO_ROOT / run_spec["static_amendment_protocol"]).resolve()
+        if configured_protocol != Path(amendment["amendment_config_path"]).resolve():
+            raise ValueError("run manifest amendment protocol does not match its selection artifact")
+        if not args.dry_run and not args.allow_provisional_static_amendment:
+            parser.error("this run uses a provisional static amendment; pass --allow-provisional-static-amendment to execute it")
+    if lstm_amendment_dir_value:
+        if manifest["spec"]["controller"]["controller"] != "lstm-matched":
+            raise ValueError("lstm_amendment_dir is valid only for lstm-matched")
+        from experiments.lib.matched_lstm_amendment import validate_lstm_amendment
+        amendment_dir = (REPO_ROOT / lstm_amendment_dir_value).resolve()
+        amendment = validate_lstm_amendment(amendment_dir)
+        configured_protocol = (REPO_ROOT / run_spec["lstm_amendment_protocol"]).resolve()
+        if configured_protocol != Path(amendment["amendment_config_path"]).resolve():
+            raise ValueError("run manifest amendment protocol does not match its LSTM selection artifact")
+        if not args.dry_run and not args.allow_provisional_lstm_amendment:
+            parser.error("this run uses a provisional LSTM amendment; pass --allow-provisional-lstm-amendment to execute it")
+    if args.allow_provisional_static_amendment and not amendment_dir_value:
+        parser.error("--allow-provisional-static-amendment requires a static amendment run manifest")
+    if args.allow_provisional_lstm_amendment and not lstm_amendment_dir_value:
+        parser.error("--allow-provisional-lstm-amendment requires an LSTM amendment run manifest")
     seeds = parse_seeds(args.seeds, manifest["spec"]["run"]["seeds"])
     output_dir_value = os.environ.get("HEADLIGHT_EXPERIMENT_OUTPUT_DIR", manifest["spec"]["run"]["output_dir"])
     output_dir_path = Path(output_dir_value)
