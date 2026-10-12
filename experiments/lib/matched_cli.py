@@ -27,6 +27,13 @@ def validate_completed_artifacts(output, completed):
             if not path.is_relative_to(output) or not path.is_file() or sha256(path)!=digest:
                 raise ValueError(f'completed-stage artifact mismatch: {stage}/{name}')
 
+def preparation_state(status):
+    completed=status.get('completed',{})
+    unresolved_failures=[attempt for attempt in status.get('attempts',[])
+                         if attempt.get('exit_status') not in (None,0)
+                         and attempt.get('stage') not in completed]
+    return 'blocked/unqualified' if unresolved_failures else 'in-progress'
+
 def main(stage=None, argv=None):
     parser=argparse.ArgumentParser(description='Matched-v2 preparation. Full runs are offline only; evaluation is never launched.')
     parser.add_argument('--comparison',type=Path,default=ROOT/'experiments/configs/protocols/matched-baselines-v2.json')
@@ -136,7 +143,7 @@ def main(stage=None, argv=None):
             write_json(logs/f'{len(status["attempts"]):03d}-{current}.json',attempt)
             after=set(p for p in output.rglob('*') if p.is_file())
             status['completed'][current]=stage_artifacts(output,current,after-before)
-            status['state']='offline preparation complete, live readiness pending' if current=='freeze' else 'in-progress'
+            status['state']='offline preparation complete, live readiness pending' if current=='freeze' else preparation_state(status)
             state_path.write_text(json.dumps(status,indent=2)+'\n')
     except Exception as exc:
         if attempt is None:
@@ -148,5 +155,6 @@ def main(stage=None, argv=None):
         state_path.write_text(json.dumps(status,indent=2)+'\n')
         print(attempt['error'],file=sys.stderr); return 1
     finally:
-        (output/'completion-report.md').write_text('# Matched baseline preparation\n\n'+f'State: {status["state"]}\n\nElapsed command seconds: {time.perf_counter()-started:.3f}\n\n'+ '\n'.join(f'- {a["stage"]}: exit {a.get("exit_status","interrupted")}, seconds {a.get("elapsed_seconds","unknown")}' for a in status['attempts'])+'\n\nSee status.json and logs for exact commands and artifact hashes. Final evaluation was not launched.\n')
+        cumulative=sum(float(a.get('elapsed_seconds',0)) for a in status['attempts'])
+        (output/'completion-report.md').write_text('# Matched baseline preparation\n\n'+f'State: {status["state"]}\n\nCumulative recorded stage execution seconds: {cumulative:.3f}\nLatest invocation seconds: '+f'{time.perf_counter()-started:.3f}\n\n'+ '\n'.join(f'- {a["stage"]}: exit {a.get("exit_status","interrupted")}, seconds {a.get("elapsed_seconds","unknown")}' for a in status['attempts'])+'\n\nSee status.json and logs for exact commands and artifact hashes. Final evaluation was not launched.\n')
     return 0

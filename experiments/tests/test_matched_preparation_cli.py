@@ -50,6 +50,19 @@ class PreparationCLITests(unittest.TestCase):
             status=json.loads((root/'status.json').read_text())
             self.assertEqual(status['state'],'blocked/unqualified')
             self.assertIn('artifact mismatch',status['attempts'][-1]['error'])
+    def test_successful_independent_stage_does_not_hide_unresolved_gate(self):
+        with tempfile.TemporaryDirectory() as directory, patch('experiments.lib.matched_preparation.audit_inputs', fixture_inputs), patch('experiments.lib.matched_cli.validate_comparison_inputs'):
+            root=Path(directory); args=['--output-dir',directory]
+            self.assertEqual(main('inputs',args),0)
+            with patch('experiments.lib.matched_preparation.search',side_effect=ValueError('empty joint eligibility set')):
+                self.assertEqual(main('static',args+['--resume']),1)
+            with patch('experiments.lib.matched_preparation.train'):
+                self.assertEqual(main('train',args+['--resume']),0)
+            status=json.loads((root/'status.json').read_text())
+            self.assertIn('train',status['completed'])
+            self.assertNotIn('static',status['completed'])
+            self.assertEqual(status['state'],'blocked/unqualified')
+            self.assertIn('State: blocked/unqualified',(root/'completion-report.md').read_text())
     def test_recovered_episodes_are_part_of_completed_stage_hashes(self):
         with tempfile.TemporaryDirectory() as directory, patch('experiments.lib.matched_preparation.audit_inputs', fixture_inputs), patch('experiments.lib.matched_cli.validate_comparison_inputs'):
             root=Path(directory); args=['--output-dir',directory]
