@@ -1,0 +1,16 @@
+{
+  "scope": "exploratory_threshold_cell",
+  "user_selected_seed": 104,
+  "workload": "gradual-ramp",
+  "capacity_users": 4,
+  "capacity_qualified": false,
+  "historical_gateway_image_verified": false,
+  "matched_comparison_eligible": false,
+  "warmup_seconds": 480,
+  "measurement_seconds": 1200,
+  "sampling_interval_seconds": 15,
+  "cooldown_seconds": 60,
+  "threshold_policy_unchanged": true,
+  "threshold_image_unchanged": true,
+  "baseline_artifacts_protected": true
+}

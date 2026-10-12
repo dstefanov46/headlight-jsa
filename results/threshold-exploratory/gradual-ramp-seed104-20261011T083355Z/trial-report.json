@@ -1,0 +1,140 @@
+{
+  "trial": {
+    "capacity_qualified": false,
+    "capacity_users": 4,
+    "dry_run": false,
+    "finished_at": "2026-10-11T09:15:37.460839+00:00",
+    "load_cleanup_successful": true,
+    "matched_comparison_eligible": false,
+    "scope": "exploratory_trial",
+    "seed": 104,
+    "started_at": "2026-10-11T08:42:03.767259+00:00",
+    "success": true,
+    "workload": "gradual-ramp"
+  },
+  "summary": {
+    "seed": "104",
+    "candidate": "",
+    "headlight_step_num_in": "",
+    "headlight_num_blocks": "",
+    "headlight_hidden_width": "",
+    "headlight_learning_rate": "",
+    "headlight_residual_bound": "",
+    "controller": "threshold",
+    "workload": "gradual-ramp",
+    "sla_latency_ms": "1000",
+    "total_requests": "6368",
+    "successful_requests": "6368",
+    "failed_requests": "0",
+    "success_rate": "1.0",
+    "successful_throughput_rps": "5.306666666666667",
+    "offered_throughput_rps": "5.306666666666667",
+    "p50_latency_ms": "91.75720150051347",
+    "p95_latency_ms": "172.9860878511315",
+    "p99_latency_ms": "251.2982956703308",
+    "sla_violation_rate": "0.001727386934673367",
+    "timeout_count": "0",
+    "exception_count": "0",
+    "http_status_distribution": "{\"200\": 6368}",
+    "excess_response_time_seconds": "13.422404237999217",
+    "cpu_seconds": "1449.1187950000003",
+    "mean_pod_count": "45.17283950617284",
+    "pod_seconds": "54135.0",
+    "action_churn": "24.0",
+    "cpu_calculation_method": "counter_delta_with_reset_handling",
+    "cpu_calculation_window": "{\"finished_at_unix\": 1791710058, \"started_at_unix\": 1791708858}",
+    "pod_seconds_calculation_method": "stepwise_gauge_integral_exact_window",
+    "technical_validity": "valid",
+    "performance_outcome": "measured",
+    "invalidity_reason": "",
+    "retry_allowed": "False",
+    "retry_rule": "",
+    "experiment_scope": "exploratory_trial",
+    "matched_comparison_eligible": "False",
+    "capacity_qualified": "False"
+  },
+  "quality": {
+    "checked_at_unix": 1791710169.1466753,
+    "quality": {
+      "valid": true,
+      "requests": 6368,
+      "successful": 6368,
+      "success_rate": 1.0,
+      "exceptions": 0,
+      "p95_latency_ms": 172.9860878511315,
+      "first_timestamp": 1791708858.8901987,
+      "last_timestamp": 1791710057.2094827
+    }
+  },
+  "protected_artifacts": {
+    "checked_at_unix": 1791710169.4464283,
+    "protected_files_checked": 1179,
+    "changed_files": [],
+    "all_unchanged": true
+  },
+  "cleanup": {
+    "checked_at_unix": 1791710209.9964204,
+    "load_job_and_configmap_absent": true,
+    "threshold_requested_replicas": 0,
+    "threshold_pods": 0
+  },
+  "measurement_successful_service_scale_changes": {
+    "threshold-scale-up": 12,
+    "threshold-scale-down": 1
+  },
+  "measurement_failed_attempted_action_rows": 0,
+  "policy_hashes": [
+    "a57271d51698f92056ff147b62f2577ecc7fb0cb030005aa4f9e7f2cc8f7b00a"
+  ],
+  "measurement_metric_snapshots": 39,
+  "measurement_metric_collection_errors": 0,
+  "measurement_metric_coverage": {
+    "ts-auth": {
+      "cpu_samples": 39,
+      "p95_samples": 39
+    },
+    "ts-basic": {
+      "cpu_samples": 39,
+      "p95_samples": 0
+    },
+    "ts-price": {
+      "cpu_samples": 39,
+      "p95_samples": 0
+    },
+    "ts-route": {
+      "cpu_samples": 39,
+      "p95_samples": 39
+    },
+    "ts-route-plan": {
+      "cpu_samples": 38,
+      "p95_samples": 0
+    },
+    "ts-station": {
+      "cpu_samples": 38,
+      "p95_samples": 39
+    },
+    "ts-ticketinfo": {
+      "cpu_samples": 38,
+      "p95_samples": 39
+    },
+    "ts-train": {
+      "cpu_samples": 38,
+      "p95_samples": 0
+    },
+    "ts-travel": {
+      "cpu_samples": 39,
+      "p95_samples": 39
+    },
+    "ts-travel-plan": {
+      "cpu_samples": 38,
+      "p95_samples": 0
+    },
+    "ts-travel2": {
+      "cpu_samples": 39,
+      "p95_samples": 0
+    }
+  },
+  "seed105_run": false,
+  "gateway_capacity_qualified": false,
+  "historical_gateway_digest_verified": false
+}

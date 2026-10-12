@@ -1,0 +1,19 @@
+{
+  "attempt": 1,
+  "finished_at": "2026-10-11T18:57:52.937708+00:00",
+  "load_cleanup_successful": true,
+  "quality": {
+    "exceptions": 0,
+    "first_timestamp": 1791743799.3245726,
+    "last_timestamp": 1791744997.8235989,
+    "p95_latency_ms": 203.4985370009963,
+    "requests": 4111,
+    "success_rate": 1.0,
+    "successful": 4111,
+    "valid": true
+  },
+  "seed": 102,
+  "started_at": "2026-10-11T18:24:26.989374+00:00",
+  "status": "valid",
+  "workload": "flash-crowd"
+}

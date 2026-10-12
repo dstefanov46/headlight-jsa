@@ -1,0 +1,19 @@
+{
+  "attempt": 1,
+  "finished_at": "2026-10-11T13:14:33.178189+00:00",
+  "load_cleanup_successful": true,
+  "quality": {
+    "exceptions": 0,
+    "first_timestamp": 1791721999.074136,
+    "last_timestamp": 1791724398.651797,
+    "p95_latency_ms": 163.63354885252195,
+    "requests": 11084,
+    "success_rate": 1.0,
+    "successful": 11084,
+    "valid": true
+  },
+  "seed": 105,
+  "started_at": "2026-10-11T12:21:11.475154+00:00",
+  "status": "valid",
+  "workload": "diurnal"
+}

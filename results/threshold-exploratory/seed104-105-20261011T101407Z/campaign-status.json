@@ -1,0 +1,104 @@
+{
+  "capacity_qualified": false,
+  "cells": [
+    {
+      "attempt": 2,
+      "finished_at": "2026-10-11T11:14:27.972557+00:00",
+      "load_cleanup_successful": true,
+      "quality": {
+        "exceptions": 0,
+        "first_timestamp": 1791714792.0940523,
+        "last_timestamp": 1791717189.505028,
+        "p95_latency_ms": 162.8609841008256,
+        "requests": 11154,
+        "success_rate": 1.0,
+        "successful": 11154,
+        "valid": true
+      },
+      "seed": 104,
+      "started_at": "2026-10-11T10:21:01.829348+00:00",
+      "status": "valid",
+      "workload": "diurnal"
+    },
+    {
+      "attempt": 1,
+      "finished_at": "2026-10-11T11:47:48.037501+00:00",
+      "load_cleanup_successful": true,
+      "quality": {
+        "exceptions": 0,
+        "first_timestamp": 1791717997.2435822,
+        "last_timestamp": 1791719195.5835474,
+        "p95_latency_ms": 179.9957382499997,
+        "requests": 4126,
+        "success_rate": 1.0,
+        "successful": 4126,
+        "valid": true
+      },
+      "seed": 104,
+      "started_at": "2026-10-11T11:14:28.060374+00:00",
+      "status": "valid",
+      "workload": "flash-crowd"
+    },
+    {
+      "attempt": 1,
+      "finished_at": "2026-10-11T12:21:11.385917+00:00",
+      "load_cleanup_successful": true,
+      "quality": {
+        "exceptions": 0,
+        "first_timestamp": 1791719997.0328283,
+        "last_timestamp": 1791721196.774623,
+        "p95_latency_ms": 174.3085030007932,
+        "requests": 6215,
+        "success_rate": 1.0,
+        "successful": 6215,
+        "valid": true
+      },
+      "seed": 105,
+      "started_at": "2026-10-11T11:47:48.128482+00:00",
+      "status": "valid",
+      "workload": "gradual-ramp"
+    },
+    {
+      "attempt": 1,
+      "finished_at": "2026-10-11T13:14:33.178189+00:00",
+      "load_cleanup_successful": true,
+      "quality": {
+        "exceptions": 0,
+        "first_timestamp": 1791721999.074136,
+        "last_timestamp": 1791724398.651797,
+        "p95_latency_ms": 163.63354885252195,
+        "requests": 11084,
+        "success_rate": 1.0,
+        "successful": 11084,
+        "valid": true
+      },
+      "seed": 105,
+      "started_at": "2026-10-11T12:21:11.475154+00:00",
+      "status": "valid",
+      "workload": "diurnal"
+    },
+    {
+      "attempt": 1,
+      "finished_at": "2026-10-11T13:47:57.395323+00:00",
+      "load_cleanup_successful": true,
+      "quality": {
+        "exceptions": 0,
+        "first_timestamp": 1791725206.1008456,
+        "last_timestamp": 1791726405.2589188,
+        "p95_latency_ms": 181.05152399875803,
+        "requests": 4133,
+        "success_rate": 1.0,
+        "successful": 4133,
+        "valid": true
+      },
+      "seed": 105,
+      "started_at": "2026-10-11T13:14:33.338012+00:00",
+      "status": "valid",
+      "workload": "flash-crowd"
+    }
+  ],
+  "error": null,
+  "finished_at": "2026-10-11T13:47:57.481887+00:00",
+  "matched_comparison_eligible": false,
+  "status": "complete"
+}
