@@ -797,6 +797,13 @@ def install_controller(manifest: dict[str, Any], seed_dir: Path, seed: int | Non
         if os.environ.get(key):
             env[key] = os.environ[key]
     controller_name = manifest["spec"]["controller"]["controller"]
+    if controller_name in {'static-matched','lstm-matched'}:
+        from experiments.lib.matched_runtime_artifacts import capture_matched_artifacts
+        capture_matched_artifacts(controller_name, seed_dir/'raw')
+        freeze_dir=Path(os.environ['HEADLIGHT_MATCHED_FREEZE_DIR']).resolve()
+        env.update(HEADLIGHT_MATCHED_FREEZE_DIR=str(freeze_dir),HEADLIGHT_STATIC_PLAN_FILE=str(freeze_dir/'static-plan.json'),HEADLIGHT_STATIC_MATCHED='1',HEADLIGHT_MATCHED_RUN_ID=manifest['metadata']['name'],HEADLIGHT_MATCHED_SEED=str(seed))
+        for key in ('HEADLIGHT_MATCHED_LSTM_IMAGE','HEADLIGHT_MATCHED_LIVE_POLICY','HEADLIGHT_SERVICE_PROFILE_FILE'):
+            if os.environ.get(key): env[key]=os.environ[key]
     qualification_kind = overrides.get("kind")
     capacity_pilot_bootstrap = qualification_kind == "capacity-pilot"
     if controller_name == "static":
@@ -863,6 +870,7 @@ def stop_controller(manifest: dict[str, Any], seed_dir: Path, *, check: bool = T
         "headlight": "ai-module",
         "headlight-v2": "ai-module-v2",
         "lstm": "lstm-autoscaler",
+        "lstm-matched": "lstm-matched-autoscaler",
         "threshold": "threshold-autoscaler",
     }.get(controller)
     if deployment is not None:
@@ -905,6 +913,10 @@ def stop_controller(manifest: dict[str, Any], seed_dir: Path, *, check: bool = T
 
 def validate_frozen_controller_bundle(manifest: dict[str, Any], seed_dir: Path) -> None:
     controller = manifest["spec"]["controller"]["controller"]
+    if controller in {'static-matched','lstm-matched'}:
+        from experiments.lib.matched_runtime_artifacts import capture_matched_artifacts
+        capture_matched_artifacts(controller,seed_dir/'raw')
+        return
     if controller == "headlight-v2":
         bundle = Path(os.environ["HEADLIGHT_V2_BUNDLE_DIR"])
         policy_config = Path(os.environ["HEADLIGHT_V2_POLICY_CONFIG"])
@@ -1005,7 +1017,7 @@ def validate_frozen_controller_bundle(manifest: dict[str, Any], seed_dir: Path) 
 
 def verify_bundle_unchanged(manifest: dict[str, Any], seed_dir: Path) -> None:
     controller = manifest["spec"]["controller"]["controller"]
-    if controller not in {"headlight", "headlight-v2", "lstm"}:
+    if controller not in {"headlight", "headlight-v2", "lstm", "lstm-matched"}:
         return
     provenance_path = seed_dir / "raw" / "model_bundle_provenance.json"
     if not provenance_path.exists():
@@ -1323,13 +1335,23 @@ def parse_inference_timings(log_text: str, controller: str, variant: str) -> lis
     rows: list[dict[str, str]] = []
     marker = "HEADLIGHT_INFERENCE_TIMING "
     for line in log_text.splitlines():
+        if controller == 'lstm-matched' and '"event":"LSTM_MATCHED_FORECAST"' in line:
+            try:
+                payload = json.loads(line[line.index("{"):])
+                rows.append({"timestamp":"", "controller":controller,
+                             "model_variant":f"{variant}:forecaster",
+                             "service_count":str(payload['service_count']),
+                             "duration_ms":str(payload['duration_ms']), "applicable":"true"})
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+                pass
+            continue
         if '"event":"HEADLIGHT_V2_INFERENCE"' in line:
             try:
                 payload = json.loads(line[line.index("{"):])
                 rows.append({
                     "timestamp": "",
                     "controller": controller,
-                    "model_variant": variant,
+                    "model_variant": f"{variant}:scorer" if controller == 'lstm-matched' else variant,
                     "service_count": "1",
                     "duration_ms": str(payload["duration_ms"]),
                     "applicable": "true",
@@ -1370,7 +1392,7 @@ def write_inference_timings(path: Path, log_text: str, controller: str, variant:
                 "applicable": "legacy-uninstrumented",
             }
         ]
-    if controller not in {"headlight", "headlight-v2", "lstm"}:
+    if controller not in {"headlight", "headlight-v2", "lstm", "lstm-matched"}:
         rows = [{"timestamp": "", "controller": controller, "model_variant": variant, "service_count": "", "duration_ms": "", "applicable": "false"}]
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -1476,9 +1498,10 @@ def collect_kubernetes_state(manifest: dict[str, Any], seed_dir: Path) -> None:
         "headlight": "ai-module",
         "headlight-v2": "ai-module-v2",
         "lstm": "lstm-autoscaler",
+        "lstm-matched": "lstm-matched-autoscaler",
         "threshold": "threshold-autoscaler",
     }.get(controller, "lstm-autoscaler")
-    if controller in {"headlight", "headlight-v2", "lstm", "threshold"}:
+    if controller in {"headlight", "headlight-v2", "lstm", "lstm-matched", "threshold"}:
         action_log = run_cmd(
             [
                 "kubectl",
@@ -1497,7 +1520,7 @@ def collect_kubernetes_state(manifest: dict[str, Any], seed_dir: Path) -> None:
             check=False,
         ).stdout
         merge_controller_actions(seed_dir, collected_text=action_log)
-        if controller in {"headlight", "headlight-v2", "lstm"}:
+        if controller in {"headlight", "headlight-v2", "lstm", "lstm-matched"}:
             bundle_metadata = run_cmd(
                 [
                     "kubectl",

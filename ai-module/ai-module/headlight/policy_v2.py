@@ -49,6 +49,10 @@ class PolicyV2ControllerRegistration:
 
 
 POLICY_V2_CONTROLLER_REGISTRATIONS = {
+    'lstm-matched': PolicyV2ControllerRegistration(
+        controller_id='lstm-matched', model_type='lstm-matched-v2',
+        risk_source='lstm-matched-analytic-v2', action_conditioning=False,
+    ),
     HEADLIGHT_V2_FULL_CONTROLLER: PolicyV2ControllerRegistration(
         controller_id=HEADLIGHT_V2_FULL_CONTROLLER,
         model_type="headlight-v2",
@@ -107,7 +111,7 @@ class PolicyV2Config:
     cluster_resource_weights: Mapping[str, float] | None = None
     tuning_seeds: tuple[int, ...] = (401, 403, 407)
 
-    def validate(self, profile: ServiceProfile) -> None:
+    def validate(self, profile: ServiceProfile, *, controller_id: str = HEADLIGHT_V2_FULL_CONTROLLER) -> None:
         if not isinstance(self.reactive_emergency_enabled, bool):
             raise ValueError("reactive_emergency_enabled must be an explicit boolean")
         if not self.policy_id.strip():
@@ -156,8 +160,10 @@ class PolicyV2Config:
                 f"{sorted(unknown_scale_in_fields)}"
             )
         seeds = {int(seed) for seed in self.tuning_seeds}
-        if not seeds or not seeds <= RESEARCH_V4_DEVELOPMENT_SEEDS:
-            raise ValueError("Policy-v2 tuning seeds must come only from 401, 403, and 407")
+        allowed_seeds = frozenset({711, 712, 713}) if controller_id == 'lstm-matched' else RESEARCH_V4_DEVELOPMENT_SEEDS
+        if not seeds or not seeds <= allowed_seeds:
+            message = 'Policy-v2 tuning seeds must come only from 711, 712, and 713' if controller_id == 'lstm-matched' else 'Policy-v2 tuning seeds must come only from 401, 403, and 407'
+            raise ValueError(message)
         if seeds & FORBIDDEN_POLICY_TUNING_SEEDS:
             raise ValueError("Policy-v2 tuning cannot reference research-v3 or v4 evaluation seeds")
         if self.cluster_resource_weights is not None:
@@ -507,7 +513,7 @@ class HeadlightPolicyV2:
         self.profile = profile
         self.registration = policy_v2_registration(controller_id)
         self.config = config or PolicyV2Config()
-        self.config.validate(profile)
+        self.config.validate(profile, controller_id=controller_id)
         self.clusters = tuple(profile.cluster_limits)
         self.memory = {node.name: _PolicyV2Memory() for node in profile.nodes}
 

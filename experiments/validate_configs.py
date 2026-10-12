@@ -31,7 +31,7 @@ CONFIG_ROOT = REPO_ROOT / "experiments" / "configs"
 RESOLVED_ROOT = REPO_ROOT / "experiments" / "resolved"
 API_VERSION = "headlight.experiments/v1alpha1"
 
-VALID_CONTROLLERS = {"headlight", "hpa", "keda", "threshold", "lstm", "static"}
+VALID_CONTROLLERS = {"headlight", "hpa", "keda", "threshold", "lstm", "static", "static-matched", "lstm-matched"}
 VALID_TOPOLOGIES = {"single-cluster", "multi-cluster-static", "multi-cluster-headlight"}
 VALID_WORKLOADS = {"diurnal", "flash-crowd", "gradual-ramp", "bursty"}
 VALID_IMPLEMENTATION_STATES = {"ready", "planned"}

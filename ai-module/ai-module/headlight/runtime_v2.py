@@ -356,7 +356,7 @@ class HeadlightV2Runtime:
                 horizons_seconds=list(self.bundle.model_config["horizons_seconds"]),
             )
             predictions = calibrated_predictions_from_model_output(
-                HEADLIGHT_V2_FULL_CONTROLLER,
+                self.policy.registration.controller_id,
                 candidates,
                 performance,
                 expected_endpoint_names=tuple(self.bundle.model_config["endpoint_names"]),

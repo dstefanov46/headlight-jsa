@@ -19,7 +19,7 @@ from experiments.lib.metrics import percentile
 from experiments.lib.protocol import load_protocol
 
 
-PREDICTIVE_CONTROLLERS = {"headlight", "headlight-v2", "lstm"}
+PREDICTIVE_CONTROLLERS = {"headlight", "headlight-v2", "lstm", "lstm-matched"}
 REQUIRED_PROMETHEUS_METRICS = {
     "cpu_seconds",
     "memory_working_set_bytes",
@@ -532,7 +532,7 @@ def _validate_bundle_runtime(
                 "selection_procedure",
                 "created_before_evaluation",
             }
-            if controller == "headlight-v2"
+            if controller in {"headlight-v2", "lstm-matched"}
             else {
                 "dataset_sha256",
                 "adjacency_sha256",
@@ -542,6 +542,9 @@ def _validate_bundle_runtime(
                 "created_before_evaluation",
             }
         )
+        if controller=='lstm-matched':
+            required_training.discard('adjacency_hash')
+            required_training.add('profile_hash')
         missing_training = sorted(required_training - set(training if isinstance(training, dict) else {}))
         if missing_training:
             issues.append(
@@ -568,12 +571,14 @@ def _validate_bundle_runtime(
             issues.append(QualityIssue("policy_seed_leakage", f"policy metadata references evaluation seeds: {leaked}"))
     if controller == "threshold" and not (seed_dir / "raw" / "controller_actions.jsonl").exists():
         issues.append(QualityIssue("controller_actions", "threshold controller action log is missing"))
-    if controller == "static" and not capacity_pilot:
+    if controller in {"static", "static-matched"} and not capacity_pilot:
         try:
             static_plan = json.loads((seed_dir / "raw" / "static_plan.json").read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             static_plan = {}
-        if static_plan.get("schema_version") != "headlight.static-plan/v1" or not static_plan.get("plan_hash"):
+        expected_schema='headlight.static-plan/matched-v2' if controller=='static-matched' else 'headlight.static-plan/v1'
+        hash_field='selection_hash' if controller=='static-matched' else 'plan_hash'
+        if static_plan.get("schema_version") != expected_schema or not static_plan.get(hash_field):
             issues.append(QualityIssue("static_plan", "frozen static plan metadata is missing"))
         leaked = sorted(set(load_protocol()["spec"]["seeds"]["evaluation"]) & _metadata_seed_set(static_plan))
         if leaked:

@@ -1,0 +1,138 @@
+# Matched static/LSTM implementation
+
+This implements the 2026-10-12 offline pre-evaluation handoff. Full preparation
+runs and live readiness remain user-launched. Existing historical reports,
+weights, legacy baselines, and evaluation results are preserved.
+
+## Run the preparation
+
+From the repository root, use a new output directory. The corpus already exists
+under `results/synthetic-headlight-v2` and matches the original identities.
+
+```bash
+.venv/bin/python experiments/run_matched_baseline_preparation.py \
+  --output-dir results/matched-baselines-v2/preparation-001 \
+  --device cpu --workers 2
+```
+
+Use `--device cuda` only in an environment where PyTorch exposes CUDA. The local
+environment used for implementation contains PyTorch 2.3.1+cpu. Static episodes
+use independent CPU processes when `--workers` exceeds one; LSTM training and
+inference use one process on the selected device. All candidates retain the
+registered episode counts, budget, and ownership. No final evaluation runs are
+launched by this command.
+
+`--dry-run` lists stages without running them. `--resume` reuses completed stages
+and episodes only when source/config/environment and recorded artifact hashes
+match. Each command records its arguments, elapsed time, and exit status in
+`status.json` and `logs/`. A failed holdout attempt cannot be silently reassessed.
+Every entry point verifies all completed prerequisite artifacts. Recovered
+episode files are included in the completed search's hashes. The source identity
+and source snapshot include the deployment YAML, image recipe and baseline
+configurations. A qualified freeze is published only after final validation.
+Partial fitting/calibration stages are preserved and require investigation or a
+new run directory; resume does not overwrite their partial artifacts.
+
+For transferred inputs, use `--artifact-root /path/to/recovered-root`. Relative
+`results/...` paths resolve there. Historical `/home/dimi/headlight-jsa` paths are
+mapped separately. `--archive /path/to/headlight-jsa-and-chat.zip` first reuses
+matching existing inputs, otherwise selectively extracts into the run's
+`recovered-inputs/` directory. It rejects traversal, symlinks, and mismatched
+existing bytes. The original report bytes are never rewritten.
+
+## Individual stages
+
+Each entry point accepts the same `--comparison`, `--output-dir`, `--device`,
+`--workers`, and `--resume` options. Use the same output directory and arguments
+for successive stages. After the first stage, specify `--resume`.
+
+1. `prepare_matched_baseline_inputs.py`: verification, frozen contract, training
+   chain audit, source snapshot, and checkpoint equivalence.
+2. `calibrate_matched_static.py`: eight fixed plans, 96 episodes, independent
+   selection, and a hashed static plan.
+3. `train_matched_lstm.py`: fitting-only smoke and three bounded fresh
+   initializations, selecting by complete calibration loss.
+4. `calibrate_matched_lstm.py`: fitting telemetry capacity coverage, 300 scorer
+   calibration steps, bundle construction, and one holdout assessment.
+5. `tune_matched_lstm_policy.py`: eight policy candidates and 96 episodes.
+6. `replay_matched_headlight_reference.py`: twelve historical reference
+   development episodes and explicit source/reproduction findings.
+7. `verify_matched_lstm_bundle.py`: strict bundle inference and focused
+   implementation/runtime/regression checks. Live readiness is recorded pending.
+8. `freeze_matched_baselines.py`: requires all acceptance evidence, validates
+   episode counts, selection aggregates, trace parity and artifacts, then freezes
+   identities and validates the future matrix without executing it.
+
+```bash
+.venv/bin/python experiments/run_matched_baseline_matrix.py \
+  --freeze-dir results/matched-baselines-v2/preparation-001 --dry-run
+```
+
+## Implementation decisions
+
+The forecaster shares a 48-wide projection and two 48-wide LSTM layers across
+services. It reuses the archived causal request derivatives, lag encoding and
+service/type embeddings. Neither edges nor proposed actions reach the learned
+forecaster. The compatibility adapter accepts edge tensors solely to fit the
+existing controller interface.
+
+The scorer estimates tenth-percentile per-Ready-replica capacities exclusively
+from eligible fitting telemetry. It aggregates load/readiness bottlenecks along
+fixed endpoint paths. SLA and success have separate logistic expressions;
+success is not the complement of SLA violation. Only scorer parameters update
+during calibration. Historical `MetricTotals` defines holdout normalization.
+
+Static begins with its full desired vector before warmup and pods initially
+pending. Scheduling reserves database capacity, respects startup delays, and
+admits application pods in stable node order. Desired provisioning never changes.
+The historical dynamic environment, objective and guard remain in use for LSTM
+and Headlight replay. Static scheduling is explicitly marked in episode records.
+
+Live packaging strips authoritative buffers and serializes learned weights
+again, so source and packaged checkpoint file hashes differ. Input audit compares
+all restored tensors when the retained live bundle is available and records both
+identities. Reference replay compares current sources with `2b544d3` and reports
+metric differences at the specified tolerances; it never retunes the reference.
+
+## Live adapter and readiness
+
+`runtime_lstm_matched.py` reuses v2 observation assembly and `HeadlightPolicyV2`.
+It forecasts once per interval and then scores candidate sets analytically.
+Missing/stale required telemetry, invalid demand, missing predictions and scorer
+failures force a hold before reactive emergency behavior. Shadow mode makes no
+actuator calls. The shared full-model runtime retains its default registration.
+Dependency-service telemetry must also be fresh because endpoint scores consume
+it. Forecaster and analytic scorer timings are recorded separately in inference
+CSV rows (`:forecaster` and `:scorer`); both contribute to inference work.
+
+`experiments/configs/models/lstm-matched-live-policy.json` records every fixed
+live setting. Emergency behavior is explicitly disabled in this preparation
+configuration. Selected offline weights map to `resource_weight`,
+`sla_risk_weight`, `churn_weight`, and `reliability_weight`; the live settings and
+mapping are captured separately from offline policy settings.
+
+Build the image with:
+
+```bash
+docker build -f ai-module/baselines/Dockerfile.lstm-matched \
+  -t headlight-lstm-matched:preparation .
+```
+
+`experiments/scripts/deploy_lstm_matched.sh` validates a qualified freeze and
+deploys shadow mode. It requires the freeze directory, image, controller-reachable
+Prometheus URLs, a readiness run ID and non-evaluation seed through the documented
+`HEADLIGHT_MATCHED_*` variables in the script. The hostPath bundle/profile/config
+paths must exist on the Kubernetes node hosting the pod. The bundle is read-only.
+The pod uses UID/group 1000 and volume group 1000 so the non-root process can
+write its action log to the artifacts volume.
+
+Static installation uses the existing `setup_static_baseline.sh` with the new
+schema, verifies profile/plan hashes, removes competing autoscalers, provisions
+the frozen vector and waits for exact desired/Ready counts. The experiment runner
+captures the matched freeze, model/policy provenance, actions and timings.
+
+These adapters and mocked checks do not establish live readiness. The optional
+`--live-readiness` flag records the requested check as pending; assigned testbed
+access and executed static/shadow evidence are still required. The deployment
+template remains shadow-only. Final live actuation/evaluation needs the later
+evaluation instruction and its readiness evidence.

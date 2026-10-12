@@ -363,9 +363,16 @@ def _build_neural_controllers(
     report_path: Path,
     device: torch.device,
     policy_weights: NeuralPolicyWeights | None = None,
+    *,
+    artifact_root: Path | None = None,
+    relocation_map: Mapping[str, str] | None = None,
 ) -> dict[str, Callable[[], ClosedLoopController]]:
     report = _load_json(report_path)
-    dataset_root = Path(report["dataset"]).resolve().parent
+    if artifact_root is not None:
+        from experiments.lib.matched_baselines import resolve_artifact_path
+        dataset_root = resolve_artifact_path(report['dataset'], artifact_root, relocation_map or {}).parent
+    else:
+        dataset_root = Path(report["dataset"]).resolve().parent
     config = _load_json(dataset_root / "model-config.json")
     graph = build_adjacency()
     matrix = np.asarray(graph["matrix"], dtype=np.float32)
@@ -378,7 +385,10 @@ def _build_neural_controllers(
     }
     for controller_id, (variant, graph_enabled) in variants.items():
         selected = report["selected"][variant]
-        checkpoint = _resolve_checkpoint(str(selected["checkpoint"]), report_path)
+        checkpoint = (
+            resolve_artifact_path(str(selected['checkpoint']), artifact_root, relocation_map or {})
+            if artifact_root is not None else _resolve_checkpoint(str(selected["checkpoint"]), report_path)
+        )
         adjacency = matrix if graph_enabled else np.eye(len(matrix), dtype=np.float32)
         mask = observed if graph_enabled else np.eye(len(matrix), dtype=np.float32)
         model = build_headlight_v2_model(

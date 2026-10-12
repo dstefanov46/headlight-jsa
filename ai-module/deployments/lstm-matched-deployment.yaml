@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lstm-matched-autoscaler
+  namespace: ${HEADLIGHT_MATCHED_NAMESPACE}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lstm-matched-autoscaler
+  template:
+    metadata:
+      labels:
+        app: lstm-matched-autoscaler
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+      - name: autoscaler
+        image: ${HEADLIGHT_MATCHED_LSTM_IMAGE}
+        command: [python3, /app/lstm_matched_autoscaler.py]
+        args:
+        - --bundle
+        - /models/bundle
+        - --service-profile
+        - /profiles/profile.json
+        - --policy-config
+        - /config/policy.json
+        - --selection
+        - /config/selection.json
+        - --prometheus-url
+        - ${HEADLIGHT_CONTROLLER_PROMETHEUS_URL}
+        - --prometheus-clusters
+        - ${HEADLIGHT_MATCHED_CLUSTERS}
+        - --action-handler-url
+        - ${HEADLIGHT_MATCHED_ACTIONS_URL}
+        - --run-id
+        - ${HEADLIGHT_MATCHED_RUN_ID}
+        - --seed
+        - "${HEADLIGHT_MATCHED_SEED}"
+        - --action-log
+        - /artifacts/actions.jsonl
+        env:
+        - name: KUBECONFIG
+          value: /home/appuser/.kube/config
+        volumeMounts:
+        - {name: bundle, mountPath: /models/bundle, readOnly: true}
+        - {name: profile, mountPath: /profiles/profile.json, readOnly: true}
+        - {name: policy, mountPath: /config/policy.json, readOnly: true}
+        - {name: selection, mountPath: /config/selection.json, readOnly: true}
+        - {name: artifacts, mountPath: /artifacts}
+        - {name: kubeconfig, mountPath: /home/appuser/.kube/config, subPath: config, readOnly: true}
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: "1", memory: 1Gi}
+      volumes:
+      - name: bundle
+        hostPath: {path: "${HEADLIGHT_MATCHED_LSTM_BUNDLE_DIR}", type: Directory}
+      - name: profile
+        hostPath: {path: "${HEADLIGHT_MATCHED_SERVICE_PROFILE}", type: File}
+      - name: policy
+        hostPath: {path: "${HEADLIGHT_MATCHED_LIVE_POLICY}", type: File}
+      - name: selection
+        hostPath: {path: "${HEADLIGHT_MATCHED_SELECTION}", type: File}
+      - name: kubeconfig
+        secret: {secretName: pod-kubeconfig-trainticket}
+      - name: artifacts
+        emptyDir: {}

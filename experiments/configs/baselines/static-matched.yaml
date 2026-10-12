@@ -1,0 +1,16 @@
+apiVersion: headlight.experiments/v1alpha1
+kind: ControllerProfile
+metadata:
+  name: static-matched
+spec:
+  controller: static-matched
+  implementation_state: ready
+  setup_script: experiments/scripts/setup_static_baseline.sh
+  metrics_collector: ai-module/metrics/fetch_service_metrics.py
+  actuation_path: actions-handler
+  sampling_interval_seconds: 15
+  service_profile: ai-module/configs/service_profiles/advanced-ticket.json
+  requires_qualified_freeze: true
+  freeze_dir_env: HEADLIGHT_MATCHED_FREEZE_DIR
+  controller_variant: static-matched-v2
+  online_retraining: false
