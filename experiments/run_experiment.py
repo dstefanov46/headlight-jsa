@@ -2323,6 +2323,13 @@ def main() -> int:
         parser.error("--allow-provisional-static-amendment requires a static amendment run manifest")
     if args.allow_provisional_lstm_amendment and not lstm_amendment_dir_value:
         parser.error("--allow-provisional-lstm-amendment requires an LSTM amendment run manifest")
+    if amendment_dir_value or lstm_amendment_dir_value:
+        configured_freeze = os.environ.get("HEADLIGHT_MATCHED_FREEZE_DIR")
+        if configured_freeze and Path(configured_freeze).resolve() != amendment_dir:
+            raise ValueError("HEADLIGHT_MATCHED_FREEZE_DIR differs from the manifest amendment directory")
+        # Bundle preflight runs before install_controller. Bind the manifest's
+        # artifact directory now so a clean VM needs no implicit prior export.
+        os.environ["HEADLIGHT_MATCHED_FREEZE_DIR"] = str(amendment_dir)
     seeds = parse_seeds(args.seeds, manifest["spec"]["run"]["seeds"])
     output_dir_value = os.environ.get("HEADLIGHT_EXPERIMENT_OUTPUT_DIR", manifest["spec"]["run"]["output_dir"])
     output_dir_path = Path(output_dir_value)

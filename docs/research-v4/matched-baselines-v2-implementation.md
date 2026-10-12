@@ -139,6 +139,52 @@ evaluation instruction and its readiness evidence.
 
 ## Provisional static-14 amendment (2026-10-12)
 
+### Preparing separate evaluation VMs
+
+Run each controller on its own Linux VM with the repository Python environment
+and Docker, kind, kubectl, karmadactl, Helm, istioctl, jq, curl, and envsubst
+installed. Raise host inotify limits with
+`sudo bash experiments/install_host_inotify_limits.sh` before preparation.
+
+`experiments/scripts/prepare_matched_evaluation_testbed.py` reuses the repository
+Kind/Karmada rebuild, monitoring, gateway, and infrastructure preflight helpers.
+It **deletes and recreates** karmada-host, cluster1, cluster2, and cluster3 on the
+current VM. Use an idle VM with no experiments to preserve on those clusters.
+It holds the existing shared campaign lock and refuses an existing preparation
+directory. Generated kubeconfigs and environment files remain untracked.
+
+For static, run:
+
+```bash
+STATIC_SETUP="results/matched-baselines-v2/testbeds/static-$(date -u +%Y%m%dT%H%M%SZ)"
+.venv/bin/python experiments/scripts/prepare_matched_evaluation_testbed.py static --state-dir "$STATIC_SETUP"
+source "$STATIC_SETUP/campaign-env.sh"
+```
+
+For LSTM on the other VM, run:
+
+```bash
+LSTM_SETUP="results/matched-baselines-v2/testbeds/lstm-$(date -u +%Y%m%dT%H%M%SZ)"
+.venv/bin/python experiments/scripts/prepare_matched_evaluation_testbed.py lstm --state-dir "$LSTM_SETUP"
+source "$LSTM_SETUP/campaign-env.sh"
+```
+
+The helper uses advanced-ticket, capacity-vm resources, image-defined MongoDB
+storage, the shared gateway, and C=4 on both VMs. This preserves the registered
+workload settings; it does not establish equivalent VM performance. It discovers
+VM and node reachable Prometheus endpoints. For LSTM it also builds/loads the
+runtime image, creates the controller kubeconfig secret, exposes actions-handler
+to the member node, and mounts the checkout read-only at the same path inside
+every Kind node so the bundle/profile/policy hostPaths resolve.
+
+Preparation does not run policy search or evaluation. Its marker establishes
+infrastructure checks only; selected-controller readiness is still checked
+during installation. Preview its plan without writes or testbed access with
+`--dry-run`. Then prepare the respective amendment and execute the workload
+manifests below. Do not rebuild during those runs or reuse the environment after
+another rebuild. Previously generated amendments are bound to their checkout
+paths; generate them on the destination VM.
+
 The original four-case protocol and its preparation artifacts are preserved.
 Because the capacity-readiness stress case uses unvalidated replica-slot caps,
 the post-hoc amendment at
