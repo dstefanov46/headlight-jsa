@@ -1,10 +1,18 @@
 # Results Directory Classification
 
-`results/` is intentionally ignored except for this classification metadata.
+Selected experiment outputs are committed on this branch so measurements can be
+cloned and analyzed elsewhere. The [controller archive](controller-archive/README.md)
+indexes the HeadLight v2/HPA/KEDA seed 101–103 measurements, HPA/KEDA seed 104–105
+follow-up measurements, and exploratory Threshold seed 101–105 measurements.
+It includes checksums, analysis instructions, comparison limitations, and the six
+missing HeadLight v2 cells. The older paper matrix is described in
+[ARCHIVE_MANIFEST.md](ARCHIVE_MANIFEST.md).
 
 Retained local result files in this checkout are not automatically validated by
-Git. Treat them as follows until `experiments/validate_artifacts.py` succeeds
-against a complete measured matrix:
+Git. For the paper comparison bundles, use `experiments/validate_artifacts.py`
+against a complete measured matrix. For the controller archive, preserve each
+cohort's recorded qualification and comparison limits. Treat other local outputs
+as follows:
 
 - `results/calibration/`: measured or partially measured calibration/debug
   material, depending on the subdirectory. Use the bundle metadata and raw logs
