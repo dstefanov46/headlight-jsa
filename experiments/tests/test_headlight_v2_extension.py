@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -81,6 +82,28 @@ class HeadlightV2ExtensionTests(unittest.TestCase):
                 self.assertFalse(manifest["run"]["qualification_overrides"]["prior_comparator_traces_directly_comparable"])
             self.assertFalse((root / "campaign-status.json").exists())
             self.assertFalse((root / "guards").exists())
+
+    def test_wrapper_uses_system_python_when_checkout_has_no_venv(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scripts = root / "experiments/scripts"
+            scripts.mkdir(parents=True)
+            wrapper = scripts / "run_headlight_v2_seed104_105.sh"
+            shutil.copy2(campaign.REPO_ROOT / "experiments/scripts/run_headlight_v2_seed104_105.sh", wrapper)
+            runner = scripts / "run_seed102_103_campaign.py"
+            runner.write_text(
+                "import sys\n"
+                "print('PYTHON_FALLBACK_OK ' + ' '.join(sys.argv[1:]))\n",
+                encoding="utf-8",
+            )
+            env = {key: value for key, value in os.environ.items() if not key.startswith("HEADLIGHT_")}
+            result = subprocess.run(
+                ["bash", str(wrapper), "results/dry-run", "--dry-run"],
+                cwd=root, env=env, capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("PYTHON_FALLBACK_OK", result.stdout)
+            self.assertIn("--headlight-v2-extension", result.stdout)
 
     def test_resume_skips_valid_v2_output_and_preserves_failed_attempt(self):
         with tempfile.TemporaryDirectory(dir=campaign.REPO_ROOT / "results") as directory:

@@ -5,15 +5,44 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import yaml
 
 from experiments.lib.config import REPO_ROOT, resolve_run
+
+
+@contextmanager
+def read_only_checkout_model_bundles():
+    """Model a clean checkout, then apply the read-only state required by release validation."""
+    roots = [REPO_ROOT / "results/calibration/headlight-bundle",
+             REPO_ROOT / "results/calibration/lstm-bundle"]
+    paths = [path for root in roots for path in (root, *root.rglob("*"))]
+    original_modes = {path: stat.S_IMODE(path.stat().st_mode) for path in paths}
+    try:
+        for path in sorted(paths, key=lambda item: len(item.parts)):
+            mode = original_modes[path] | stat.S_IWUSR
+            if path.is_dir():
+                mode |= stat.S_IXUSR
+            path.chmod(mode)
+        for path in sorted(paths, key=lambda item: len(item.parts), reverse=True):
+            path.chmod(stat.S_IMODE(path.stat().st_mode) & ~0o222)
+        yield
+    finally:
+        directories = [path for path in paths if path.is_dir()]
+        for path in sorted(directories, key=lambda item: len(item.parts)):
+            path.chmod(original_modes[path] | stat.S_IWUSR | stat.S_IXUSR)
+        for path in paths:
+            if not path.is_dir():
+                path.chmod(original_modes[path])
+        for path in sorted(directories, key=lambda item: len(item.parts), reverse=True):
+            path.chmod(original_modes[path])
 
 
 class ThresholdExploratoryTests(unittest.TestCase):
@@ -79,10 +108,11 @@ class ThresholdExploratoryTests(unittest.TestCase):
                         "HEADLIGHT_TRAINTICKET_PATH": "advanced-ticket",
                         "HEADLIGHT_TRAINTICKET_RESOURCE_PROFILE": "capacity-vm",
                         "HEADLIGHT_TRAINTICKET_MONGO_STORAGE": "image-defined"})
-            result = subprocess.run([sys.executable, "experiments/run_experiment.py", "--run",
-                                     "experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml",
-                                     "--seeds", "104", "--exploratory-trial", "--dry-run"],
-                                    cwd=REPO_ROOT, env=env, text=True, capture_output=True)
+            with read_only_checkout_model_bundles():
+                result = subprocess.run([sys.executable, "experiments/run_experiment.py", "--run",
+                                         "experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml",
+                                         "--seeds", "104", "--exploratory-trial", "--dry-run"],
+                                        cwd=REPO_ROOT, env=env, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             seed = output / "seed-104"
             evidence = json.loads((seed / "raw/exploratory_trial.json").read_text())

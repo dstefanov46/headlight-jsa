@@ -14,5 +14,9 @@ if [[ " ${*} " != *" --dry-run "* && " ${*} " != *" --help "* ]]; then
   fi
   source "$environment_file"
 fi
-exec "$repo_root/.venv/bin/python" experiments/scripts/run_seed102_103_campaign.py \
+python_bin="${HEADLIGHT_PYTHON:-$repo_root/.venv/bin/python}"
+if [[ ! -x "$python_bin" ]]; then
+  python_bin=python3
+fi
+exec "$python_bin" experiments/scripts/run_seed102_103_campaign.py \
   --headlight-v2-extension --campaign-dir "$campaign_dir" "$@"
