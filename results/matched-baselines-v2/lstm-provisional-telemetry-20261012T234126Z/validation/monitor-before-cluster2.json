@@ -1,0 +1,51 @@
+{
+    "apiVersion": "monitoring.coreos.com/v1",
+    "kind": "PodMonitor",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"monitoring.coreos.com/v1\",\"kind\":\"PodMonitor\",\"metadata\":{\"annotations\":{},\"labels\":{\"release\":\"prometheus\"},\"name\":\"trainticket-istio-sidecars\",\"namespace\":\"monitoring\"},\"spec\":{\"namespaceSelector\":{\"matchNames\":[\"trainticket\"]},\"podMetricsEndpoints\":[{\"interval\":\"15s\",\"path\":\"/stats/prometheus\",\"port\":\"http-envoy-prom\"}],\"selector\":{\"matchExpressions\":[{\"key\":\"app\",\"operator\":\"In\",\"values\":[\"ts-auth\",\"ts-route\",\"ts-travel-plan\",\"ts-travel\",\"ts-travel2\",\"ts-route-plan\",\"ts-station\",\"ts-train\",\"ts-price\"]}]}}}\n"
+        },
+        "creationTimestamp": "2026-10-12T23:15:11Z",
+        "generation": 1,
+        "labels": {
+            "release": "prometheus"
+        },
+        "name": "trainticket-istio-sidecars",
+        "namespace": "monitoring",
+        "resourceVersion": "2664",
+        "uid": "262a6276-48aa-477d-b805-4fef522b06e6"
+    },
+    "spec": {
+        "namespaceSelector": {
+            "matchNames": [
+                "trainticket"
+            ]
+        },
+        "podMetricsEndpoints": [
+            {
+                "interval": "15s",
+                "path": "/stats/prometheus",
+                "port": "http-envoy-prom"
+            }
+        ],
+        "selector": {
+            "matchExpressions": [
+                {
+                    "key": "app",
+                    "operator": "In",
+                    "values": [
+                        "ts-auth",
+                        "ts-route",
+                        "ts-travel-plan",
+                        "ts-travel",
+                        "ts-travel2",
+                        "ts-route-plan",
+                        "ts-station",
+                        "ts-train",
+                        "ts-price"
+                    ]
+                }
+            ]
+        }
+    }
+}

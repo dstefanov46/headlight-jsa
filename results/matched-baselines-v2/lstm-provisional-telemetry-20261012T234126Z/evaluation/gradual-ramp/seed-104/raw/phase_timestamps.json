@@ -1,0 +1,34 @@
+{
+  "preflight": {
+    "started_at_unix": 1791855411,
+    "finished_at_unix": 1791855412
+  },
+  "reset_and_deployment": {
+    "started_at_unix": 1791855412,
+    "finished_at_unix": 1791855634
+  },
+  "readiness": {
+    "started_at_unix": 1791855634,
+    "finished_at_unix": 1791855655
+  },
+  "warmup": {
+    "started_at_unix": 1791855658,
+    "finished_at_unix": 1791856138
+  },
+  "measurement": {
+    "started_at_unix": 1791856138,
+    "finished_at_unix": 1791857338
+  },
+  "controller_shutdown": {
+    "started_at_unix": 1791857347,
+    "finished_at_unix": 1791857347
+  },
+  "cooldown": {
+    "started_at_unix": 1791857347,
+    "finished_at_unix": 1791857407
+  },
+  "collection_and_validation": {
+    "started_at_unix": 1791857407,
+    "finished_at_unix": 1791857410
+  }
+}

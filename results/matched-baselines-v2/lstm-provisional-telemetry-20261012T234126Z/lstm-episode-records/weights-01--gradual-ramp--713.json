@@ -1,0 +1,187 @@
+{
+  "comparison_hash": "ed67521e55e0fdf154faa99bd1abe575a4c7aadfcf10a7c100a19ba72ca81e6a",
+  "episode": {
+    "action_churn": 17,
+    "candidate_id": "weights-01",
+    "case": "gradual-ramp",
+    "ceiling_time_fraction": 0.0,
+    "controller": "lstm-matched",
+    "cooldown_holds": 106,
+    "cpu_seconds": 35600.9795665741,
+    "decision_mean_ms": 4.417791925915379,
+    "decision_p95_ms": 5.187746000160587,
+    "elapsed_seconds": 1.454919568999685,
+    "endpoint_p95_sla_violation_rate": 0.027777777777777776,
+    "exception_count": 0,
+    "excess_response_time_seconds": 215.9897861328125,
+    "exogenous_hash": "d998c683b4a45fabe1d62b4188f4a4ab7a5a33a9e1535787044ba4c860f8c660",
+    "failed": false,
+    "failed_requests": 4,
+    "final_desired_replicas_cluster2": 54,
+    "final_desired_replicas_cluster3": 53,
+    "final_placement_count_cluster2": 18,
+    "final_placement_count_cluster3": 18,
+    "final_ready_replicas_cluster2": 54,
+    "final_ready_replicas_cluster3": 53,
+    "final_service_placement": {
+      "ts-auth": {
+        "cluster2": 2,
+        "cluster3": 3
+      },
+      "ts-auth-mongo": {
+        "cluster2": 1,
+        "cluster3": 1
+      },
+      "ts-basic": {
+        "cluster2": 5,
+        "cluster3": 5
+      },
+      "ts-price": {
+        "cluster2": 4,
+        "cluster3": 4
+      },
+      "ts-price-mongo": {
+        "cluster2": 1,
+        "cluster3": 1
+      },
+      "ts-route": {
+        "cluster2": 6,
+        "cluster3": 6
+      },
+      "ts-route-mongo": {
+        "cluster2": 1,
+        "cluster3": 1
+      },
+      "ts-route-plan": {
+        "cluster2": 2,
+        "cluster3": 2
+      },
+      "ts-station": {
+        "cluster2": 4,
+        "cluster3": 3
+      },
+      "ts-station-mongo": {
+        "cluster2": 1,
+        "cluster3": 1
+      },
+      "ts-ticketinfo": {
+        "cluster2": 5,
+        "cluster3": 5
+      },
+      "ts-train": {
+        "cluster2": 4,
+        "cluster3": 3
+      },
+      "ts-train-mongo": {
+        "cluster2": 1,
+        "cluster3": 1
+      },
+      "ts-travel": {
+        "cluster2": 6,
+        "cluster3": 6
+      },
+      "ts-travel-mongo": {
+        "cluster2": 1,
+        "cluster3": 1
+      },
+      "ts-travel-plan": {
+        "cluster2": 5,
+        "cluster3": 5
+      },
+      "ts-travel2": {
+        "cluster2": 4,
+        "cluster3": 4
+      },
+      "ts-travel2-mongo": {
+        "cluster2": 1,
+        "cluster3": 1
+      }
+    },
+    "forecast_labels": 11394,
+    "forecast_q50_mae_rps": 0.1376339364558202,
+    "graph_edge_sensitivity": null,
+    "guard_modified_decision_rate": 0.4074074074074074,
+    "http_200_count": 17762,
+    "http_500_count": 0,
+    "http_504_count": 4,
+    "http_status_distribution": {
+      "200": 17762,
+      "500": 0,
+      "504": 4
+    },
+    "inference_mean_ms": null,
+    "longest_sla_violation_seconds": 75,
+    "mean_desired_replicas_cluster2": 45.782407407407405,
+    "mean_desired_replicas_cluster3": 46.898148148148145,
+    "mean_guard_modified_services": 3.6296296296296298,
+    "mean_hysteresis_modified_services": 3.537037037037037,
+    "mean_offered_throughput_rps": 5.482593346525122,
+    "mean_placement_count_cluster2": 18.0,
+    "mean_placement_count_cluster3": 18.0,
+    "mean_pod_count": 91.41666666666667,
+    "mean_ready_replicas_cluster2": 45.125,
+    "mean_ready_replicas_cluster3": 46.291666666666664,
+    "mean_selected_migration_term": 0.01316321331197051,
+    "mean_selected_objective": 1.1553117105806316,
+    "mean_selected_reliability_penalty": 0.3164467855736061,
+    "mean_selected_resource_term": 0.34746106037939034,
+    "mean_successful_throughput_rps": 5.482098765432102,
+    "measurement_seconds": 3240,
+    "migration_proxy": 5,
+    "model_decisions": 216,
+    "model_graph_free_disagreement_rate": null,
+    "model_graph_free_sla_probability_mae": null,
+    "offered_throughput_rps": 5.483333333333333,
+    "p95_latency_ms": 888.942657470703,
+    "pending_pod_seconds": 4095.0,
+    "placement_changes": 103,
+    "pod_seconds": 296190.0,
+    "readiness_disruption_rate": 0.23148148148148148,
+    "rejected_replicas": 205,
+    "replica_changes": 93,
+    "request_p50_latency_ms": 280.74212646484375,
+    "request_p95_latency_ms": 692.7035797119145,
+    "request_p99_latency_ms": 1021.0960247802728,
+    "request_sla_violation_rate": 0.011372593176444094,
+    "samples": 216,
+    "scheduling": "historical-dynamic",
+    "schema_version": "headlight.synthetic-closed-loop/v2",
+    "seed": 713,
+    "selected_candidate_counts": {
+      "0": 124,
+      "1": 53,
+      "2": 17,
+      "3": 15,
+      "4": 1,
+      "6": 6
+    },
+    "simulator_config": {
+      "candidates_per_step": 8,
+      "constrained_cluster_capacity": [
+        58,
+        38
+      ],
+      "cooldown_steps": 4,
+      "lookback_steps": 24,
+      "max_replicas": 14,
+      "max_scale_in_step": 1,
+      "max_scale_out_step": 2,
+      "min_replicas": 2,
+      "normal_cluster_capacity": [
+        120,
+        120
+      ],
+      "sampling_interval_seconds": 15,
+      "sla_latency_ms": 1000.0,
+      "steps": 240
+    },
+    "sla_violation_rate": 0.027777777777777776,
+    "sla_violation_severity": 0.05967253501768465,
+    "success_rate": 0.9997748508386807,
+    "successful_requests": 17762,
+    "successful_throughput_rps": 5.482098765432099,
+    "timeout_count": 4,
+    "total_requests": 17766,
+    "trace_hash": "d998c683b4a45fabe1d62b4188f4a4ab7a5a33a9e1535787044ba4c860f8c660"
+  }
+}

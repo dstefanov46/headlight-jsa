@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-10-13T10:14:24.942097+00:00",
+  "schema_version": "headlight.lstm-controller-comparison/v2",
+  "controller_count": 5,
+  "runs_per_controller": 15,
+  "run_count": 75,
+  "checks": [
+    {
+      "workload": "diurnal",
+      "seed": 101,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2"
+    },
+    {
+      "workload": "diurnal",
+      "seed": 102,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2"
+    },
+    {
+      "workload": "diurnal",
+      "seed": 103,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2"
+    },
+    {
+      "workload": "diurnal",
+      "seed": 104,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2"
+    },
+    {
+      "workload": "diurnal",
+      "seed": 105,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2"
+    },
+    {
+      "workload": "flash-crowd",
+      "seed": 101,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116"
+    },
+    {
+      "workload": "flash-crowd",
+      "seed": 102,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116"
+    },
+    {
+      "workload": "flash-crowd",
+      "seed": 103,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116"
+    },
+    {
+      "workload": "flash-crowd",
+      "seed": 104,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116"
+    },
+    {
+      "workload": "flash-crowd",
+      "seed": 105,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116"
+    },
+    {
+      "workload": "gradual-ramp",
+      "seed": 101,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca"
+    },
+    {
+      "workload": "gradual-ramp",
+      "seed": 102,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca"
+    },
+    {
+      "workload": "gradual-ramp",
+      "seed": 103,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca"
+    },
+    {
+      "workload": "gradual-ramp",
+      "seed": 104,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca"
+    },
+    {
+      "workload": "gradual-ramp",
+      "seed": 105,
+      "recorded_trace_gateway_protocol_timing_workload_sla_resource_methods_match": true,
+      "load_trace_sha256": "b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca"
+    }
+  ],
+  "caveats": [
+    "Descriptive results from sequential runs on different dates; no randomized concurrent comparison and no causal or statistical-significance claim.",
+    "The LSTM evaluation is provisional. Its amendment waives the failed candidate-prediction and boundary holdout gates; the campaign does not qualify those gates or the full matched comparison.",
+    "Threshold artifacts explicitly mark capacity_qualified=false and matched_comparison_eligible=false; historical gateway-image equivalence was not established. Treat Threshold as exploratory context only.",
+    "The Headlight v2 and HPA/KEDA seed-104/105 cells are a follow-up cohort. Recorded load/configuration evidence matches, but archived provenance does not establish full physical environment equivalence with the earlier cohort.",
+    "Seed-101 HPA/KEDA gradual-ramp runs date to September 27; other baseline seed-101 cells and seed-102/103 cells have their own historical cohort provenance.",
+    "HPA/KEDA action_churn may be zero because native control-plane actions are not captured by the predictive-controller action logger; do not interpret as absence of autoscaling actions."
+  ]
+}

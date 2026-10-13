@@ -1,0 +1,43 @@
+{
+  "kind": "transport-only diagnostic, not a model-selected scaling decision",
+  "seed": 711,
+  "original": {
+    "cluster2": 1,
+    "cluster3": 1
+  },
+  "increased": {
+    "cluster2": 2,
+    "cluster3": 1
+  },
+  "steps": [
+    {
+      "desired": {
+        "cluster2": 2,
+        "cluster3": 1
+      },
+      "acceptance": {
+        "requested_at": 1791848805.9978101,
+        "acknowledged_at": 1791848806.013428,
+        "http_status": 202,
+        "idempotency_key": "69d738752c28904d396c9f2b82ddf10695aba70bcb8f9eefba9f44dc877a8013",
+        "deployment_confirmed": false,
+        "readiness_confirmed": false
+      }
+    },
+    {
+      "desired": {
+        "cluster2": 1,
+        "cluster3": 1
+      },
+      "acceptance": {
+        "requested_at": 1791848931.7072415,
+        "acknowledged_at": 1791848931.7128572,
+        "http_status": 202,
+        "idempotency_key": "a79858a1c1b5708719074d65550264ccd730b260c1ed7f7792516545d4174c99",
+        "deployment_confirmed": false,
+        "readiness_confirmed": false
+      },
+      "ready_replicas": 1
+    }
+  ]
+}

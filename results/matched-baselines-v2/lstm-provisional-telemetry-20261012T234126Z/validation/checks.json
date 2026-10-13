@@ -1,0 +1,11 @@
+{
+  "runtime_lstm_matched": 14,
+  "runtime_v2": 3,
+  "policy_v2": 30,
+  "matched_runtime_artifacts_amendment_monitor": 8,
+  "total_passed": 55,
+  "code_review": "No actionable findings",
+  "shell_syntax": "passed",
+  "diff_whitespace": "passed",
+  "amendment_matrix_dry_run": "passed"
+}

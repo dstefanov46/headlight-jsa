@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-10-12T23:41:26.316494+00:00",
+  "root": "results/matched-baselines-v2/lstm-provisional-telemetry-20261012T234126Z",
+  "source_release": "results/matched-baselines-v2/lstm-provisional-three-case-001",
+  "image": "headlight-lstm-matched:telemetry-20261012T234126Z",
+  "validation_seed": 711,
+  "status": "evaluation-launched",
+  "original_run_evidence": "results/analysis/lstm-campaign-investigation-20261012",
+  "policy_and_model_unchanged": true,
+  "image_id": "sha256:178e9f9bc86ea18d66b1b24d1383fca8341644303a90d37b7c6b736780252544",
+  "source_commit": "0f456bacb3b25467d7f5663763c824f045c8bd81",
+  "source_hashes": {
+    "ai-module/ai-module/headlight/runtime_lstm_matched.py": "7c2950d20f664b03253e31ef722545a16092b7ee0cabe93808bc7ea2b16d5045",
+    "experiments/install_prometheus_monitoring.sh": "9a9103471ef606e7889a1fc868e5f03a96706ad3efcef83365fca3cc4402f3c9"
+  },
+  "campaign_pid": 237803,
+  "validation_status": "passed",
+  "preserved_model_policy_holdout": true
+}

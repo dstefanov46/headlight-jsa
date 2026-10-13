@@ -2,9 +2,10 @@
 
 This archive continues the existing HeadLight v2, HPA, and KEDA measurements for
 seeds 101–103, adds HeadLight v2/HPA/KEDA follow-up measurements for seeds 104–105,
-and includes exploratory Threshold measurements for seeds 101–105. All paths are
-relative to the repository root. The index covers 60 measured runs across
-gradual-ramp, diurnal, and flash-crowd workloads.
+includes exploratory Threshold measurements for seeds 101–105, and adds 15
+provisional corrected-telemetry LSTM runs for seeds 101–105. All paths are relative
+to the repository root. The index covers 75 measured runs across gradual-ramp,
+diurnal, and flash-crowd workloads.
 
 | Controller | Seeds | Runs | Cohort |
 | --- | --- | ---: | --- |
@@ -15,6 +16,12 @@ gradual-ramp, diurnal, and flash-crowd workloads.
 | KEDA | 101–103 | 9 | Historical qualification |
 | KEDA | 104–105 | 6 | Follow-up measurements |
 | Threshold | 101–105 | 15 | Exploratory measurements |
+| LSTM matched | 101–105 | 15 | Provisional corrected-telemetry evaluation |
+
+LSTM matched seeds 101–105 form a separate provisional evaluation cohort. Its amendment
+retains failed prediction and boundary holdout gates and sets full matched-comparison
+eligibility to false. These runs are technically valid measurements, not model
+qualification. Threshold is also exploratory and is not capacity qualified.
 
 HeadLight v2 seeds 104–105 are a separate follow-up cohort. Its archived
 provenance records `environment_equivalence_established=false`; do not treat it

@@ -1,0 +1,112 @@
+{
+  "timestamp": 1791848746,
+  "scrape_counts": {
+    "ts-price": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-travel-plan": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-travel2": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-route-plan": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-travel": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-route": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-auth": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-station": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-train": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-basic": {
+      "cluster2": 1,
+      "cluster3": 1
+    },
+    "ts-ticketinfo": {
+      "cluster2": 1,
+      "cluster3": 1
+    }
+  },
+  "masked_http_fields": {
+    "ts-auth-mongo": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-price": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-price-mongo": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-route-mongo": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-route-plan": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-station-mongo": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-train": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-train-mongo": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-travel-mongo": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-travel-plan": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-travel2": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ],
+    "ts-travel2-mongo": [
+      "demand_rps",
+      "error_rate",
+      "p95_latency_ms"
+    ]
+  },
+  "blocked_dependencies": []
+}
