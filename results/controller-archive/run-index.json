@@ -1,15 +1,16 @@
 {
   "schema_version": "headlight.controller-archive/v1",
-  "scope": "Controller measurements for HeadLight v2/HPA/KEDA seeds 101–105, exploratory Threshold seeds 101–105, and provisional corrected-telemetry LSTM seeds 101–105.",
-  "expected_cell_count": 75,
-  "archived_cell_count": 75,
+  "scope": "Controller campaign measurements plus one supplemental HeadLight v2 seed-102 flash-crowd repeat; the repeat is recorded separately and does not add a new campaign cell.",
+  "expected_cell_count": 76,
+  "archived_cell_count": 76,
   "metric_implementation": "experiments/lib/metrics.py",
   "cohorts": {
     "historical_seed101_103": "Existing 27 measured runs. Preserve the source-manifest comparability notes, including older September 27 seed-101 HPA/KEDA gradual-ramp runs and exploratory seed-101 HeadLight v2 gateway runs.",
     "hpa_keda_followup": "12 completed HPA/KEDA follow-up runs for seeds 104-105. Docker storage changed from tmpfs to persistent disk; equivalence with the historical host/storage environment is not established.",
     "threshold_exploratory": "15 measured Threshold runs for seeds 101-105. Capacity qualification and matched-comparison eligibility are explicitly false; the historical gateway image was not verified.",
     "headlight_v2_followup": "Six measured HeadLight v2 follow-up runs for seeds 104–105 using the emergency-disabled policy. Environment equivalence with historical runs is not established; keep this cohort separate and do not treat it as a matched comparison.",
-    "lstm_provisional_corrected_telemetry": "15 technically valid measured system-evaluation runs for seeds 101–105 after the recorded telemetry correction. The independent-seed evaluation remains provisional: two original LSTM prediction holdout gates failed and were waived by an explicit amendment. matched_comparison_eligible=false; do not treat this archive cohort as model qualification."
+    "lstm_provisional_corrected_telemetry": "15 technically valid measured system-evaluation runs for seeds 101–105 after the recorded telemetry correction. The independent-seed evaluation remains provisional: two original LSTM prediction holdout gates failed and were waived by an explicit amendment. matched_comparison_eligible=false; do not treat this archive cohort as model qualification.",
+    "headlight_v2_supplemental_repeat": "One technically valid rerun of HeadLight v2 flash-crowd seed 102 on 2026-10-13. This is a supplemental repeat of a historical cell, not a new evaluation seed; environment equivalence and matched-comparison eligibility are not established."
   },
   "missing_cells": [],
   "provenance_artifacts": [
@@ -72,6 +73,11 @@
       "path": "results/headlight-v2-live/qualification-seed102-103-20261004/campaign-status.json",
       "sha256": "98eb1f5f24c030bec86ed648e67607e96e38b6e5a77d1669af1a0bb3d3b6ffe2",
       "size_bytes": 4794
+    },
+    {
+      "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/repeat-provenance.json",
+      "sha256": "fe6bbf6e30cf34287b25463fe7e459699448ecd3744008b01d54fd2d472ad48b",
+      "size_bytes": 594
     },
     {
       "path": "results/headlight-v2-live/seed101-103-aggregate-20261005/metric-aggregates.csv",
@@ -1243,6 +1249,157 @@
           "path": "results/headlight-v2-live/qualification-flash-crowd-c4-seed-101-20261004/seed-101/raw/resource_calculation.json",
           "sha256": "f5a77b2c7e37c16cf531e6a71e193dacd942d5498a34ed86db83f4bc04d692a4",
           "size_bytes": 699
+        }
+      }
+    },
+    {
+      "controller": "headlight-v2",
+      "seed": 102,
+      "workload": "flash-crowd",
+      "cohort": "headlight_v2_supplemental_repeat",
+      "output_dir": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z",
+      "provenance_path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/repeat-provenance.json",
+      "experiment_scope": "supplemental_repeat",
+      "capacity_qualified": false,
+      "matched_comparison_eligible": false,
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "sla_latency_ms": 1000.0,
+      "artifacts": {
+        "environment": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/environment.json",
+          "sha256": "6c8ec6d87ff01df32026bd3e4d6ced7a3ac64fc068b71dfcc8383714956c5c2f",
+          "size_bytes": 1508
+        },
+        "manifest": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/manifest.yaml",
+          "sha256": "45c38b9784fbf565593d7c3773e3112a0c2f4154310f57d33360345e1d4a7a4b",
+          "size_bytes": 3783
+        },
+        "summary": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/summaries/summary.csv",
+          "sha256": "eb5ad3aa81acd9797b140a66bb099eab2bdfbba5a83c169ac4bde68f6c16515b",
+          "size_bytes": 1065
+        },
+        "requests": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/request_events.csv",
+          "sha256": "a31b9983bbe5041372145e9978887eade5685ae877abc7b12c5d84734fa12a61",
+          "size_bytes": 290530
+        },
+        "measurement_window": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/measurement_window.json",
+          "sha256": "02bdb8380082aa238f5cee66aebfec5b25145fd0d943cb867bd23113f17af8df",
+          "size_bytes": 494
+        },
+        "load_profile": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/load_profile.csv",
+          "sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116",
+          "size_bytes": 1202
+        },
+        "prometheus": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/prometheus_range_data.json",
+          "sha256": "f70d3f8f3a96ae9d414d630a6e3e5d38af018963dc5a2078291b274d7b970507",
+          "size_bytes": 1198776
+        },
+        "controller_actions": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/controller_actions.jsonl",
+          "sha256": "72636fcc02a6a17e80aebcd996df86ee69da8f2ae1d7363d22494dda283607b1",
+          "size_bytes": 995478
+        },
+        "gateway_protocol": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/gateway_protocol.json",
+          "sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+          "size_bytes": 1484
+        },
+        "protocol": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/protocol.json",
+          "sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+          "size_bytes": 11528
+        },
+        "resource_calculation": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/resource_calculation.json",
+          "sha256": "bff5418660036906eec9760c462390850f8f48216cd42bcff89197f773adc23f",
+          "size_bytes": 699
+        },
+        "prometheus_queries": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/prometheus_queries.json",
+          "sha256": "0cb5f5cfa27264079e2a0af4ae3c7c0fbd695b3cb01eb5bf0ade76ddb9b3503e",
+          "size_bytes": 922
+        },
+        "phase_timestamps": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/phase_timestamps.json",
+          "sha256": "ffe9f4c0dcf7fa0e368303d9ea9606759cea855762840252f0a8aba0b21fb430",
+          "size_bytes": 774
+        },
+        "workload_manifest_hashes": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/workload_manifest_hashes.json",
+          "sha256": "697069a5c53c374eb3310b01f78293aaf6a824302ceae9186d943ff00ab5c1d8",
+          "size_bytes": 352
+        },
+        "topology": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/topology.json",
+          "sha256": "37fb6b8b9a3a3fdd8cf707e8dc88d15a4b3117232d8cb22bdbfa1ee2e5efdb51",
+          "size_bytes": 2434
+        },
+        "attempt_status": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/attempt_status.json",
+          "sha256": "254f8c058be5b4dd42a9fc0ac6ad70776b9856a5df0097f946f5d1ef4574a431",
+          "size_bytes": 103
+        },
+        "ceiling_binding": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/ceiling_binding.json",
+          "sha256": "bca4afe308655341f34ff74a6f89a50f99dfd7213dc5492e6cac24928c3c5683",
+          "size_bytes": 986
+        },
+        "actions_handler_batches": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/actions_handler_batches.json",
+          "sha256": "a17e7757d304b55bd2f2fc4671619dafd6483dca52dfafd88ee9beb3e1270cc3",
+          "size_bytes": 27649
+        },
+        "crp_transitions": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/crp_transitions.json",
+          "sha256": "68a600a5a53cb7eddb05f42306a818883daef15c941e14df43d29d20f5b72bad",
+          "size_bytes": 28385
+        },
+        "kubernetes_events": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/kubernetes_events.json",
+          "sha256": "ffef1f6b86fe6ab73fb6c48edd13354005419e446206f497dd17e02842af6fcd",
+          "size_bytes": 789353
+        },
+        "hpa_controller_metadata": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/hpa_controller_metadata.json",
+          "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "size_bytes": 3
+        },
+        "ai_inference_times": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/ai_inference_times.csv",
+          "sha256": "6e41613b24c9fe273629845163aff7fd9fc4bb76d344ac56b79ad9b2c4d54029",
+          "size_bytes": 4700
+        },
+        "controller_pod_provenance": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/controller_pod_provenance.json",
+          "sha256": "c7b0e69b119554e8531181551e01cc4a89664a36351341c964799a4bf22a2830",
+          "size_bytes": 20694
+        },
+        "host_resources": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/host_resources.jsonl",
+          "sha256": "9e93254ce299061006fb5f3d941d8aa1b6ba00216bf8c5e5a854fdd8ab9b092f",
+          "size_bytes": 180030
+        },
+        "model_bundle_metadata": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/model_bundle_metadata.json",
+          "sha256": "4c9a5e14bf7591843eab190c2e7484770f8268708e47e35973ab9b84c27d2d04",
+          "size_bytes": 4088
+        },
+        "model_bundle_provenance": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/model_bundle_provenance.json",
+          "sha256": "bf5d5439aae748c575e8bb3da0890ac559651959db25d04e72313e6fafa20d47",
+          "size_bytes": 5339
+        },
+        "policy_config": {
+          "path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/raw/policy_config.json",
+          "sha256": "7201bee951154ad21803ac84f975a1cf01dab7c70633f300c841a573c70cb11e",
+          "size_bytes": 1771
         }
       }
     },

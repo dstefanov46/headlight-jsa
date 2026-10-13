@@ -11,6 +11,7 @@ diurnal, and flash-crowd workloads.
 | --- | --- | ---: | --- |
 | HeadLight v2 | 101–103 | 9 | Historical qualification |
 | HeadLight v2 | 104–105 | 6 | Follow-up measurements |
+| HeadLight v2 | 102 | 1 | Supplemental flash-crowd repeat; separate cohort |
 | HPA | 101–103 | 9 | Historical qualification |
 | HPA | 104–105 | 6 | Follow-up measurements |
 | KEDA | 101–103 | 9 | Historical qualification |
@@ -114,7 +115,7 @@ but they are not a complete continuous history of native scaling or migration.
 
 ## Interpretation
 
-All 60 indexed summaries are recorded as technically `valid` and `measured`.
+All 76 indexed run records are technically `valid` and `measured`; the supplemental repeat is not an additional campaign cell.
 These fields describe the captured runs; they do not establish environment
 equivalence or a validated matched controller comparison.
 
