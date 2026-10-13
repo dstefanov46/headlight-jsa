@@ -35,6 +35,21 @@
       "size_bytes": 705
     },
     {
+      "path": "results/analysis/headlight-v2-seed102-flash-crowd-20261013/comparability.json",
+      "sha256": "a10f94cc6036dc3013aa9f9a18d0743cab399a6588230315eaad59c37c0e51d1",
+      "size_bytes": 8393
+    },
+    {
+      "path": "results/analysis/headlight-v2-seed102-flash-crowd-20261013/report.md",
+      "sha256": "bd18671d0dae8892f36775a7629b7206de15773382a2d51fedfb490dc123a10f",
+      "size_bytes": 1713
+    },
+    {
+      "path": "results/analysis/headlight-v2-seed102-flash-crowd-20261013/source-metrics.csv",
+      "sha256": "8d9ba4d5fc99f40679fa1980d177f4d08a8b7b790accf5a3b1c1e55227851425",
+      "size_bytes": 4175
+    },
+    {
       "path": "results/analysis/lstm-vs-headlight-keda-hpa-20261013/aggregates.csv",
       "sha256": "2c899d2f97c370f36702770256ba8122d9929c018710bf45ddd87f1bd376c5c7",
       "size_bytes": 13088

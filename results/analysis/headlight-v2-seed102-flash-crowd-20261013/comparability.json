@@ -1,0 +1,179 @@
+{
+  "schema_version": "headlight.single-cell-comparison/v1",
+  "workload": "flash-crowd",
+  "seed": 102,
+  "controller_run_count": 5,
+  "selection_rule": "Use the newest technically valid measured result available in the repository for each controller; use the 2026-10-13 supplemental Headlight v2 rerun.",
+  "comparison_scope": "descriptive single seed/workload only",
+  "limitations": [
+    "Runs were not interleaved and physical-environment equivalence is not established.",
+    "The LSTM evaluation is provisional and records waived prediction and boundary holdout gates.",
+    "Threshold is exploratory and not capacity qualified.",
+    "Do not infer causal controller superiority or generalize beyond this cell."
+  ],
+  "runs": [
+    {
+      "controller": "headlight-v2",
+      "cohort": "headlight_v2_supplemental_repeat",
+      "output_dir": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z",
+      "summary_path": "results/headlight-v2-live/repeat-flash-crowd-c4-seed-102-retry2-20261013T114311Z/seed-102/summaries/summary.csv",
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "source_metrics": {
+        "total_requests": "4153",
+        "p95_latency_ms": "176.79279739968473",
+        "p99_latency_ms": "278.33509780029965",
+        "sla_violation_rate": "0.0021671081146159405",
+        "cpu_seconds": "1196.9195570000002",
+        "mean_pod_count": "40.19753086419753"
+      },
+      "gateway_protocol_sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+      "load_profile_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116",
+      "protocol_sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+      "measurement_window": {
+        "locust_started_at_unix": 1791892051,
+        "started_at_unix": 1791892531,
+        "finished_at_unix": 1791893731,
+        "locust_finished_at_unix": 1791893738,
+        "warmup_seconds": 480,
+        "measurement_seconds": 1200,
+        "locust_run_seconds": 1680,
+        "cooldown_seconds": 60,
+        "diagnostic_observation_tail_seconds": 0,
+        "observation_tail_mode": "disabled",
+        "scored_prediction_window_end_unix": 1791893731,
+        "observation_tail_start_unix": null,
+        "observation_tail_end_unix": null,
+        "load_phases": []
+      }
+    },
+    {
+      "controller": "lstm-matched",
+      "cohort": "lstm_provisional_corrected_telemetry",
+      "output_dir": "results/matched-baselines-v2/lstm-provisional-telemetry-20261012T234126Z/evaluation/flash-crowd/seed-102",
+      "summary_path": "results/matched-baselines-v2/lstm-provisional-telemetry-20261012T234126Z/evaluation/flash-crowd/seed-102/summaries/summary.csv",
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "source_metrics": {
+        "total_requests": "4273",
+        "p95_latency_ms": "155.6084727999405",
+        "p99_latency_ms": "244.6931495987518",
+        "sla_violation_rate": "0.000936110461034402",
+        "cpu_seconds": "840.9888519999997",
+        "mean_pod_count": "38.58024691358025"
+      },
+      "gateway_protocol_sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+      "load_profile_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116",
+      "protocol_sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+      "measurement_window": {
+        "locust_started_at_unix": 1791861715,
+        "started_at_unix": 1791862195,
+        "finished_at_unix": 1791863395,
+        "locust_finished_at_unix": 1791863400,
+        "warmup_seconds": 480,
+        "measurement_seconds": 1200,
+        "locust_run_seconds": 1680,
+        "cooldown_seconds": 60,
+        "diagnostic_observation_tail_seconds": 0,
+        "observation_tail_mode": "disabled",
+        "scored_prediction_window_end_unix": 1791863395,
+        "observation_tail_start_unix": null,
+        "observation_tail_end_unix": null,
+        "load_phases": []
+      }
+    },
+    {
+      "controller": "threshold",
+      "cohort": "threshold_exploratory",
+      "output_dir": "results/threshold-exploratory/seed101-103-20261011T145721Z/cells/flash-crowd-seed-102/attempt-1/output",
+      "summary_path": "results/threshold-exploratory/seed101-103-20261011T145721Z/cells/flash-crowd-seed-102/attempt-1/output/seed-102/summaries/summary.csv",
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "source_metrics": {
+        "total_requests": "4111",
+        "p95_latency_ms": "203.4985370009963",
+        "p99_latency_ms": "308.4218221032644",
+        "sla_violation_rate": "0.0034054974458769156",
+        "cpu_seconds": "1625.2070429999999",
+        "mean_pod_count": "47.23456790123457"
+      },
+      "gateway_protocol_sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+      "load_profile_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116",
+      "protocol_sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+      "measurement_window": {
+        "locust_started_at_unix": 1791743318,
+        "started_at_unix": 1791743798,
+        "finished_at_unix": 1791744998,
+        "locust_finished_at_unix": 1791745006,
+        "warmup_seconds": 480,
+        "measurement_seconds": 1200,
+        "locust_run_seconds": 1680,
+        "cooldown_seconds": 60,
+        "diagnostic_observation_tail_seconds": 0,
+        "observation_tail_mode": "disabled",
+        "scored_prediction_window_end_unix": 1791744998,
+        "observation_tail_start_unix": null,
+        "observation_tail_end_unix": null,
+        "load_phases": []
+      }
+    },
+    {
+      "controller": "hpa",
+      "cohort": "historical_seed101_103",
+      "output_dir": "results/headlight-v2-live/qualification-flash-crowd-c4-seed-102-20261004/hpa",
+      "summary_path": "results/headlight-v2-live/qualification-flash-crowd-c4-seed-102-20261004/hpa/seed-102/summaries/summary.csv",
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "source_metrics": {
+        "total_requests": "3994",
+        "p95_latency_ms": "213.22466754945702",
+        "p99_latency_ms": "343.91926670892735",
+        "sla_violation_rate": "0.003254882323485228",
+        "cpu_seconds": "1496.2449619999998",
+        "mean_pod_count": "43.888888888888886"
+      },
+      "gateway_protocol_sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+      "load_profile_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116",
+      "protocol_sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+      "measurement_window": {
+        "locust_started_at_unix": 1791207871,
+        "started_at_unix": 1791208351,
+        "finished_at_unix": 1791209551,
+        "locust_finished_at_unix": 1791209556,
+        "warmup_seconds": 480,
+        "measurement_seconds": 1200,
+        "locust_run_seconds": 1680,
+        "cooldown_seconds": 60
+      }
+    },
+    {
+      "controller": "keda",
+      "cohort": "historical_seed101_103",
+      "output_dir": "results/headlight-v2-live/qualification-flash-crowd-c4-seed-102-20261004/keda",
+      "summary_path": "results/headlight-v2-live/qualification-flash-crowd-c4-seed-102-20261004/keda/seed-102/summaries/summary.csv",
+      "technical_validity": "valid",
+      "performance_outcome": "measured",
+      "source_metrics": {
+        "total_requests": "4126",
+        "p95_latency_ms": "192.32671924919487",
+        "p99_latency_ms": "369.3385585006581",
+        "sla_violation_rate": "0.0060591371788657295",
+        "cpu_seconds": "1902.9669740000004",
+        "mean_pod_count": "42.30864197530864"
+      },
+      "gateway_protocol_sha256": "b7e1f019aff21c15c5c2f0794ce74bff154ab95ac8d642c9f8552073b562cff4",
+      "load_profile_sha256": "015943997cc853524e85ae0aeb965bcdf92da58e4d1be2003a0ae6a485f73116",
+      "protocol_sha256": "3ac32dae3546c7bb61c0775f329196cc1c641ebc602b5cca6158197f1ef79486",
+      "measurement_window": {
+        "locust_started_at_unix": 1791209867,
+        "started_at_unix": 1791210347,
+        "finished_at_unix": 1791211547,
+        "locust_finished_at_unix": 1791211551,
+        "warmup_seconds": 480,
+        "measurement_seconds": 1200,
+        "locust_run_seconds": 1680,
+        "cooldown_seconds": 60
+      }
+    }
+  ]
+}

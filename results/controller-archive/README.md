@@ -19,6 +19,8 @@ diurnal, and flash-crowd workloads.
 | Threshold | 101–105 | 15 | Exploratory measurements |
 | LSTM matched | 101–105 | 15 | Provisional corrected-telemetry evaluation |
 
+A supplemental single-cell comparison using the HeadLight v2 seed-102 rerun is available in [the comparison report](../analysis/headlight-v2-seed102-flash-crowd-20261013/report.md), with source metrics and comparability details alongside it.
+
 LSTM matched seeds 101–105 form a separate provisional evaluation cohort. Its amendment
 retains failed prediction and boundary holdout gates and sets full matched-comparison
 eligibility to false. These runs are technically valid measurements, not model
