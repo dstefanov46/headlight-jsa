@@ -1,5 +1,9 @@
 # Final HeadLight-v2 and research-v4 implementation plan
 
+Dry-run validation checks configuration and workflow shape; it is not measured
+research evidence. Performance and resource claims require completed runs and
+collected measurements under the approved protocol.
+
 ## 1. Scope and fixed research contract
 
 HeadLight-v2 is an additive, backward-compatible extension. HeadLight-v1 code, bundles, controller behavior, research-v3 configurations, frozen manifests, and results remain readable and reproducible without reinterpretation or overwrite. Research-v4 uses separate schemas, artifact roots, protocol files, controller names, workloads, seeds, and freeze metadata.

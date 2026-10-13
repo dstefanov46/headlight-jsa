@@ -1,4 +1,5 @@
 # Revised Headlight v1 evaluation — draft methods and recording contract
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 ## Status and intent
 
@@ -17,7 +18,7 @@ Preserve the calibration directory, frozen v3 bundle/policy/protocol/release, ba
 
 The original collection manifest records seed 101, and its retained load profile reproduces seed 101. The protocol reserved calibration seeds 12–15 and evaluation seeds 101–105. The paper calibration script already defaulted to 101 before collection. This is a confirmed seed-role deviation; it is not proof of evaluation-result reuse. The original invocation and any documented exception remain unresolved. The original bundle remains identifiable and reproducible, but cannot be called demonstrated seed-compliant.
 
-The retained single-run training report also does not establish the entire manuscript-described grid and seeds-41/43 tuning lineage. Preserve this uncertainty rather than manufacturing a retrospective selection record. See [the audit](../../results/analysis/headlight-v1-forecast-capacity-audit-20261009/REPORT.md).
+The retained single-run training report also does not establish the entire manuscript-described grid and seeds-41/43 tuning lineage. Preserve this uncertainty rather than manufacturing a retrospective selection record. See the audit (`results/analysis/headlight-v1-forecast-capacity-audit-20261009/REPORT.md`).
 
 ## Development design to lock before collection
 

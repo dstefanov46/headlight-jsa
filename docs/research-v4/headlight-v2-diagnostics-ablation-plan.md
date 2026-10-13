@@ -21,7 +21,7 @@ Red/green regressions, default-mode equivalence, sample strict records, replay t
 ## Current state
 
 - Base implementation: `2bba204` on `codex/gnn-synthetic-training`.
-- No repository `AGENTS.md` was found in this checkout or its parent directories.
+- No repository agent guidance file was found in this checkout or its parent directories.
 - Kind/Karmada, monitoring, gateway and the original TrainTicket workload have been rebuilt on this host. All 18 workload pod templates and 19 shared deployed container image IDs match the retained September evidence.
 - The seed-401 shadow canary passed: 45 replayable scored records, zero emergency interventions and zero capture/inference/storage errors. Replay reproduced all five model outputs.
 - The one seed-101 full cell completed after the existing reset procedure. It produced 6,466 successful requests with p95 147.09 ms and eight requests above 1,000 ms. Its actual trace matches the September C=4 trace byte-for-byte. No model or policy parameters were tuned.

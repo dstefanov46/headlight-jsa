@@ -14,6 +14,11 @@ from headlight.lstm_capacity_risk import LSTMCapacityRiskScorer,fit_lstm_risk_ca
 def json_file(path,value): path.write_text(json.dumps(value))
 def metadata_hash(value): return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
+@unittest.skipUnless(
+    (ROOT/'results/synthetic-headlight-v2/large-v2-policy/model-config.json').is_file()
+    and (ROOT/'results/synthetic-headlight-v2/large-v2-policy/feature-schema.json').is_file(),
+    'requires locally generated, ignored synthetic-v2 model config and feature schema',
+)
 class BundleMatchedTests(unittest.TestCase):
     def setUp(self):
         torch.set_num_threads(1)

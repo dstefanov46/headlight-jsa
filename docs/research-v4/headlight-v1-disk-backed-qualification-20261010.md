@@ -1,4 +1,5 @@
 # Headlight v1 disk-backed qualification rerun — 2026-10-10
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 ## Outcome
 
@@ -21,11 +22,11 @@ The qualification used the same frozen v1 bundle and active C=4 flash-crowd read
 - Memory guard: 6 GiB `MemAvailable` threshold with 30-second grace; passed. Minimum observed active-phase `MemAvailable` was 9.54 GiB. OOM-kill counter delta was zero.
 - End state: baseline restored, 18 deployments per workload cluster with 18 ready and zero restarts; the 18 CRPs target one replica in each workload cluster and have `maxUnavailable: 0`. The testbed is left running at this baseline.
 
-See [`attempt-result.json`](../../results/headlight-v1-revised/qualification-rerun-20261010T094257Z/attempt-result.json) and [`qualification-plan.json`](../../results/headlight-v1-revised/qualification-rerun-20261010T094257Z/qualification-plan.json) for the machine-readable summary and plan.
+See `attempt-result.json` (`results/headlight-v1-revised/qualification-rerun-20261010T094257Z/attempt-result.json`) and `qualification-plan.json` (`results/headlight-v1-revised/qualification-rerun-20261010T094257Z/qualification-plan.json`) for the machine-readable summary and plan.
 
 ## Forecast scoring caveat
 
-Offline matching produced 2,790 forecast/outcome rows: 722 had an observed target, 988 lacked future-feature coverage, and 1,080 lacked a future observation. The latter 1,080 are the 12 end-of-run prediction timestamps per forecast type (18 services each) with no 180-second target observation. For request-rate and latency forecasts, only five traffic-bearing services returned Istio metric series; Prometheus queries succeeded in both clusters, and the other 13 services remained missing rather than being assumed to have zero traffic. CPU forecasts had target samples for all 18 services at the 19 scoreable target timestamps. This identifies workload coverage and runner-tail gaps, rather than an outcome-join failure. See the [`root-cause audit`](../../results/headlight-v1-revised/qualification-rerun-20261010T094257Z/active-analysis/root-cause-audit.json), [`forecast-outcomes.csv`](../../results/headlight-v1-revised/qualification-rerun-20261010T094257Z/active-analysis/forecast-outcomes.csv), and [`summary.json`](../../results/headlight-v1-revised/qualification-rerun-20261010T094257Z/active-analysis/summary.json). The scored rows are a small, overlapping one-seed diagnostic sample and do not establish independent-run calibration or general forecast accuracy.
+Offline matching produced 2,790 forecast/outcome rows: 722 had an observed target, 988 lacked future-feature coverage, and 1,080 lacked a future observation. The latter 1,080 are the 12 end-of-run prediction timestamps per forecast type (18 services each) with no 180-second target observation. For request-rate and latency forecasts, only five traffic-bearing services returned Istio metric series; Prometheus queries succeeded in both clusters, and the other 13 services remained missing rather than being assumed to have zero traffic. CPU forecasts had target samples for all 18 services at the 19 scoreable target timestamps. This identifies workload coverage and runner-tail gaps, rather than an outcome-join failure. See the `root-cause audit` (`results/headlight-v1-revised/qualification-rerun-20261010T094257Z/active-analysis/root-cause-audit.json`), `forecast-outcomes.csv` (`results/headlight-v1-revised/qualification-rerun-20261010T094257Z/active-analysis/forecast-outcomes.csv`), and `summary.json` (`results/headlight-v1-revised/qualification-rerun-20261010T094257Z/active-analysis/summary.json`). The scored rows are a small, overlapping one-seed diagnostic sample and do not establish independent-run calibration or general forecast accuracy.
 
 ## Interpretation
 

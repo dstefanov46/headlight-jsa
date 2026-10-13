@@ -8,6 +8,11 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'ai-module/ai-module'))
 from headlight.lstm_capacity_risk import estimate_service_capacities, LSTMCapacityRiskScorer
 
+@unittest.skipUnless(
+    (ROOT/'results/synthetic-headlight-v2/large-v2-policy/model-config.json').is_file()
+    and (ROOT/'results/synthetic-headlight-v2/large-v2-policy/feature-schema.json').is_file(),
+    'requires locally generated, ignored synthetic-v2 model config and feature schema',
+)
 class CapacityRiskTests(unittest.TestCase):
     def setUp(self):
         root=ROOT/'results/synthetic-headlight-v2/large-v2-policy'

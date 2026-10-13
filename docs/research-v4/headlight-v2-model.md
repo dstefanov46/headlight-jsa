@@ -1,5 +1,9 @@
 # HeadLight-v2 model and no-action-conditioning ablation
 
+A dry-run can validate model wiring and tensor shapes, but it does not provide
+measured evidence of forecast quality, latency, or resource use. Report those
+outcomes only from measured runs under the approved protocol.
+
 HeadLight-v2 is registered alongside HeadLight-v1 under two explicit model
 types: `headlight-v2` and `headlight-v2-no-action`. Existing `headlight` and
 `lstm` construction, bundle loading, policy behavior, and runtime behavior are

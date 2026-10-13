@@ -1,4 +1,5 @@
 # Matched LSTM telemetry availability
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 The frozen LSTM feature schema represents missing observations as zero
 values with explicit missing and stale masks. The live adapter preserves

@@ -1,5 +1,9 @@
 # HeadLight-v2 observability and profiling dataset contract
 
+Dry-run validation can check record schemas and serialization; it does not
+provide measured controller outcomes. Performance claims require measured
+results from completed runs.
+
 Stage 2 introduces versioned, allocation-sensitive records without changing
 the HeadLight-v1 controller, its policy decisions, or research-v3 artifacts.
 The contract lives in `headlight.observability` and is deliberately opt-in:

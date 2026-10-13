@@ -1,4 +1,5 @@
 # Matched static/LSTM implementation
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 This implements the 2026-10-12 offline pre-evaluation handoff. Full preparation
 runs and live readiness remain user-launched. Existing historical reports,

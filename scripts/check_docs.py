@@ -4,12 +4,26 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 README_PATH = "results/README.md"
 UNVALIDATED_ARTIFACTS_PATH = "results/UNVALIDATED_ARTIFACTS.md"
+# These selected reports are intentionally committed and indexed from results/README.md.
+CURATED_RESULT_DOCS = {
+    "results/ARCHIVE_MANIFEST.md",
+    "results/analysis/gradual-ramp-20260927-28/REPORT.md",
+    "results/analysis/headlight-v2-seed102-flash-crowd-20261013/report.md",
+    "results/analysis/lstm-vs-headlight-keda-hpa-20261013/report.md",
+    "results/controller-archive/README.md",
+    "results/headlight-v2-live/seed101-103-aggregate-20261005/all-metrics.md",
+    "results/headlight-v2-live/seed101-103-aggregate-20261005/report.md",
+    "results/matched-baselines-v2/lstm-provisional-telemetry-20261012T234126Z/restart-summary.md",
+    "results/socc26/matrix-v2/PARTIAL_RESULTS_REPORT.md",
+    "results/threshold-exploratory/gradual-ramp-seed104-20261011T083355Z/trial-report.md",
+}
 REQUIRED = (
     "README.md",
     "docs/README.md",
@@ -53,11 +67,25 @@ PUBLIC_DOCS = (
 
 
 def markdown_files() -> list[Path]:
-    result = []
-    for path in ROOT.rglob("*.md"):
-        if ".git" not in path.parts:
-            result.append(path)
-    return sorted(result)
+    tracked = subprocess.run(
+        ["git", "ls-files", "--cached", "--", "*.md"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return sorted(ROOT / name for name in tracked.stdout.splitlines() if (ROOT / name).is_file())
+
+
+def tracked_files() -> set[str]:
+    tracked = subprocess.run(
+        ["git", "ls-files", "--cached"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return set(tracked.stdout.splitlines())
 
 
 def selected_public_docs() -> list[Path]:
@@ -82,6 +110,7 @@ def check_required_docs(errors: list[str]) -> None:
 
 
 def check_markdown_links(errors: list[str]) -> None:
+    repository_files = tracked_files()
     for path in markdown_files():
         text = path.read_text(encoding="utf-8")
         for token in REMOVED + PLACEHOLDERS:
@@ -92,8 +121,19 @@ def check_markdown_links(errors: list[str]) -> None:
             target = raw_target.strip().split()[0].split("#", 1)[0]
             if not target or re.match(r"(?:[a-z][a-z0-9+.-]*:|//)", target):
                 continue
+            if Path(target).is_absolute():
+                fail(f"{path.relative_to(ROOT)} has non-portable absolute link: {raw_target}", errors)
+                continue
+            target = re.sub(r":\d+$", "", target)
             candidate = (path.parent / target).resolve()
-            if not candidate.exists():
+            if not candidate.is_relative_to(ROOT):
+                fail(f"{path.relative_to(ROOT)} has broken relative link: {raw_target}", errors)
+                continue
+            relative_candidate = candidate.relative_to(ROOT).as_posix()
+            if relative_candidate not in repository_files and not any(
+                tracked_path.startswith(relative_candidate.rstrip("/") + "/")
+                for tracked_path in repository_files
+            ):
                 fail(f"{path.relative_to(ROOT)} has broken relative link: {raw_target}", errors)
 
 
@@ -109,7 +149,11 @@ def check_public_docs(errors: list[str]) -> None:
 
 def check_result_docs(errors: list[str]) -> None:
     result_markdown = [p for p in markdown_files() if Path("results") in p.relative_to(ROOT).parents]
-    allowed_results = {ROOT / README_PATH, ROOT / UNVALIDATED_ARTIFACTS_PATH}
+    allowed_results = {
+        ROOT / README_PATH,
+        ROOT / UNVALIDATED_ARTIFACTS_PATH,
+        *(ROOT / path for path in CURATED_RESULT_DOCS),
+    }
     for path in result_markdown:
         if path not in allowed_results:
             fail(f"generated or historical result Markdown is tracked: {path.relative_to(ROOT)}", errors)

@@ -1,4 +1,5 @@
 # Clean testbed redeployment — 2026-10-10
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 Status: **redeployment and gateway checks passed; active qualification aborted and invalid**. All five testbed containers are stopped.
 

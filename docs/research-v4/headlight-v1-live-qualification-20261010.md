@@ -1,4 +1,5 @@
 # Headlight v1 live recording qualification — 2026-10-10
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 Status: **in progress**. This report is updated after evidence collection.
 

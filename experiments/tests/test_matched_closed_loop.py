@@ -9,7 +9,14 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT)); sys.path.insert(0,str(ROOT/'ai-module/ai-module'))
 from experiments.run_headlight_v2_closed_loop import _build_neural_controllers
 from experiments.lib.matched_baselines import read_json
+MATCHED_REPORT = ROOT/'results/synthetic-headlight-v2/training-v2-policy-accepted/training-report.json'
+MATCHED_MODEL_CONFIG = ROOT/'results/synthetic-headlight-v2/large-v2-policy/model-config.json'
+MATCHED_CHECKPOINT = ROOT/'results/synthetic-headlight-v2/training-v2-policy-accepted/full-seed-601.pt'
 
+@unittest.skipUnless(
+    MATCHED_REPORT.is_file() and MATCHED_MODEL_CONFIG.is_file() and MATCHED_CHECKPOINT.is_file(),
+    'requires locally generated, ignored synthetic-v2 model and checkpoint artifacts',
+)
 class RelocatedControllerTests(unittest.TestCase):
     def test_accepted_checkpoint_loads_from_relocated_root(self):
         torch.set_num_threads(1)

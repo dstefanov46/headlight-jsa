@@ -1,4 +1,5 @@
 # HeadLight-v2 synthetic recovery benchmark
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 This benchmark is engineering evidence for recovering and testing HeadLight-v2.
 It is not research-v3 or research-v4 evaluation evidence, and its outputs must

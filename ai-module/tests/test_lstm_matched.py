@@ -9,6 +9,10 @@ from headlight.models_lstm_matched import MatchedLSTMModel
 from headlight.bundle_lstm_matched import MatchedLSTMWithScorer
 from headlight.lstm_capacity_risk import LSTMCapacityRiskScorer
 
+@unittest.skipUnless(
+    (ROOT/'results/synthetic-headlight-v2/large-v2-policy/model-config.json').is_file(),
+    'requires locally generated, ignored synthetic-v2 model config',
+)
 class LSTMModelTests(unittest.TestCase):
     def setUp(self):
         torch.set_num_threads(1); torch.manual_seed(601)

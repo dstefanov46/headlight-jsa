@@ -1,4 +1,5 @@
 # Headlight v1 memory and storage investigation, 2026-10-10
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 ## Conclusion
 

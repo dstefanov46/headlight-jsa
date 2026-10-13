@@ -1,4 +1,5 @@
 # HeadLight-v2 one-seed live validation
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 This is an exploratory validation slice, not an extension of the frozen research-v3 paper matrix. It keeps the v1 runtime unchanged and deploys HeadLight-v2 as `ai-module-v2` in shadow mode first.
 

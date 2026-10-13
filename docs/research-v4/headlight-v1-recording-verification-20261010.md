@@ -1,4 +1,5 @@
 # Headlight v1 recording verification — October 10, 2026
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 ## Scope
 
@@ -17,7 +18,7 @@ Eight new checks passed:
 7. Offline outcome analysis deduplicates copies, joins exact future timestamps, produces SLA scores and distinguishes complete member evidence.
 8. The host stdout follower retains diagnostic/error records without counting them as controller actions.
 
-The dedicated file contains eight test functions. The targeted controller/recording/run-evidence suite passed **44 tests**. The full project suite then passed **285 tests in 115.31 seconds**. [Full test log](../../results/analysis/headlight-v1-recording-verification-20261010/pytest.log).
+The dedicated file contains eight test functions. The targeted controller/recording/run-evidence suite passed **44 tests**. The full project suite then passed **285 tests in 115.31 seconds**. Full test log (`results/analysis/headlight-v1-recording-verification-20261010/pytest.log`).
 
 Evidence: [tests](../../ai-module/tests/test_v1_diagnostics.py).
 
@@ -44,7 +45,7 @@ Diagnostic data averaged approximately **90,243 bytes per interval**. At this fi
 
 RSS is a descriptive independent-process measurement, not an exact allocation delta or a guarantee of fitting inside live memory limits. Recorded/source/model dependencies in this local Python environment may differ from the deployed image.
 
-Evidence: [benchmark JSON](../../results/analysis/headlight-v1-recording-verification-20261010/benchmark.json), [benchmark script](../../experiments/scripts/benchmark_v1_recording.py), [freeze check](../../results/analysis/headlight-v1-recording-verification-20261010/freeze-check.json).
+Evidence: benchmark JSON (`results/analysis/headlight-v1-recording-verification-20261010/benchmark.json`), [benchmark script](../../experiments/scripts/benchmark_v1_recording.py), freeze check (`results/analysis/headlight-v1-recording-verification-20261010/freeze-check.json`).
 
 ## Reproduction
 

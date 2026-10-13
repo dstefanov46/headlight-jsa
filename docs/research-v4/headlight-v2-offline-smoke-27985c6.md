@@ -1,5 +1,9 @@
 # HeadLight-v2 Stage 5 offline smoke report
 
+This dry-run smoke validates local correctness and compatibility. Its recorded
+measurements are not measured research-v4 performance evidence; those claims
+require completed runs under the approved protocol.
+
 Development-only smoke gate run on 2026-09-07. This report records correctness,
 compatibility, serialization, and local inference checks. Synthetic-training and
 trace-replay measurements below are **not performance evidence** and must not be

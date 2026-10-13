@@ -1,4 +1,5 @@
 # Controlled workload recovery attempt — 2026-10-10
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 ## Outcome
 

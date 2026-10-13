@@ -1,5 +1,9 @@
 # HeadLight-v2 Stage 6 local Kubernetes smoke
 
+A dry-run or smoke check can establish wiring and preflight readiness, but it
+does not provide measured performance evidence. This stage stopped before a
+controller dry-run or measured evaluation.
+
 **Status: skipped before testbed mutation.** This is a local-smoke/non-evidence
 record. It contains no latency, resource, or controller-comparison result and
 does not change research capacity or any research-v3 artifact.

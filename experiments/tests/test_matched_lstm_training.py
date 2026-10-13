@@ -10,8 +10,10 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT)); sys.path.insert(0,str(ROOT/'ai-module/ai-module'))
 from experiments.lib.matched_baselines import load_comparison_inputs, read_json
 from experiments.lib.matched_preparation import batches, train
+MATCHED_DATASET = ROOT/'results/synthetic-headlight-v2/large-v2-policy'
 
 class TrainingOwnershipTests(unittest.TestCase):
+    @unittest.skipUnless((MATCHED_DATASET/'model-config.json').is_file(), 'requires locally generated, ignored synthetic-v2 model config')
     def test_registered_training_never_reads_holdout(self):
         torch.set_num_threads(1)
         comparison=load_comparison_inputs(ROOT/'experiments/configs/protocols/matched-baselines-v2.json')
@@ -31,6 +33,7 @@ class TrainingOwnershipTests(unittest.TestCase):
                 self.assertLessEqual(history['epochs'],12)
                 self.assertEqual(history['updates'],history['epochs'])
         self.assertEqual(set(calls),{'fitting','calibration'})
+    @unittest.skipUnless((MATCHED_DATASET/'manifest.json').is_file(), 'requires locally generated, ignored synthetic-v2 dataset')
     def test_window_membership_is_run_local(self):
         comparison=load_comparison_inputs(ROOT/'experiments/configs/protocols/matched-baselines-v2.json')
         from headlight.synthetic_v2 import load_manifest,split_records,iter_window_batches

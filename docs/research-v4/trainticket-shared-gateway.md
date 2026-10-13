@@ -1,4 +1,5 @@
 # TrainTicket shared-gateway experiment path
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 This is an opt-in, exploratory topology (`research-v4-gateway-v1`), not a continuation of the frozen research-v3 paper matrix. The old cells entered cluster2 directly; results from those cells are not directly comparable to this topology.
 

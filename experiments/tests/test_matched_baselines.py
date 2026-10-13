@@ -10,6 +10,13 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT)); sys.path.insert(0,str(ROOT/'ai-module/ai-module'))
 from experiments.lib.matched_baselines import implementation_hashes, load_comparison_inputs, resolve_artifact_path, select_development_candidate, prepare_inputs, validate_comparison_inputs
+MATCHED_ARTIFACTS = ROOT/'results/synthetic-headlight-v2'
+MATCHED_INPUTS_AVAILABLE = all((MATCHED_ARTIFACTS/path).is_file() for path in (
+    'large-v2-policy/manifest.json',
+    'training-v2-policy-accepted/training-report.json',
+    'policy-tuning-v2/selection.json',
+))
+MISSING_MATCHED_ARTIFACTS = 'requires locally generated, ignored results/synthetic-headlight-v2 artifacts'
 
 class MatchedInputTests(unittest.TestCase):
     def test_source_identity_includes_live_deployment_contract(self):
@@ -50,6 +57,7 @@ class MatchedInputTests(unittest.TestCase):
                 existing=output/'results/synthetic-headlight-v2/large-v2-policy/fixture';existing.write_text('mismatch')
                 with self.assertRaisesRegex(ValueError,'overwrite'):prepare_inputs(archive,output)
 
+    @unittest.skipUnless(MATCHED_INPUTS_AVAILABLE, MISSING_MATCHED_ARTIFACTS)
     def test_exact_local_inputs_and_seed_leakage(self):
         comparison=load_comparison_inputs(ROOT/'experiments/configs/protocols/matched-baselines-v2.json')
         validate_comparison_inputs(comparison)
@@ -62,6 +70,7 @@ class MatchedInputTests(unittest.TestCase):
             (base/'manifest.json').write_text('{}')
             with self.assertRaisesRegex(ValueError,'hash mismatch'): validate_comparison_inputs({'artifact_root':directory})
 
+    @unittest.skipUnless(MATCHED_INPUTS_AVAILABLE, MISSING_MATCHED_ARTIFACTS)
     def test_changed_feature_order_is_rejected_before_data_loading(self):
         comparison=load_comparison_inputs(ROOT/'experiments/configs/protocols/matched-baselines-v2.json')
         with tempfile.TemporaryDirectory() as directory:

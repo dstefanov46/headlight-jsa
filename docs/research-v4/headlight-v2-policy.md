@@ -1,5 +1,9 @@
 # HeadLight-v2 policy
 
+Dry-run validation can exercise candidate enumeration, objective, and safety
+logic; measured policy outcomes require completed evaluation runs under the
+frozen research-v4 protocol.
+
 Policy-v2 lives in `headlight.policy_v2`; it does not alter the research-v3
 `ForecastPlacementPolicy`, Threshold controller, LSTM-P controller, or their
 registrations. It registers `headlight-v2-full` with the learned

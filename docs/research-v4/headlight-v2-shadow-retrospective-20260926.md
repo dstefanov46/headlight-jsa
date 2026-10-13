@@ -1,4 +1,5 @@
 # HeadLight-v2 shadow-testing retrospective (2026-09-26)
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 ## Decision
 

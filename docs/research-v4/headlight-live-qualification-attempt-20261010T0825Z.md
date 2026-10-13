@@ -1,4 +1,5 @@
 # Live qualification attempt — 2026-10-10 08:25 UTC
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 ## Result
 

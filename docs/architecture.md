@@ -11,7 +11,7 @@ Locust/workload -> application + Istio/cAdvisor -> Prometheus
 
 ![Headlight AI workflow](assets/ai-module-workflow.png)
 
-The relocated component diagrams are retained in [`assets/`](assets/), including
+The relocated component diagrams are retained in [`assets/`](assets), including
 the metrics collection pipeline and component context views.
 
 The AI Module is the policy client. It reads aligned metrics, applies the

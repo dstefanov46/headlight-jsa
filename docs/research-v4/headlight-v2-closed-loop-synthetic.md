@@ -1,4 +1,5 @@
 # HeadLight-v2 closed-loop synthetic evaluation
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 This evaluation is a deterministic, offline engineering test of controller
 behavior. It is not evidence from Kubernetes, Karmada, native HPA, or native

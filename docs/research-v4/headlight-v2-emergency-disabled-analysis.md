@@ -1,4 +1,5 @@
 # HeadLight v2 emergency-disabled seed-101 result
+Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 This is one matched C=4 gradual-ramp cell on 2026-10-04, using the same seed-101 load profile, advanced-ticket application manifests, images, resource templates, readiness probes and gateway setup retained from September 27/28. The profile hash is `b1a3d85fce1cd8a4ce44bef382794c8c12fcb2647f389ae789a284cc19cb00ca`. The run used 480 seconds of warmup and 1,200 seconds of measurement. The model checkpoint, objective weights and policy parameters were frozen; only reactive emergency selection and emergency-priority serialization were disabled.
 
