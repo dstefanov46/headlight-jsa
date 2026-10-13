@@ -24,6 +24,7 @@ def read_only_checkout_model_bundles():
     roots = [REPO_ROOT / "results/calibration/headlight-bundle",
              REPO_ROOT / "results/calibration/lstm-bundle"]
     paths = [path for root in roots for path in (root, *root.rglob("*"))]
+    paths.append(REPO_ROOT / "results/capacity-qualification/capacity-contract.json")
     original_modes = {path: stat.S_IMODE(path.stat().st_mode) for path in paths}
     try:
         for path in sorted(paths, key=lambda item: len(item.parts)):
