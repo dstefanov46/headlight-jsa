@@ -1,3 +1,0 @@
-$ kubectl --context cluster3 -n trainticket exec deploy/ai-module -- sh -lc cat /artifacts/actions.jsonl 2>/dev/null || true
-error: Internal error occurred: unable to upgrade connection: container not found ("ai-module")
-[exit 1]

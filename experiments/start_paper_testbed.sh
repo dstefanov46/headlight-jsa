@@ -130,4 +130,4 @@ echo
 echo "Paper testbed is ready."
 echo "KUBECONFIG=$kubeconfig"
 echo "Next Headlight retry:"
-echo "  HEADLIGHT_KUBECONFIG=\"$kubeconfig\" python3 experiments/orchestrate_research_v3_matrix.py --execute --controllers headlight --workloads gradual-ramp --seeds 101 --output-dir results/socc26/matrix"
+echo "  python3 experiments/validate_softwarex_evaluation.py"

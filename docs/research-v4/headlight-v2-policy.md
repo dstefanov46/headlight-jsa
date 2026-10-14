@@ -89,11 +89,15 @@ readiness projections, selected candidate, deterministic reason, telemetry
 masks, replica state, policy/schema versions, and caller-supplied action
 timestamps. It never invents lifecycle timestamps.
 
-## Development-only parameters
+## Reported evaluation policy
 
-All numerical defaults remain provisional engineering values. Phase 6 must tune
-and freeze them with development seeds 401, 403, and 407 only. Configuration
-validation rejects research-v3 evaluation seeds and research-v4 evaluation
-seeds. The approved search support is encoded as healthy windows `{3, 4}` and
-cooldowns `{60, 75, 90}` seconds; values such as 12 windows or 180 seconds are
-rejected. No default in this module is a frozen research-v4 selection.
+The manuscript's frozen objective is `0.25 * resource + violation_risk +
+0.10 * churn + 0.50 * failure_probability`. Development seeds 711–713 were used
+for objective selection. Model weights and policy inputs were frozen before
+evaluation seeds 101–105.
+
+Predictive total replica changes are bounded to one. Scale-in requires three
+fresh healthy windows, safe predictions, no pending replicas and at least 60 s
+cooldown. At most one service change is submitted per interval. The reported
+evaluation disables reactive emergency overrides. Inference failure causes a
+hold and submission failure is recorded. No live cluster admission is performed.

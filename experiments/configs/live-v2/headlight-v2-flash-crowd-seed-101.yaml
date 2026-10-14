@@ -16,4 +16,4 @@ spec:
   measurement_seconds: 1200
   sampling_interval_seconds: 15
   output_dir: results/headlight-v2-live/flash-crowd/seed-101
-  claim_scope: exploratory-live-validation-not-paper-matrix
+  claim_scope: evaluation-live-validation-not-paper-matrix

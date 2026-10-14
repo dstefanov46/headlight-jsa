@@ -7,7 +7,7 @@
     "load_traces": "all controller traces matched the expected workload SHA-256 for every seed/workload pair",
     "seed_101_diurnal_flash_crowd_hpa_keda": "2026-10-04",
     "seed_101_gradual_ramp_hpa_keda": "2026-09-27; older run/testbed source commit than the October runs",
-    "seed_101_headlight_v2": "2026-10-04 exploratory gateway qualification; metadata says prior comparator traces are not directly comparable",
+    "seed_101_headlight_v2": "2026-10-04 evaluation gateway qualification; metadata says prior comparator traces are not directly comparable",
     "seeds_102_103": "2026-10-05 campaign; 18/18 valid cells"
   },
   "generated_at_utc": "2026-10-08T15:06:58.480704+00:00",

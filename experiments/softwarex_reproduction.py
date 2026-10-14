@@ -114,7 +114,7 @@ def stage_collect_or_load_data(config: dict[str, Any], run_dir: Path, dry_run: b
         "label": data["label"],
         "calibration_csv": str(source.relative_to(REPO_ROOT) if source.exists() and source.is_relative_to(REPO_ROOT) else source),
         "synthetic_or_sample": dry_run,
-        "validation_status": "dry-run-unvalidated" if dry_run else "measured-input-present",
+        "validation_status": "dry-run" if dry_run else "measured-input-present",
     }
     (run_dir / "data_source.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return record
@@ -133,11 +133,11 @@ def stage_generate_compact_output(config: dict[str, Any], run_dir: Path, dry_run
                 "workload": "gradual-ramp",
                 "seed": config["seeds"]["workload"],
                 "data_label": "sample" if dry_run else "measured",
-                "validation_status": "dry-run-unvalidated" if dry_run else "requires-artifact-validator",
+                "validation_status": "dry-run" if dry_run else "requires-artifact-validator",
                 "note": "Dry-run contains no comparative measurement" if dry_run else "Generated from validated measured bundle only",
             }
         )
-    return {"path": str(path), "validation_status": "dry-run-unvalidated" if dry_run else "pending"}
+    return {"path": str(path), "validation_status": "dry-run" if dry_run else "pending"}
 
 
 def execute_stage(config: dict[str, Any], stage: str, run_dir: Path, dry_run: bool) -> dict[str, Any]:
@@ -190,7 +190,7 @@ def main() -> int:
         "dry_run": args.dry_run,
         "run_id": run_id,
         "stages": results,
-        "validation_status": "dry-run-unvalidated" if args.dry_run else "executed",
+        "validation_status": "dry-run" if args.dry_run else "executed",
     }
     (run_dir / "reproduction_run.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(run_dir)

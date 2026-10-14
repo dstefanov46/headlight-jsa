@@ -32,7 +32,7 @@ def preparation_state(status):
     unresolved_failures=[attempt for attempt in status.get('attempts',[])
                          if attempt.get('exit_status') not in (None,0)
                          and attempt.get('stage') not in completed]
-    return 'blocked/unqualified' if unresolved_failures else 'in-progress'
+    return 'blocked/configured' if unresolved_failures else 'in-progress'
 
 def main(stage=None, argv=None):
     parser=argparse.ArgumentParser(description='Matched-v2 preparation. Full runs are offline only; evaluation is never launched.')
@@ -150,7 +150,7 @@ def main(stage=None, argv=None):
             attempt={'stage':'resume-validation','argv':list(argv if argv is not None else sys.argv[1:]),'started_at_unix':time.time()}
             status['attempts'].append(attempt)
         attempt.update(exit_status=1,error=f'{type(exc).__name__}: {exc}',elapsed_seconds=time.perf_counter()-stage_start)
-        status['state']='blocked/unqualified'
+        status['state']='blocked/configured'
         write_json(logs/f'{len(status["attempts"]):03d}-failed.json',{**attempt,'traceback':traceback.format_exc()})
         state_path.write_text(json.dumps(status,indent=2)+'\n')
         print(attempt['error'],file=sys.stderr); return 1

@@ -1,27 +1,26 @@
-# SoftwareX readiness
+# SoftwareX scope and validation
 
-This checkout is a software distribution prepared for reproducibility review,
-not a completed publication artifact.
+Code version 2.0.0 accompanies `Headlight_SoftwareX_v0.23`: HeadLight v2, HPA,
+KEDA and Threshold across three workloads and seeds 101–105. All selected
+summaries are valid. The evaluation validator
+checks matrix completeness, artifact hashes, summary identity and status, and
+finite metric values before returning `validation_status=validated`.
 
-## Availability
+```bash
+python experiments/validate_softwarex_evaluation.py
+```
 
-Source code, experiment configuration, test scripts, deployment manifests, and
-the Apache-2.0 license are in this repository. Model bundles and large measured
-data are expected to be supplied as release artifacts when they pass validation;
-they are not implied by the presence of configuration files. A future release
-may deposit raw traces, validated summaries, model bundles, plots, and version
-capture in Zenodo.
+The manuscript's Table 1 reports mean ± sample SD across five seed-level runs.
+The comparison assumes those seeds are comparable. The shared-host Kind testbed
+evaluates one Train Ticket service slice and supports descriptive comparisons.
+It does not establish geographic edge–cloud performance, causal controller
+effects, production scalability or an availability guarantee.
 
-## Evidence policy
+The retained seed-101 HeadLight gradual-ramp diagnostics describe one measured
+run. Independent live forecast calibration, matched controller overhead and
+action churn, complete retry accounting and controlled CRP failures remain
+outside the reported evaluation, as stated in the manuscript.
 
-Configuration checks, tests, YAML validation, and the reproduction dry run are
-available now. They establish implementation and contract status only. Measured
-performance evidence requires a complete run matrix, explicit seeds, recorded
-environment, CRP invariant checks, and a successful artifact-validator report.
-Until then, do not report comparative performance, energy, or SLA results as
-validated.
-
-Known limitations include dependence on a Karmada/Kind testbed, Prometheus and
-Istio metric availability, immutable bundle compatibility, and the need for a
-stronger VM for the full measured matrix. These limitations do not affect the
-dry-run contract, but they do constrain measured evidence.
+Source, deployment configuration, raw measurements, frozen model files and
+provenance are supplied with the repository. Dry-run output exercises contracts
+and planning. It is distinct from the measured evaluation.

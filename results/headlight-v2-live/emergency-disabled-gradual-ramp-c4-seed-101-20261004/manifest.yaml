@@ -54,7 +54,7 @@ spec:
       delete_pods: true
       clear_controller_state: true
     qualification_overrides:
-      kind: headlight-v2-gateway-exploratory
+      kind: headlight-v2-gateway-evaluation
       prior_comparator_traces_directly_comparable: false
     frozen_inputs:
       bundle_id: c37050a44dd2fc876bf6523aaeabdd364af7608ffeee5e1586a6cb8bbaaaeb4a

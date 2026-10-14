@@ -1,33 +1,32 @@
 # Architecture and data flow
 
-Headlight closes a control loop across application metrics, forecasting,
-placement decisions, and Kubernetes state:
-
 ```text
-Locust/workload -> application + Istio/cAdvisor -> Prometheus
-       -> AI Module (features + frozen model) -> Actions Handler
-       -> ControlledReplicaPropagation -> Karmada -> member clusters
+Locust -> Train Ticket + Istio/cAdvisor -> Prometheus
+       -> HeadLight v2 -> Actions Handler -> CRP -> Karmada -> member clusters
 ```
 
-![Headlight AI workflow](assets/ai-module-workflow.png)
+The AI Module aligns telemetry, checks the frozen model bundle and feature
+contract, and proposes bounded replica and placement changes. Its HeadLight v2
+model uses causal temporal convolutions and directional graph propagation.
+Nineteen node features describe demand, CPU, latency, errors, desired/ready/pending
+replicas, pending age, action recency and missing/stale indicators. Seven edge
+features describe directional call rate/ratio, latency, errors, cluster crossing
+and missing/stale indicators.
 
-The relocated component diagrams are retained in [`assets/`](assets), including
-the metrics collection pipeline and component context views.
+The model predicts demand q50/q90 and candidate-dependent endpoint latency,
+violation risk and success probability. The deterministic policy combines
+resource cost, violation risk, churn and failure probability. The reported policy
+limits total replica changes to one and submits at most one service change per
+interval. Reactive emergency overrides are disabled in the measured evaluation.
 
-The AI Module is the policy client. It reads aligned metrics, applies the
-versioned service profile and hash-verified model bundle, then proposes desired
-replicas. The Actions Handler is a narrow REST and batching boundary: it accepts
-placement actions and periodically patches CRP resources through the Karmada API.
-CRP is the enforcement boundary. Its controller creates capacity before
-deleting capacity and uses `maxUnavailable` and readiness to preserve the
-configured availability invariant during migration.
+The Actions Handler batches placement requests and updates CRP resources. CRP
+creates destination replicas before allowing source removals, using federated
+Deployment availability and `maxUnavailable`. The guard depends on fresh status,
+destination capacity and a single controller owner.
 
-Training is offline and separate from live inference. The active Headlight
-model uses seven base metrics, seven missing-value masks, leak-free scaling,
-traffic adjacency, temporal scoring, graph message passing, and a multitask
-forecast head. Legacy models remain for provenance and comparison only.
+Training and tuning run offline. Hash-verified frozen weights and policy inputs
+are loaded before live inference. HPA and KEDA use their native controllers;
+Threshold uses the Actions Handler/CRP path.
 
-The dry-run runner exercises configuration resolution and planned stages without
-touching Kubernetes. A measured run additionally records versions, raw traces,
-cluster events, CRP transitions, and validated summaries. These are different
-validation classes and must not be conflated.
+The [60-run evaluation](experiments.md) contains measured results. Configuration
+dry-run records exercise planning and contracts without starting live workloads.

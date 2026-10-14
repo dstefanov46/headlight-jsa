@@ -1,4 +1,4 @@
-"""Validate and expand the provisional, static-only three-case amendment."""
+"""Validate and expand the configured, static-only three-case amendment."""
 from __future__ import annotations
 
 import json
@@ -18,8 +18,8 @@ def validate_static_amendment(root: Path) -> dict[str, Any]:
     manifest = read_json(root / "static-amendment.json")
     if manifest.get("schema_version") != SCHEMA:
         raise ValueError("unsupported static amendment artifact")
-    if manifest.get("status") != "provisionally-selected":
-        raise ValueError("static amendment is not provisionally selected")
+    if manifest.get("status") != "configuredly-selected":
+        raise ValueError("static amendment is not configuredly selected")
     if manifest.get("selected_candidate_id") != "static-14":
         raise ValueError("amendment does not select static-14")
     if manifest.get("primary_cases") != EXPECTED_CASES or manifest.get("evaluation_workloads") != EXPECTED_CASES:
@@ -27,7 +27,7 @@ def validate_static_amendment(root: Path) -> dict[str, Any]:
     if manifest.get("evaluation_seeds") != EXPECTED_SEEDS:
         raise ValueError("static amendment evaluation seed list mismatch")
     if "capacity-readiness-failure" in manifest["primary_cases"]:
-        raise ValueError("unvalidated capacity stress case cannot be primary in this amendment")
+        raise ValueError("pending-validation capacity stress case cannot be primary in this amendment")
     source_episodes = Path(manifest["source_static_episodes_path"]).resolve()
     if not source_episodes.is_file() or sha256(source_episodes) != manifest.get("source_static_episodes_sha256"):
         raise ValueError("source static episode identity mismatch")
@@ -53,7 +53,7 @@ def validate_static_amendment(root: Path) -> dict[str, Any]:
             raise ValueError(f"static amendment artifact hash mismatch: {name}")
     selection = read_json(root / "static-selection.json")
     if (
-        selection.get("status") != "provisional"
+        selection.get("status") != "configured"
         or selection.get("protocol_amendment_id") != manifest.get("amendment_id")
         or selection.get("selected", {}).get("candidate_id") != "static-14"
     ):
@@ -101,7 +101,7 @@ def write_static_amendment(
     output_dir.mkdir(parents=True, exist_ok=False)
     selection_record = {
         "schema_version": "headlight.static-selection/matched-v2-amended",
-        "status": "provisional",
+        "status": "configured",
         "protocol_amendment_id": "static-primary-three-case-v1",
         "selected": selection,
         "candidates": candidates,
@@ -123,7 +123,7 @@ def write_static_amendment(
     )
     record = {
         "schema_version": SCHEMA,
-        "status": "provisionally-selected",
+        "status": "configuredly-selected",
         "amendment_id": "static-primary-three-case-v1",
         "amendment_status": "post-hoc-development-amendment",
         "parent_protocol_path": str(parent_protocol.resolve()),
@@ -140,7 +140,7 @@ def write_static_amendment(
         "evaluation_seeds": EXPECTED_SEEDS,
         "service_profile_path": str(service_profile.resolve()),
         "service_profile_sha256": sha256(service_profile),
-        "claim_scope": "Provisional offline development selection; independent variation-seed evaluation and live readiness are pending.",
+        "claim_scope": "Configured offline development selection; independent variation-seed evaluation and live readiness are pending.",
         "artifacts": {
             "static-selection.json": sha256(output_dir / "static-selection.json"),
             "static-plan.json": sha256(output_dir / "static-plan.json"),

@@ -1,4 +1,0 @@
-$ kubectl --context cluster1 get events -A --sort-by=.lastTimestamp
-No resources found
-
-[exit 0]

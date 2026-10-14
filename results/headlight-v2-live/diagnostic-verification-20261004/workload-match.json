@@ -1,7 +1,0 @@
-{
-  "workload_pod_templates_equal": true,
-  "reference": "results/headlight-v2-live/guarded-gradual-ramp-c4-seed-101-20260928/seed-101/raw/rendered-trainticket-advanced-ticket.yaml",
-  "current": "/tmp/headlight-ablation-advanced-ticket.yaml",
-  "reference_sha256": "6283b88c36e5f514264fc43e254b9f1890338129204b12ec505fbae5e0c0c0d0",
-  "current_sha256": "6283b88c36e5f514264fc43e254b9f1890338129204b12ec505fbae5e0c0c0d0"
-}

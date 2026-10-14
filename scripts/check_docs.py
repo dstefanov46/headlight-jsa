@@ -10,19 +10,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 README_PATH = "results/README.md"
-UNVALIDATED_ARTIFACTS_PATH = "results/UNVALIDATED_ARTIFACTS.md"
+VALIDATION_ARTIFACTS_PATH = "results/controller-archive/README.md"
 # These selected reports are intentionally committed and indexed from results/README.md.
 CURATED_RESULT_DOCS = {
-    "results/ARCHIVE_MANIFEST.md",
-    "results/analysis/gradual-ramp-20260927-28/REPORT.md",
-    "results/analysis/headlight-v2-seed102-flash-crowd-20261013/report.md",
-    "results/analysis/lstm-vs-headlight-keda-hpa-20261013/report.md",
     "results/controller-archive/README.md",
     "results/headlight-v2-live/seed101-103-aggregate-20261005/all-metrics.md",
     "results/headlight-v2-live/seed101-103-aggregate-20261005/report.md",
-    "results/matched-baselines-v2/lstm-provisional-telemetry-20261012T234126Z/restart-summary.md",
-    "results/socc26/matrix-v2/PARTIAL_RESULTS_REPORT.md",
-    "results/threshold-exploratory/gradual-ramp-seed104-20261011T083355Z/trial-report.md",
 }
 REQUIRED = (
     "README.md",
@@ -36,7 +29,7 @@ REQUIRED = (
     "docs/components/controlled-replica-propagation.md",
     "docs/components/ai-module.md",
     README_PATH,
-    UNVALIDATED_ARTIFACTS_PATH,
+    VALIDATION_ARTIFACTS_PATH,
 )
 REMOVED = (
     "AGENTS.md",
@@ -62,13 +55,13 @@ PUBLIC_DOCS = (
     Path("ai-module/ai-module/README.md"),
     Path("experiments/README.md"),
     Path(README_PATH),
-    Path(UNVALIDATED_ARTIFACTS_PATH),
+    Path(VALIDATION_ARTIFACTS_PATH),
 )
 
 
 def markdown_files() -> list[Path]:
     tracked = subprocess.run(
-        ["git", "ls-files", "--cached", "--", "*.md"],
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "*.md"],
         cwd=ROOT,
         check=True,
         capture_output=True,
@@ -79,13 +72,13 @@ def markdown_files() -> list[Path]:
 
 def tracked_files() -> set[str]:
     tracked = subprocess.run(
-        ["git", "ls-files", "--cached"],
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
         cwd=ROOT,
         check=True,
         capture_output=True,
         text=True,
     )
-    return set(tracked.stdout.splitlines())
+    return {name for name in tracked.stdout.splitlines() if (ROOT / name).is_file()}
 
 
 def selected_public_docs() -> list[Path]:
@@ -151,7 +144,7 @@ def check_result_docs(errors: list[str]) -> None:
     result_markdown = [p for p in markdown_files() if Path("results") in p.relative_to(ROOT).parents]
     allowed_results = {
         ROOT / README_PATH,
-        ROOT / UNVALIDATED_ARTIFACTS_PATH,
+        ROOT / VALIDATION_ARTIFACTS_PATH,
         *(ROOT / path for path in CURATED_RESULT_DOCS),
     }
     for path in result_markdown:

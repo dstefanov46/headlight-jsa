@@ -1,9 +1,0 @@
-{
-  "reason": "The runner resolves only experiments/configs/runs/*.yaml. Use the registered manifests, their original unchanged frozen selection, the corrected image, and an explicit fresh output directory override.",
-  "model_and_policy_equal_to_validation_release": true,
-  "registered_configs": [
-    "experiments/configs/runs/lstm-matched__gradual-ramp__multi-cluster-static.yaml",
-    "experiments/configs/runs/lstm-matched__flash-crowd__multi-cluster-static.yaml",
-    "experiments/configs/runs/lstm-matched__diurnal__multi-cluster-static.yaml"
-  ]
-}

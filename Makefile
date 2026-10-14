@@ -28,7 +28,7 @@ reproduction-dry-run:
 	$(PYTHON) experiments/softwarex_reproduction.py --config $(SOFTWAREX_CONFIG) --stage all --dry-run --run-id $(SOFTWAREX_RUN_ID)
 
 artifact-consistency:
-	$(PYTHON) experiments/validate_artifacts.py --results-root results/socc26
+	$(PYTHON) experiments/validate_softwarex_evaluation.py
 
 crp-dry-run:
 	$(PYTHON) experiments/validate_crp_trace.py --dry-run --output results/softwarex-reproduction/$(SOFTWAREX_RUN_ID)/crp_validation_plan.csv

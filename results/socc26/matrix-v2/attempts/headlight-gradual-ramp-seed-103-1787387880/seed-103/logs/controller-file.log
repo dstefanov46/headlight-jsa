@@ -1,2 +1,0 @@
-$ kubectl --context cluster3 -n trainticket exec deploy/ai-module -- sh -lc cat /app/logs/__main__.log 2>/dev/null || true
-[exit 0]

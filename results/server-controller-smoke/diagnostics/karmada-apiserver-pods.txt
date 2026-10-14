@@ -1,4 +1,0 @@
-$ kubectl --context karmada-apiserver get pods -A -o wide
-No resources found
-
-[exit 0]

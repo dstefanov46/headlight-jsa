@@ -49,10 +49,6 @@ class PolicyV2ControllerRegistration:
 
 
 POLICY_V2_CONTROLLER_REGISTRATIONS = {
-    'lstm-matched': PolicyV2ControllerRegistration(
-        controller_id='lstm-matched', model_type='lstm-matched-v2',
-        risk_source='lstm-matched-analytic-v2', action_conditioning=False,
-    ),
     HEADLIGHT_V2_FULL_CONTROLLER: PolicyV2ControllerRegistration(
         controller_id=HEADLIGHT_V2_FULL_CONTROLLER,
         model_type="headlight-v2",
@@ -77,7 +73,7 @@ def policy_v2_registration(controller_id: str) -> PolicyV2ControllerRegistration
 
 @dataclass(frozen=True)
 class PolicyV2Config:
-    """Provisional development parameters; Phase 6 must tune and freeze them."""
+    """Configured development parameters; Phase 6 must tune and freeze them."""
 
     policy_id: str = "headlight-v2-policy-development"
     resource_weight: float = 1.0

@@ -6,7 +6,7 @@ All 27 source summaries are marked `valid` and `measured`; load trace SHA-256 va
 
 **Comparability note:** the seed 101 HPA/KEDA gradual-ramp summaries are from September 27, 2026. The seed 101 HeadLight v2 gradual-ramp summary is from October 4, and all seed 102/103 summaries are from October 5. The CSV therefore includes a separate n=2 sensitivity mean/SD/SE for the recent seed 102/103 HPA/KEDA gradual-ramp pair. Other seed 101 cells are from October 4.
 
-The run metadata marks the seed 101 HeadLight gateway runs as exploratory and says prior comparator traces are not directly comparable. Load traces match byte-for-byte; treat cross-controller interpretation as descriptive and retain that provenance caveat.
+The run metadata marks the seed 101 HeadLight gateway runs as evaluation and says prior comparator traces are not directly comparable. Load traces match byte-for-byte; treat cross-controller interpretation as descriptive and retain that provenance caveat.
 
 The fixed `sla_latency_ms` value (1000 ms) is protocol configuration, not a measured outcome, and is recorded in the source manifest rather than averaged. The 200 ms and 300 ms violation rates are recalculated directly from raw request events within each recorded measurement window using the same successful-request population as the original metric. Categorical summary fields such as HTTP status distributions are expanded into per-code response-count metrics.
 

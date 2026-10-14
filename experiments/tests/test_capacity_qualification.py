@@ -12,6 +12,8 @@ from unittest.mock import patch
 
 import yaml
 
+from experiments.lib.config import REPO_ROOT
+
 from experiments.lib.quality import (
     capacity_is_healthy,
     duration_is_covered,
@@ -130,19 +132,19 @@ class CampaignTests(unittest.TestCase):
         )
         return campaign, calls
 
-    def test_all_pilots_and_three_primary_qualifications_complete(self) -> None:
+    def test_all_pilots_and_four_supported_qualifications_complete(self) -> None:
         campaign, calls = self.run_campaign([summary(100), summary(150), summary(180), summary(190), summary(195)])
         campaign.run()
         self.assertEqual(campaign.selected_capacity, 10)
-        self.assertEqual(len(calls), 8)
-        self.assertCountEqual(campaign.controller_order, ["headlight", "lstm", "threshold"])
+        self.assertEqual(len(calls), 9)
+        self.assertCountEqual(campaign.controller_order, ["headlight", "hpa", "keda", "threshold"])
 
     def test_knee_uses_last_safe_level(self) -> None:
         campaign, calls = self.run_campaign([summary(100), summary(180), summary(201)])
         campaign.run()
         self.assertEqual(campaign.selected_capacity, 4)
         qualification_calls = [name for name, _seed in calls if name.startswith("qualification-")]
-        self.assertEqual(len(qualification_calls), 3)
+        self.assertEqual(len(qualification_calls), 4)
 
     def test_resume_pilots_reuses_matching_valid_bundle(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -180,7 +182,7 @@ class CampaignTests(unittest.TestCase):
         campaign.run()
         self.assertEqual(campaign.selected_capacity, 5)
         self.assertTrue(all(name.startswith("qualification-") for name in calls))
-        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(calls), 4)
 
     def test_30_second_smoke_constructs_primary_manifests_without_frozen_artifacts(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -214,7 +216,7 @@ class CampaignTests(unittest.TestCase):
         ]
         self.assertEqual(len(pilots), 5)
         self.assertEqual({manifest["spec"]["controller"]["controller"] for manifest in qualifications}, set(DEFAULT_CONTROLLERS))
-        self.assertEqual(len(qualifications), 3)
+        self.assertEqual(len(qualifications), 4)
         self.assertTrue(all(manifest["spec"]["run"]["duration_seconds"] == 30 for manifest in manifests))
         self.assertTrue(all(manifest["spec"]["run"]["smoke_validation"] for manifest in manifests))
         self.assertTrue(all(manifest["spec"]["run"]["seeds"] == [11] for manifest in manifests))
@@ -233,7 +235,7 @@ class CampaignTests(unittest.TestCase):
             install_controller(pilots[0], seed_dir)
 
         self.assertEqual(commands[0][0], "bash")
-        self.assertTrue(commands[0][1].endswith(CAPACITY_PILOT_SETUP))
+        self.assertEqual(Path(commands[0][1]), REPO_ROOT / CAPACITY_PILOT_SETUP)
         bootstrap = json.loads((seed_dir / "raw" / "static_plan.json").read_text(encoding="utf-8"))
         self.assertEqual(bootstrap["schema_version"], "headlight.capacity-pilot-bootstrap/v1")
         self.assertFalse(bootstrap["static_plan_required"])
@@ -293,10 +295,10 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
     def test_controller_failure_preserves_stage(self) -> None:
-        campaign, _calls = self.run_campaign([summary(100)] * 5, fail_controller="lstm")
+        campaign, _calls = self.run_campaign([summary(100)] * 5, fail_controller="threshold")
         with self.assertRaisesRegex(RuntimeError, "controller failed"):
             campaign.run()
-        self.assertEqual(campaign.completed_stage, "qualification-lstm-starting")
+        self.assertEqual(campaign.completed_stage, "qualification-threshold-starting")
 
     def test_qualification_contract_is_not_paper_evidence(self) -> None:
         manifest = qualification_manifest("hpa", 20, 900, Path("results/example"))

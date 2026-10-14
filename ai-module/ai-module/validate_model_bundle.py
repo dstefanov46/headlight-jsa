@@ -15,7 +15,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", required=True)
     parser.add_argument("--service-profile", required=True)
-    parser.add_argument("--controller", choices=["headlight", "lstm"], required=True)
+    parser.add_argument("--controller", choices=["headlight"], required=True)
     parser.add_argument("--policy-config")
     args = parser.parse_args()
     profile = load_service_profile(args.service_profile)

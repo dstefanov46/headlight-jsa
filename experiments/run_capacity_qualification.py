@@ -69,12 +69,10 @@ RUN_CONFIGS = {
     "headlight": "experiments/configs/runs/headlight-gradual-ramp-multi-cluster-headlight.yaml",
     "hpa": "experiments/configs/runs/hpa-gradual-ramp-multi-cluster-headlight.yaml",
     "keda": "experiments/configs/runs/keda-gradual-ramp-multi-cluster-headlight.yaml",
-    "lstm": "experiments/configs/runs/lstm-gradual-ramp-multi-cluster-headlight.yaml",
-    "static": "experiments/configs/runs/static-gradual-ramp-multi-cluster-static.yaml",
     "threshold": "experiments/configs/runs/threshold-gradual-ramp-multi-cluster-headlight.yaml",
 }
-DEFAULT_CONTROLLERS = ("headlight", "lstm", "threshold")
-PILOT_CONFIG = "experiments/configs/runs/static-gradual-ramp-multi-cluster-static.yaml"
+DEFAULT_CONTROLLERS = ("headlight", "hpa", "keda", "threshold")
+PILOT_CONFIG = "experiments/configs/runs/headlight-gradual-ramp-multi-cluster-headlight.yaml"
 CAPACITY_PILOT_SETUP = "experiments/scripts/setup_capacity_pilot_bootstrap.sh"
 
 
@@ -277,6 +275,7 @@ def pilot_manifest(
     manifest["metadata"]["name"] = f"capacity-pilot-{users}-users"
     manifest["spec"]["controller"].update(
         {
+            "controller": "static",
             "setup_script": CAPACITY_PILOT_SETUP,
             "controller_variant": "capacity-pilot-fixed-bootstrap",
             "bootstrap_mode": "profile-minimum-fixed-placement",

@@ -393,7 +393,7 @@ def train_offline(args: argparse.Namespace) -> dict[str, Any]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="required: train one frozen bundle and exit")
-    parser.add_argument("--controller", choices=["headlight", "lstm"], default="headlight")
+    parser.add_argument("--controller", choices=["headlight"], default="headlight")
     parser.add_argument("--dataset", required=True, help="aligned calibration CSV")
     parser.add_argument("--service-profile", required=True)
     parser.add_argument("--adjacency", required=True)

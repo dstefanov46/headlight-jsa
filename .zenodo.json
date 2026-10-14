@@ -14,5 +14,5 @@
     "autoscaling",
     "controlled replica propagation"
   ],
-  "version": "unreleased"
+  "version": "2.0.0"
 }

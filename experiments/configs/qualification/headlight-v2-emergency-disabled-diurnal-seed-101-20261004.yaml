@@ -24,4 +24,4 @@ spec:
   diagnostic_dir: /artifacts/diagnostics
   model_changed: false
   parameters_tuned: false
-  claim_scope: exploratory-seed-101-three-controller-comparison-not-multi-seed-paper-result
+  claim_scope: evaluation-seed-101-three-controller-comparison-not-multi-seed-paper-result

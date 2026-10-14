@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute a frozen v2 run, or an exploratory gateway shadow-only replay."""
+"""Execute a frozen v2 run, or an evaluation gateway shadow-only replay."""
 
 from __future__ import annotations
 
@@ -135,7 +135,7 @@ def main() -> int:
                     "kind": (
                         "headlight-v2-gateway-shadow"
                         if args.shadow_only
-                        else "headlight-v2-gateway-exploratory"
+                        else "headlight-v2-gateway-evaluation"
                         if GATEWAY_PROTOCOL is not None
                         else "headlight-v2-live-validation"
                     ),

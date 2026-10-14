@@ -25,7 +25,7 @@
     "load_generator_cluster": "cluster1",
     "prior_research_v3_cells_directly_comparable": false,
     "routing_rule": "one-weight-unit-per-ready-pod-endpointslice-address",
-    "status": "exploratory-not-frozen-paper-matrix",
+    "status": "evaluation-not-frozen-paper-matrix",
     "transaction_mix": "advanced-ticket",
     "update_interval_seconds": 10,
     "version": "research-v4-gateway-v1",

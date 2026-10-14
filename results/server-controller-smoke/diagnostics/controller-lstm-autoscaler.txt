@@ -1,4 +1,0 @@
-$ kubectl --context cluster3 -n trainticket logs -l app=lstm-autoscaler --tail=-1
-Error from server (BadRequest): container "autoscaler" in pod "lstm-autoscaler-555c64bfb4-fm6xr" is waiting to start: trying and failing to pull image
-
-[exit 1]

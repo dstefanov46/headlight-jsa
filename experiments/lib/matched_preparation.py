@@ -232,16 +232,16 @@ def assess_holdout(comparison, output, model, device):
     if not report['qualified']: raise ValueError('LSTM holdout gates failed; evidence preserved; no retuning permitted')
     return report
 
-def search(comparison, output, family, *, allow_provisional_lstm=False):
+def search(comparison, output, family, *, allow_configured_lstm=False):
     from experiments.lib.matched_closed_loop import run_development_episode
     from experiments.lib.static_plan_matched import build_matched_static_plan
     candidates=[f'static-{n:02d}' for n in comparison['static_totals']] if family=='static' else list(comparison['candidate_weights'])
-    if family=='lstm' and not read_json(output/'holdout-report.json')['qualified'] and not allow_provisional_lstm:
-        raise ValueError('unqualified LSTM cannot enter policy selection')
-    if family=='lstm' and allow_provisional_lstm:
+    if family=='lstm' and not read_json(output/'holdout-report.json')['qualified'] and not allow_configured_lstm:
+        raise ValueError('configured LSTM cannot enter policy selection')
+    if family=='lstm' and allow_configured_lstm:
         report=read_json(output/'holdout-report.json')
         if report.get('holdout_assessments')!=1 or {k for k,v in report.get('gates',{}).items() if not v} != {'latency','boundary'}:
-            raise ValueError('provisional LSTM policy selection requires the recorded single assessment with only latency and boundary gates failed')
+            raise ValueError('configured LSTM policy selection requires the recorded single assessment with only latency and boundary gates failed')
     comparison={**comparison,'lstm_bundle':str(output/'lstm-bundle')}
     records=[]; summaries=[]
     episode_dir=output/f'{family}-episode-records'; episode_dir.mkdir(exist_ok=True)
@@ -344,7 +344,7 @@ def freeze(comparison, output):
     holdout=read_json(output/'holdout-report.json')
     metrics=holdout['metrics']
     gates=[metrics['demand_q50_normalized_mae']<=.2,.75<=metrics['demand_q90_coverage']<=.98,metrics['candidate_p95_normalized_mae']<=.35,metrics['boundary_p95_mae_ms']<=300,metrics['sla_brier_score']<=.2]
-    if not holdout['qualified'] or not all(gates) or holdout['holdout_assessments']!=1: raise ValueError('cannot freeze unqualified model')
+    if not holdout['qualified'] or not all(gates) or holdout['holdout_assessments']!=1: raise ValueError('cannot freeze configured model')
     if not read_json(output/'implementation-checks.json')['passed']: raise ValueError('implementation checks did not pass')
     MatchedLSTMBundle.load(output/'lstm-bundle').build_model(torch.device(comparison.get('device','cpu')))
     plan=validate_matched_static_plan(output/'static-plan.json',Path(comparison['service_profile']))

@@ -34,6 +34,20 @@ class FreezeManifestError(RuntimeError):
     """Raised when the immutable release inputs are absent or inconsistent."""
 
 
+def validate_threshold_evaluation_inputs() -> dict[str, Any]:
+    """Check the retained policy/protocol without requiring retired model baselines."""
+    payload = json.loads(FREEZE_MANIFEST_PATH.read_text(encoding="utf-8"))
+    if payload.get("status") != "frozen" or payload.get("protocol") != protocol_reference():
+        raise FreezeManifestError("Threshold evaluation requires the frozen protocol reference")
+    policy = payload["policy"]
+    path = (REPO_ROOT / policy["path"]).resolve()
+    if not path.is_relative_to(REPO_ROOT.resolve()):
+        raise FreezeManifestError("Threshold policy must be inside the repository")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != policy["sha256"]:
+        raise FreezeManifestError("Threshold evaluation policy hash differs from the frozen input")
+    return {"protocol": payload["protocol"], "policy": policy}
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:

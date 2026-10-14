@@ -43,16 +43,6 @@ from experiments.lib.protocol import (
     protocol_reference,
 )
 from experiments.lib.quality import QualityIssue, performance_outcome, technical_validity_payload
-from experiments.lib.research_v3_matrix import enumerate_primary_matrix
-from experiments.orchestrate_research_v3_matrix import select_cells
-from experiments.lib.research_v3_matrix import (
-    ORDER_RULE,
-    PRIMARY_MATRIX_CELL_COUNT,
-    enumerate_primary_matrix,
-    expected_runtime_seconds,
-    matrix_plan_payload,
-    validate_primary_matrix,
-)
 from experiments.lib.static_plan import StaticPlanError, build_static_plan, validate_static_plan
 from experiments.lib.workloads import generate_shape
 from experiments.run_offline_ablations import ABLATION_VARIANTS, DEFAULT_ABLATION_SEEDS, parse_seeds, plan_payload
@@ -146,33 +136,7 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(protocol["spec"]["statistics"]["independent_unit"], "seed_run")
         self.assertEqual(protocol_reference(protocol)["hash"], protocol_hash())
 
-    def test_research_v3_primary_matrix_has_exactly_45_registered_cells(self) -> None:
-        cells = enumerate_primary_matrix()
-        self.assertEqual(len(cells), PRIMARY_MATRIX_CELL_COUNT)
-        self.assertEqual(len({(cell.controller, cell.workload, cell.seed) for cell in cells}), 45)
-        self.assertEqual({cell.controller for cell in cells}, {"headlight", "lstm", "threshold"})
-        self.assertEqual({cell.workload for cell in cells}, {"gradual-ramp", "flash-crowd", "diurnal"})
-        self.assertEqual({cell.seed for cell in cells}, {101, 102, 103, 104, 105})
-        self.assertFalse({"keda", "hpa", "static"} & {cell.controller for cell in cells})
-        self.assertEqual(validate_primary_matrix(cells), [])
-        self.assertEqual(expected_runtime_seconds(cells), 96300)
 
-    def test_research_v3_matrix_order_is_deterministic_and_seed_local(self) -> None:
-        first = enumerate_primary_matrix()
-        second = enumerate_primary_matrix()
-        self.assertEqual([cell.to_dict() for cell in first], [cell.to_dict() for cell in second])
-        seed101 = [(cell.controller, cell.workload) for cell in first if cell.seed == 101]
-        seed102 = [(cell.controller, cell.workload) for cell in first if cell.seed == 102]
-        self.assertNotEqual(seed101, seed102)
-        self.assertEqual(
-            set(seed101),
-            {(controller, workload) for controller in ("headlight", "lstm", "threshold") for workload in ("gradual-ramp", "flash-crowd", "diurnal")},
-        )
-        plan = matrix_plan_payload()
-        self.assertEqual(plan["observed_cell_count"], 45)
-        self.assertEqual(plan["concurrency"], "sequential-only")
-        self.assertEqual(plan["order_rule"], ORDER_RULE)
-        self.assertEqual(plan["validation_issues"], [])
 
     def test_offline_ablation_plan_is_separate_and_seed_disjoint(self) -> None:
         args = type(
@@ -726,39 +690,16 @@ class ExperimentTests(unittest.TestCase):
             rows = read_rows([path])
             self.assertEqual(len(rows), 1)
 
-    def test_matrix_script_defaults_to_primary_protocol(self) -> None:
-        text = (REPO_ROOT / "experiments" / "run_paper_matrix.sh").read_text(encoding="utf-8")
-        self.assertNotIn("keda-diurnal-multi-cluster-headlight.yaml", text)
-        self.assertNotIn("threshold-diurnal-multi-cluster-headlight.yaml", text)
-        self.assertIn("orchestrate_research_v3_matrix.py", text)
-        orchestrator = (REPO_ROOT / "experiments" / "orchestrate_research_v3_matrix.py").read_text(encoding="utf-8")
-        self.assertIn("--execute", orchestrator)
-        self.assertIn("--allow-dirty-with-reason", orchestrator)
-        self.assertIn("attempt-registry.jsonl", orchestrator)
-        self.assertIn("refusing live matrix execution from a dirty worktree", orchestrator)
 
-    def test_matrix_filters_select_registered_subset(self) -> None:
-        selected = select_cells(
-            enumerate_primary_matrix(),
-            controllers="threshold",
-            workloads="gradual-ramp",
-            seeds="101",
-        )
-        self.assertEqual([(cell.controller, cell.workload, cell.seed) for cell in selected], [
-            ("threshold", "gradual-ramp", 101),
-        ])
 
     def test_headlight_image_default_matches_local_docker_image(self) -> None:
         runner = (REPO_ROOT / "experiments" / "run_experiment.py").read_text(encoding="utf-8")
-        matrix = (REPO_ROOT / "experiments" / "orchestrate_research_v3_matrix.py").read_text(encoding="utf-8")
         self.assertIn('"local/headlight-ai-module:dev"', runner)
-        self.assertIn('"local/headlight-ai-module:dev"', matrix)
         self.assertIn('"HEADLIGHT_AI_IMAGE": os.environ.get("HEADLIGHT_AI_IMAGE", "local/headlight-ai-module:dev")', runner)
 
     def test_recorded_runtime_image_defaults_match_execution(self) -> None:
         runner = (REPO_ROOT / "experiments" / "run_experiment.py").read_text(encoding="utf-8")
-        matrix = (REPO_ROOT / "experiments" / "orchestrate_research_v3_matrix.py").read_text(encoding="utf-8")
-        for source in (runner, matrix):
+        for source in (runner,):
             self.assertIn('"ghcr.io/vidbregar/actions-handler:0.2.0"', source)
             self.assertIn('"dstefanov46/locust-test:0.66.0"', source)
 

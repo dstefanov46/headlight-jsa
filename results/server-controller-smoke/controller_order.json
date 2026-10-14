@@ -1,8 +1,0 @@
-{
-  "seed": 11,
-  "order": [
-    "threshold",
-    "lstm",
-    "headlight"
-  ]
-}

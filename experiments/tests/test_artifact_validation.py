@@ -17,7 +17,6 @@ from experiments.validate_artifacts import (
     _summary_has_invalid_zeroes,
     validated_summary_rows,
 )
-from experiments.generate_paper_artifacts import collect_controller_contrasts, collect_registered_cells
 from experiments.lib.attempt_registry import append_record, build_record
 from experiments.lib.protocol import protocol_reference
 
@@ -335,108 +334,9 @@ class ArtifactValidationTests(unittest.TestCase):
             with self.assertRaises(ArtifactValidationError):
                 assert_artifacts_not_stale(output, "new", replace_stale=False)
 
-    def test_generate_paper_artifacts_writes_validated_manifest(self) -> None:
-        with tempfile.TemporaryDirectory(dir="results") as tmp:
-            root = Path(tmp)
-            measured_bundle(root)
-            output = root / "artifacts"
-            subprocess.run(
-                [
-                    sys.executable,
-                    "experiments/generate_paper_artifacts.py",
-                    "--results-root",
-                    str(root),
-                    "--output-dir",
-                    str(output),
-                    "--allow-incomplete-matrix",
-                ],
-                check=True,
-            )
-            manifest = json.loads((output / "artifact_validation_manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["validation_status"], "validated")
-            self.assertIn("commit_hash", (output / "main_comparison.csv").read_text(encoding="utf-8").splitlines()[0])
-            self.assertTrue((output / "registered_cells.csv").exists())
-            self.assertTrue((output / "aggregate_summary.csv").exists())
-            self.assertTrue((output / "controller_contrasts.csv").exists())
-            self.assertTrue((output / "invalid_attempts.csv").exists())
 
-    def test_registered_cells_report_all_45_cells_with_placeholders(self) -> None:
-        rows = collect_registered_cells(Path(tempfile.gettempdir()) / "missing-headlight-results", [])
-        self.assertEqual(len(rows), 45)
-        self.assertEqual({row["status"] for row in rows}, {"pending_measurements"})
-        self.assertEqual(len({(row["controller"], row["workload"], row["seed"]) for row in rows}), 45)
 
-    def test_controller_contrasts_use_paired_seed_runs(self) -> None:
-        rows = [
-            {
-                "controller": "headlight",
-                "workload": "gradual-ramp",
-                "seed": "101",
-                "success_rate": "0.9",
-                "p95_latency_ms": "100",
-                "successful_throughput_rps": "10",
-                "offered_throughput_rps": "11",
-                "p50_latency_ms": "50",
-                "p99_latency_ms": "120",
-                "sla_violation_rate": "0.01",
-                "cpu_seconds": "5",
-                "pod_seconds": "20",
-                "action_churn": "1",
-            },
-            {
-                "controller": "hpa",
-                "workload": "gradual-ramp",
-                "seed": "101",
-                "success_rate": "0.8",
-                "p95_latency_ms": "130",
-                "successful_throughput_rps": "9",
-                "offered_throughput_rps": "11",
-                "p50_latency_ms": "70",
-                "p99_latency_ms": "180",
-                "sla_violation_rate": "0.02",
-                "cpu_seconds": "4",
-                "pod_seconds": "19",
-                "action_churn": "2",
-            },
-            {
-                "controller": "headlight",
-                "workload": "gradual-ramp",
-                "seed": "102",
-                "success_rate": "0.95",
-                "p95_latency_ms": "90",
-            },
-        ]
-        contrasts = collect_controller_contrasts(rows)
-        p95 = [
-            row for row in contrasts
-            if row["left_controller"] == "headlight" and row["right_controller"] == "hpa" and row["metric"] == "p95_latency_ms"
-        ]
-        self.assertEqual(len(p95), 1)
-        self.assertEqual(p95[0]["paired_seed_count"], "1")
-        self.assertEqual(p95[0]["mean_paired_difference"], "30")
 
-    def test_generate_paper_artifacts_can_write_neutral_placeholders(self) -> None:
-        with tempfile.TemporaryDirectory(dir="results") as tmp:
-            root = Path(tmp)
-            output = root / "artifacts"
-            subprocess.run(
-                [
-                    sys.executable,
-                    "experiments/generate_paper_artifacts.py",
-                    "--results-root",
-                    str(root),
-                    "--output-dir",
-                    str(output),
-                    "--allow-incomplete-matrix",
-                ],
-                check=True,
-            )
-            manifest = json.loads((output / "artifact_validation_manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["validation_status"], "pending_measurements")
-            with (output / "registered_cells.csv").open("r", encoding="utf-8", newline="") as handle:
-                cells = list(csv.DictReader(handle))
-            self.assertEqual(len(cells), 45)
-            self.assertEqual({row["status"] for row in cells}, {"pending_measurements"})
 
 
 if __name__ == "__main__":

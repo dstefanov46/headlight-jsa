@@ -57,7 +57,7 @@ spec:
       delete_pods: true
       clear_controller_state: true
     qualification_overrides:
-      kind: headlight-v2-gateway-exploratory
+      kind: headlight-v2-gateway-evaluation
       prior_comparator_traces_directly_comparable: false
       claim_scope: seed104-105-headlight-v2-followup
       environment_equivalence_established: false

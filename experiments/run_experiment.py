@@ -23,9 +23,9 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from experiments.lib.capacity_contract import CapacityContractError, contract_path_from_env, validate_capacity_contract
-from experiments.lib.baseline_extension import TRACE_HASHES as EXPLORATORY_TRACE_HASHES
+from experiments.lib.baseline_extension import TRACE_HASHES as EVALUATION_TRACE_HASHES
 from experiments.lib.config import REPO_ROOT, resolve_run, write_yaml
-from experiments.lib.freeze import validate_freeze_manifest
+from experiments.lib.freeze import validate_freeze_manifest, validate_threshold_evaluation_inputs
 from experiments.lib.gateway_protocol import gateway_protocol_from_env
 from experiments.lib.matched_comparison import validate_matched_baseline_pair
 from experiments.lib.metrics import compute_summary_metrics
@@ -135,8 +135,8 @@ def protocol_metadata(manifest: dict[str, Any]) -> dict[str, Any]:
         metadata["effective_version"] = GATEWAY_PROTOCOL["spec"]["version"]
         metadata["gateway_protocol"] = GATEWAY_PROTOCOL["reference"]
         metadata["prior_research_v3_cells_directly_comparable"] = False
-    if run.get("exploratory_trial"):
-        metadata["experiment_scope"] = "exploratory_trial"
+    if run.get("evaluation_trial"):
+        metadata["experiment_scope"] = "evaluation_trial"
         metadata["matched_comparison_eligible"] = False
         metadata["capacity_qualified"] = False
     return metadata
@@ -197,54 +197,54 @@ def _resolved_topology(manifest: dict[str, Any], workload_hashes: dict[str, str]
     return topology
 
 
-def configure_exploratory_trial(
+def configure_evaluation_trial(
     manifest: dict[str, Any], seeds: list[int], output_dir: Path,
     matched_baseline_manifest: Path | None,
     *, campaign_cell: bool = False,
 ) -> None:
-    """Configure one unqualified Threshold observation, separate from comparison."""
+    """Configure one configured Threshold observation, separate from comparison."""
     if matched_baseline_manifest is not None:
-        raise ValueError("exploratory trials cannot claim matched baseline evidence")
+        raise ValueError("evaluation trials cannot claim matched baseline evidence")
     if manifest["spec"]["controller"]["controller"] != "threshold" or GATEWAY_PROTOCOL is None:
-        raise ValueError("exploratory trials require Threshold and the shared gateway protocol")
+        raise ValueError("evaluation trials require Threshold and the shared gateway protocol")
     workload = manifest["spec"]["workload"]["pattern"]
     allowed_cells = (
         {(seed, pattern) for seed in (101, 102, 103, 104, 105)
-         for pattern in EXPLORATORY_TRACE_HASHES}
+         for pattern in EVALUATION_TRACE_HASHES}
         if campaign_cell else {(104, "gradual-ramp")}
     )
-    if len(seeds) != 1 or workload not in EXPLORATORY_TRACE_HASHES or (seeds[0], workload) not in allowed_cells:
-        raise ValueError("exploratory Threshold cell is not in the authorized seed/workload set")
+    if len(seeds) != 1 or workload not in EVALUATION_TRACE_HASHES or (seeds[0], workload) not in allowed_cells:
+        raise ValueError("evaluation Threshold cell is not in the authorized seed/workload set")
     expected_duration = {"gradual-ramp": 1200, "diurnal": 2400, "flash-crowd": 1200}[workload]
     if manifest["spec"]["run"]["duration_seconds"] != expected_duration:
-        raise ValueError(f"exploratory {workload} cells require the registered {expected_duration}s measurement")
+        raise ValueError(f"evaluation {workload} cells require the registered {expected_duration}s measurement")
     if os.environ.get("HEADLIGHT_EVALUATION_CAPACITY") != "4":
-        raise ValueError("exploratory trials require explicit, unqualified C=4")
+        raise ValueError("evaluation trials require explicit, configured C=4")
     if output_dir.exists() and any(output_dir.iterdir()):
-        raise ValueError("exploratory trial output directory must be new and empty")
+        raise ValueError("evaluation trial output directory must be new and empty")
     manifest["spec"]["run"]["seeds"] = seeds
-    manifest["spec"]["run"]["exploratory_trial"] = {
-        "schema_version": "headlight.exploratory-trial/v1",
+    manifest["spec"]["run"]["evaluation_trial"] = {
+        "schema_version": "headlight.evaluation-trial/v1",
         "seed": seeds[0], "workload": workload, "capacity_users": 4,
         "capacity_qualified": False,
         "matched_comparison_eligible": False,
         "historical_gateway_image_verified": False,
-        "comparison_status": "exploratory_not_matched",
-        "load_trace_sha256": EXPLORATORY_TRACE_HASHES[workload],
+        "comparison_status": "evaluation_not_matched",
+        "load_trace_sha256": EVALUATION_TRACE_HASHES[workload],
         "controller_image": os.environ.get("HEADLIGHT_THRESHOLD_IMAGE"),
         "controller_image_digest": os.environ.get("HEADLIGHT_THRESHOLD_IMAGE_ID"),
         "open_gates": ["gateway_capacity_qualification", "historical_gateway_image_provenance"],
     }
-    exploratory_trial_metadata(manifest)
+    evaluation_trial_metadata(manifest)
 
 
-def exploratory_trial_metadata(manifest: dict[str, Any]) -> dict[str, Any] | None:
-    trial = manifest["spec"]["run"].get("exploratory_trial")
+def evaluation_trial_metadata(manifest: dict[str, Any]) -> dict[str, Any] | None:
+    trial = manifest["spec"]["run"].get("evaluation_trial")
     if trial is None:
         return None
     if (not isinstance(trial, dict)
-            or trial.get("schema_version") != "headlight.exploratory-trial/v1"
-            or trial.get("comparison_status") != "exploratory_not_matched"
+            or trial.get("schema_version") != "headlight.evaluation-trial/v1"
+            or trial.get("comparison_status") != "evaluation_not_matched"
             or trial.get("capacity_qualified") is not False
             or trial.get("matched_comparison_eligible") is not False
             or trial.get("capacity_users") != 4
@@ -253,7 +253,7 @@ def exploratory_trial_metadata(manifest: dict[str, Any]) -> dict[str, Any] | Non
             or (trial.get("seed"), trial.get("workload", manifest["spec"]["workload"]["pattern"])) not in {
                 (seed, pattern)
                 for seed in (101, 102, 103, 104, 105)
-                for pattern in EXPLORATORY_TRACE_HASHES
+                for pattern in EVALUATION_TRACE_HASHES
             }
             or manifest["spec"]["run"].get("matched_baseline_manifest") is not None
             or manifest["spec"]["controller"]["controller"] != "threshold"
@@ -267,11 +267,11 @@ def exploratory_trial_metadata(manifest: dict[str, Any]) -> dict[str, Any] | Non
             or trainticket_path() != "advanced-ticket"
             or trainticket_resource_profile("advanced-ticket") != "capacity-vm"
             or trainticket_mongo_storage() != "image-defined"
-            or trial.get("load_trace_sha256") != EXPLORATORY_TRACE_HASHES.get(
+            or trial.get("load_trace_sha256") != EVALUATION_TRACE_HASHES.get(
                 trial.get("workload", manifest["spec"]["workload"]["pattern"])
             )
             or GATEWAY_PROTOCOL is None):
-        raise ValueError("invalid exploratory trial metadata or runtime capacity")
+        raise ValueError("invalid evaluation trial metadata or runtime capacity")
     return trial
 
 
@@ -282,7 +282,7 @@ def _is_primary_evaluation(manifest: dict[str, Any]) -> bool:
     return (
         controller in PRIMARY_CONTROLLERS
         and workload in PRIMARY_WORKLOADS
-        and exploratory_trial_metadata(manifest) is None
+        and evaluation_trial_metadata(manifest) is None
         and overrides.get("kind") not in {"capacity-pilot", "capacity-qualification", "forecast-qualification"}
     )
 
@@ -561,8 +561,8 @@ def write_seed_summary(
     }
     if metrics:
         values.update(metrics)
-    if manifest["spec"]["run"].get("exploratory_trial"):
-        values.update({"experiment_scope": "exploratory_trial", "matched_comparison_eligible": False,
+    if manifest["spec"]["run"].get("evaluation_trial"):
+        values.update({"experiment_scope": "evaluation_trial", "matched_comparison_eligible": False,
                        "capacity_qualified": False})
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(
@@ -605,7 +605,7 @@ def write_seed_summary(
                 "retry_allowed",
                 "retry_rule",
                 *(["experiment_scope", "matched_comparison_eligible", "capacity_qualified"]
-                  if manifest["spec"]["run"].get("exploratory_trial") else []),
+                  if manifest["spec"]["run"].get("evaluation_trial") else []),
             ],
         )
         writer.writeheader()
@@ -1737,30 +1737,30 @@ def _execute_seed(
             (seed_dir / relative).unlink(missing_ok=True)
 
     controller_name = manifest["spec"]["controller"]["controller"]
-    exploratory = exploratory_trial_metadata(manifest)
-    if exploratory is not None:
-        if matched_baseline_manifest is not None or seed != exploratory["seed"]:
-            raise RuntimeError("exploratory trial cannot claim matched evidence or run another seed")
+    evaluation = evaluation_trial_metadata(manifest)
+    if evaluation is not None:
+        if matched_baseline_manifest is not None or seed != evaluation["seed"]:
+            raise RuntimeError("evaluation trial cannot claim matched evidence or run another seed")
         validate_matched_runtime_settings()
-        validate_freeze_manifest()
-        if not dry_run and (not exploratory.get("controller_image") or not exploratory.get("controller_image_digest")
-                            or exploratory["controller_image"] != os.environ.get("HEADLIGHT_THRESHOLD_IMAGE")
-                            or exploratory["controller_image_digest"] != os.environ.get("HEADLIGHT_THRESHOLD_IMAGE_ID")):
-            raise RuntimeError("exploratory trial requires explicit, consistent Threshold image and digest")
+        validate_threshold_evaluation_inputs()
+        if not dry_run and (not evaluation.get("controller_image") or not evaluation.get("controller_image_digest")
+                            or evaluation["controller_image"] != os.environ.get("HEADLIGHT_THRESHOLD_IMAGE")
+                            or evaluation["controller_image_digest"] != os.environ.get("HEADLIGHT_THRESHOLD_IMAGE_ID")):
+            raise RuntimeError("evaluation trial requires explicit, consistent Threshold image and digest")
         configured_policy = os.environ.get("HEADLIGHT_POLICY_CONFIG")
         if configured_policy and Path(configured_policy).resolve() != DEFAULT_POLICY_CONFIG.resolve():
-            raise RuntimeError("exploratory trial requires the unchanged frozen policy configuration")
+            raise RuntimeError("evaluation trial requires the unchanged frozen policy configuration")
     if matched_baseline_manifest is not None and (
         controller_name not in {"headlight", "threshold"} or GATEWAY_PROTOCOL is None
     ):
         raise RuntimeError("matched comparison requires Headlight-v1 or Threshold and the shared gateway protocol")
     if matched_baseline_manifest is not None:
         validate_matched_runtime_settings()
-    if not dry_run and exploratory is None and controller_name in PRIMARY_CONTROLLERS and seed in EVALUATION_SEEDS:
+    if not dry_run and evaluation is None and controller_name in PRIMARY_CONTROLLERS and seed in EVALUATION_SEEDS:
         if GATEWAY_PROTOCOL is not None:
             if matched_baseline_manifest is None:
                 raise RuntimeError(
-                    "research-v4-gateway is exploratory: evaluation seeds require a separately "
+                    "research-v4-gateway is evaluation: evaluation seeds require a separately "
                     "qualified gateway capacity contract and freeze manifest, or explicit "
                     "matched HPA/KEDA baseline evidence"
                 )
@@ -1783,8 +1783,8 @@ def _execute_seed(
         raise RuntimeError(f"matched {controller_name} comparison only supports evaluation seeds {sorted(supported_matched_seeds)}")
 
     apply_protocol_metadata(manifest)
-    if exploratory is not None:
-        (seed_dir / "raw" / "exploratory_trial.json").write_text(json.dumps(exploratory, indent=2) + "\n")
+    if evaluation is not None:
+        (seed_dir / "raw" / "evaluation_trial.json").write_text(json.dumps(evaluation, indent=2) + "\n")
     capacity_contract = prepare_capacity_contract(
         manifest,
         dry_run,
@@ -1853,8 +1853,8 @@ def _execute_seed(
         continuation_seconds=diagnostic_observation_tail_seconds,
     )
     write_shape_csv(seed_dir / "raw" / "load_profile.csv", points)
-    if exploratory is not None and file_sha256(seed_dir / "raw/load_profile.csv") != exploratory["load_trace_sha256"]:
-        raise RuntimeError("exploratory trial requires the registered load trace for its workload")
+    if evaluation is not None and file_sha256(seed_dir / "raw/load_profile.csv") != evaluation["load_trace_sha256"]:
+        raise RuntimeError("evaluation trial requires the registered load trace for its workload")
     if matched_baseline_manifest is not None and file_sha256(seed_dir / "raw" / "load_profile.csv") != matched_comparison["load_trace_sha256"]:
         raise RuntimeError("generated load trace differs from the validated matched baseline evidence")
     queries = export_queries(topology["namespace"], f"{interval}s")
@@ -1987,7 +1987,7 @@ def _execute_seed(
                 evidence.action_stream.start()
             if matched_baseline_manifest is not None:
                 verify_matched_controller_active(manifest, seed_dir)
-            elif exploratory is not None:
+            elif evaluation is not None:
                 verify_matched_controller_active(manifest, seed_dir, "controller_runtime.json")
         except BaseException as exc:
             if evidence:
@@ -2268,18 +2268,18 @@ def main() -> int:
     parser.add_argument("--run", required=True, help="repository-relative ExperimentRun YAML")
     parser.add_argument("--seeds", default="all", help="all or comma-separated integer seeds")
     parser.add_argument("--dry-run", action="store_true", help="create bundle without touching Kubernetes")
-    parser.add_argument("--exploratory-trial", action="store_true",
-                        help="run the seed104 Threshold gradual-ramp gateway observation at unqualified C=4, excluded from matched comparison")
-    parser.add_argument("--exploratory-campaign-cell", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--evaluation-trial", action="store_true",
+                        help="run the seed104 Threshold gradual-ramp gateway observation at configured C=4, excluded from matched comparison")
+    parser.add_argument("--evaluation-campaign-cell", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
-        "--allow-provisional-static-amendment",
+        "--allow-configured-static-amendment",
         action="store_true",
-        help="explicitly allow execution of a static-matched manifest backed by a provisional amended selection",
+        help="explicitly allow execution of a static-matched manifest backed by a configured amended selection",
     )
     parser.add_argument(
-        "--allow-provisional-lstm-amendment",
+        "--allow-configured-lstm-amendment",
         action="store_true",
-        help="explicitly allow execution of an lstm-matched manifest backed by a provisional amended selection",
+        help="explicitly allow execution of an lstm-matched manifest backed by a configured amended selection",
     )
     parser.add_argument(
         "--matched-baseline-manifest",
@@ -2287,8 +2287,8 @@ def main() -> int:
         help="require matching HPA and KEDA evidence for a Headlight-v1 or Threshold gateway evaluation",
     )
     args = parser.parse_args()
-    if args.exploratory_campaign_cell and not args.exploratory_trial:
-        parser.error("--exploratory-campaign-cell requires --exploratory-trial")
+    if args.evaluation_campaign_cell and not args.evaluation_trial:
+        parser.error("--evaluation-campaign-cell requires --evaluation-trial")
 
     manifest = resolve_run(Path(args.run))
     apply_protocol_metadata(manifest)
@@ -2306,8 +2306,8 @@ def main() -> int:
         configured_protocol = (REPO_ROOT / run_spec["static_amendment_protocol"]).resolve()
         if configured_protocol != Path(amendment["amendment_config_path"]).resolve():
             raise ValueError("run manifest amendment protocol does not match its selection artifact")
-        if not args.dry_run and not args.allow_provisional_static_amendment:
-            parser.error("this run uses a provisional static amendment; pass --allow-provisional-static-amendment to execute it")
+        if not args.dry_run and not args.allow_configured_static_amendment:
+            parser.error("this run uses a configured static amendment; pass --allow-configured-static-amendment to execute it")
     if lstm_amendment_dir_value:
         if manifest["spec"]["controller"]["controller"] != "lstm-matched":
             raise ValueError("lstm_amendment_dir is valid only for lstm-matched")
@@ -2317,12 +2317,12 @@ def main() -> int:
         configured_protocol = (REPO_ROOT / run_spec["lstm_amendment_protocol"]).resolve()
         if configured_protocol != Path(amendment["amendment_config_path"]).resolve():
             raise ValueError("run manifest amendment protocol does not match its LSTM selection artifact")
-        if not args.dry_run and not args.allow_provisional_lstm_amendment:
-            parser.error("this run uses a provisional LSTM amendment; pass --allow-provisional-lstm-amendment to execute it")
-    if args.allow_provisional_static_amendment and not amendment_dir_value:
-        parser.error("--allow-provisional-static-amendment requires a static amendment run manifest")
-    if args.allow_provisional_lstm_amendment and not lstm_amendment_dir_value:
-        parser.error("--allow-provisional-lstm-amendment requires an LSTM amendment run manifest")
+        if not args.dry_run and not args.allow_configured_lstm_amendment:
+            parser.error("this run uses a configured LSTM amendment; pass --allow-configured-lstm-amendment to execute it")
+    if args.allow_configured_static_amendment and not amendment_dir_value:
+        parser.error("--allow-configured-static-amendment requires a static amendment run manifest")
+    if args.allow_configured_lstm_amendment and not lstm_amendment_dir_value:
+        parser.error("--allow-configured-lstm-amendment requires an LSTM amendment run manifest")
     if amendment_dir_value or lstm_amendment_dir_value:
         configured_freeze = os.environ.get("HEADLIGHT_MATCHED_FREEZE_DIR")
         if configured_freeze and Path(configured_freeze).resolve() != amendment_dir:
@@ -2334,10 +2334,10 @@ def main() -> int:
     output_dir_value = os.environ.get("HEADLIGHT_EXPERIMENT_OUTPUT_DIR", manifest["spec"]["run"]["output_dir"])
     output_dir_path = Path(output_dir_value)
     output_dir = output_dir_path if output_dir_path.is_absolute() else REPO_ROOT / output_dir_path
-    if args.exploratory_trial:
-        configure_exploratory_trial(
+    if args.evaluation_trial:
+        configure_evaluation_trial(
             manifest, seeds, output_dir, args.matched_baseline_manifest,
-            campaign_cell=args.exploratory_campaign_cell,
+            campaign_cell=args.evaluation_campaign_cell,
         )
         apply_protocol_metadata(manifest)
     if args.matched_baseline_manifest is not None:

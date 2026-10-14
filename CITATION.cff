@@ -8,7 +8,7 @@ abstract: "Experimental orchestration stack for predictive autoscaling and avail
 authors:
   - family-names: "Stefanov"
     given-names: "Aleksandar"
-version: "unreleased"
+version: "2.0.0"
 date-released: null
 keywords:
   - Kubernetes
