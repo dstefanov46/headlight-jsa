@@ -3,13 +3,14 @@ message: "If you use Headlight, please cite this repository."
 title: "Headlight: Predictive multi-cluster autoscaling and controlled replica propagation"
 type: software
 license: Apache-2.0
-repository-code: "https://github.com/dstefanov46/headlight"
+repository-code: "https://github.com/dstefanov46/headlight-softwarex"
 abstract: "Experimental orchestration stack for predictive autoscaling and availability-aware replica placement with Karmada."
 authors:
   - family-names: "Stefanov"
-    given-names: "Aleksandar"
+    given-names: "Dimitar"
+  - family-names: "Branko Jurič"
+    given-names: "Matjaž"
 version: "2.0.0"
-date-released: null
 keywords:
   - Kubernetes
   - Karmada

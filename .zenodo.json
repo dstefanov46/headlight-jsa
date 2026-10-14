@@ -1,11 +1,14 @@
 {
   "title": "Headlight: Predictive multi-cluster autoscaling and controlled replica propagation",
   "upload_type": "software",
-  "description": "SoftwareX validation snapshot for Headlight. Release metadata is prepared but no Zenodo record is created by this repository.",
+  "description": "SoftwareX validation snapshot for Headlight.",
   "license": "Apache-2.0",
   "creators": [
     {
-      "name": "Stefanov, Aleksandar"
+      "name": "Stefanov, Dimitar"
+    },
+    {
+      "name": "Branko Jurič, Matjaž"
     }
   ],
   "keywords": [
