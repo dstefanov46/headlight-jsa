@@ -1,4 +1,4 @@
-# HeadLight-v2 policy
+# Headlight policy
 
 Dry-run validation can exercise candidate enumeration, objective, and safety
 logic; measured policy outcomes require completed evaluation runs under the
@@ -91,7 +91,7 @@ timestamps. It never invents lifecycle timestamps.
 
 ## Reported evaluation policy
 
-The manuscript's frozen objective is `0.25 * resource + violation_risk +
+The frozen evaluation objective is `0.25 * resource + violation_risk +
 0.10 * churn + 0.50 * failure_probability`. Development seeds 711–713 were used
 for objective selection. Model weights and policy inputs were frozen before
 evaluation seeds 101–105.

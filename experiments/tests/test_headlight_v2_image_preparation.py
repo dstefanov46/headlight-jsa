@@ -17,13 +17,14 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCE = Path("results/headlight-v2-live/emergency-disabled-gradual-ramp-c4-seed-101-20261004/provenance")
-ASSET = Path("experiments/assets/headlight-v2/source-1c1d8ea3fe6d.tar.gz")
+ASSET_DIR = Path("experiments/assets/headlight-v2")
+CAPSULE = ASSET_DIR / "source-capsule.json"
+ASSET = ASSET_DIR / "source-1c1d8ea3fe6d.tar.gz"
 
 
 class FrozenV2ImageTests(unittest.TestCase):
     def test_offline_verification_accepts_frozen_source_without_reverting_checkout(self):
-        source = json.loads((ROOT / REFERENCE / "source-provenance.json").read_text())
+        source = json.loads((ROOT / CAPSULE).read_text())
         before = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                   for name in source["file_sha256"]}
         with tempfile.TemporaryDirectory() as directory:
@@ -61,7 +62,7 @@ class FrozenV2ImageTests(unittest.TestCase):
 
     def test_source_capsule_rejects_changed_missing_extra_and_unsafe_entries(self):
         module = self.source_module()
-        original = json.loads((ROOT / REFERENCE / "source-provenance.json").read_text())
+        original = json.loads((ROOT / CAPSULE).read_text())
         files, _, _ = module.verify_assets(ROOT)
         first = next(iter(files))
         variants = (
@@ -86,9 +87,9 @@ class FrozenV2ImageTests(unittest.TestCase):
         module = self.source_module()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for path in (REFERENCE, Path("results/headlight-v2-live/bundle-full-seed-601"),
+            for path in (ASSET_DIR, Path("results/headlight-v2-live/bundle-full-seed-601"),
                          Path("experiments/configs/live-v2"), Path("experiments/configs/models"),
-                         ASSET.parent):
+                         ):
                 shutil.copytree(ROOT / path, root / path)
             checkpoint = root / "results/headlight-v2-live/bundle-full-seed-601/checkpoint.pt"
             checkpoint.write_bytes(b"wrong weights")
@@ -113,12 +114,12 @@ args = sys.argv[1:]
 if args[0] == 'build':
     context = Path(args[-1])
     assert context != Path(os.environ['REAL_ROOT']) / 'ai-module'
-    source = json.loads((Path(os.environ['REAL_ROOT']) / os.environ['REFERENCE'] / 'source-provenance.json').read_text())
+    source = json.loads((Path(os.environ['REAL_ROOT']) / os.environ['CAPSULE']).read_text())
     actual = {'ai-module/' + p.relative_to(context).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
               for p in context.rglob('*') if p.is_file()}
     assert actual == source['file_sha256'], actual
 elif args[:2] == ['image', 'inspect']:
-    environment = json.loads((Path(os.environ['REAL_ROOT']) / os.environ['REFERENCE'] / 'execution-env.json').read_text())
+    environment = json.loads((Path(os.environ['REAL_ROOT']) / os.environ['ASSET_DIR'] / 'execution-environment.json').read_text())
     print(json.dumps([{'Id': 'sha256:new-build', 'RepoDigests': [],
                       'RootFS': {'Layers': ['sha256:new-layer']},
                       'Config': {'Labels': {'org.opencontainers.image.revision': environment['HEADLIGHT_CODE_REVISION']}}}]))
@@ -131,14 +132,14 @@ else:
             kind.chmod(0o755)
             artifact_dir = root / "build-evidence"
             environment = {**os.environ, "PATH": str(binary) + ":" + os.environ["PATH"],
-                           "REAL_ROOT": str(ROOT), "REFERENCE": str(REFERENCE),
+                           "REAL_ROOT": str(ROOT), "CAPSULE": str(CAPSULE),
+                           "ASSET_DIR": str(ASSET_DIR),
                            "HEADLIGHT_V2_IMAGE_ARTIFACT_DIR": str(artifact_dir)}
             result = subprocess.run(["bash", str(ROOT / "experiments/scripts/verify_and_build_headlight_v2_image.sh")],
                                     env=environment, capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr)
             evidence = json.loads((artifact_dir / "image-build-provenance.json").read_text())
             self.assertEqual(evidence["image_id"], "sha256:new-build")
-            self.assertFalse(evidence["historical_image_identity_verified"])
             self.assertFalse(evidence["environment_equivalence_established"])
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded, reproducible HeadLight-v2 synthetic model smoke.
+"""Bounded, reproducible Headlight synthetic model smoke.
 
 This development-only driver writes bundles to temporary directories, prints a
 single JSON result to stdout, and never consumes research evaluation data.

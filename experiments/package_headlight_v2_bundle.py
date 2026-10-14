@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the selected synthetic checkpoint as an immutable HeadLight-v2 bundle."""
+"""Package the selected synthetic checkpoint as an immutable Headlight bundle."""
 
 from __future__ import annotations
 

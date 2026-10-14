@@ -40,7 +40,7 @@ class HeadlightV2ExtensionTests(unittest.TestCase):
 
     def test_selected_extension_config_rejects_changed_frozen_inputs(self):
         path = campaign.REPO_ROOT / "experiments/configs/headlight-v2-extension/headlight-v2-emergency-disabled-gradual-ramp-seed-104.yaml"
-        self.assertTrue(path.is_file(), "seed-104 HeadLight v2 run config is missing")
+        self.assertTrue(path.is_file(), "seed-104 Headlight run config is missing")
         self.assertEqual(validation.validate_extension_config(path)["spec"]["seed"], 104)
         with tempfile.TemporaryDirectory() as directory:
             changed = Path(directory) / "run.yaml"
@@ -149,7 +149,7 @@ class HeadlightV2ExtensionTests(unittest.TestCase):
                  patch.dict(os.environ, {}, clear=True):
                 args = campaign.parse_args(["--headlight-v2-extension", "--campaign-dir", directory])
                 campaign.configure_campaign(args)
-                with self.assertRaisesRegex(ValueError, "retained HeadLight v2 settings"):
+                with self.assertRaisesRegex(ValueError, "retained Headlight settings"):
                     campaign.extension_plan(False)
                 self.assertEqual(list(Path(directory).iterdir()), [])
 

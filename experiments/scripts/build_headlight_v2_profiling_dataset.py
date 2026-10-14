@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a hash-addressed HeadLight-v2 profiling dataset from JSONL records."""
+"""Build a hash-addressed Headlight profiling dataset from JSONL records."""
 
 from __future__ import annotations
 

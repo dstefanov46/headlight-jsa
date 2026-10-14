@@ -1,12 +1,12 @@
-# SoftwareX evaluation
+# Evaluation
 
-The reported evaluation consists of HeadLight v2, native HPA, KEDA and Threshold
+The evaluation consists of Headlight, native HPA, KEDA and Threshold
 under gradual-ramp, flash-crowd and diurnal load, repeated with seeds 101–105.
 There are 60 selected measured runs and five runs per controller/workload pair.
 Every selected summary records `technical_validity=valid`.
 
 The [evaluation archive](../results/controller-archive/README.md) provides the
-selected run index, artifact hashes and Table 1 aggregates. Run:
+selected run index, artifact hashes and summary aggregates. Run:
 
 ```bash
 python experiments/validate_softwarex_evaluation.py --output results/controller-archive/validation.json
@@ -30,6 +30,6 @@ HeadLight and Threshold use the Actions Handler/CRP path. HPA and KEDA use their
 native controllers. Preserve request traces, telemetry, measurement windows,
 controller actions and model/environment provenance when reproducing a run.
 
-The manuscript assumes comparability across the five seeds and reports descriptive
-results on one shared-host Kind federation. See [scope](softwarex.md).
+The comparison assumes the five seeds are comparable and describes results from
+one shared-host Kind federation. See [scope](evaluation.md).
 The reproduction dry-run checks configuration and planning only.

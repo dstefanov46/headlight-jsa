@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the large deterministic HeadLight-v2 synthetic benchmark."""
+"""Generate the large deterministic Headlight synthetic benchmark."""
 
 from __future__ import annotations
 

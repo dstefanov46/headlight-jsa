@@ -23,7 +23,7 @@ REQUIRED = (
     "docs/architecture.md",
     "docs/reproduction.md",
     "docs/experiments.md",
-    "docs/softwarex.md",
+    "docs/evaluation.md",
     "docs/release.md",
     "docs/components/actions-handler.md",
     "docs/components/controlled-replica-propagation.md",

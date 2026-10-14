@@ -1,4 +1,4 @@
-"""HeadLight-v2 candidate enumeration, scoring, and safe action serialization.
+"""Headlight candidate enumeration, scoring, and safe action serialization.
 
 This module is intentionally separate from :mod:`headlight.policy`, whose
 research-v3 behavior and frozen configuration remain unchanged.
@@ -68,7 +68,7 @@ def policy_v2_registration(controller_id: str) -> PolicyV2ControllerRegistration
     try:
         return POLICY_V2_CONTROLLER_REGISTRATIONS[controller_id]
     except KeyError as exc:
-        raise ValueError(f"unsupported HeadLight-v2 controller {controller_id!r}") from exc
+        raise ValueError(f"unsupported Headlight controller {controller_id!r}") from exc
 
 
 @dataclass(frozen=True)

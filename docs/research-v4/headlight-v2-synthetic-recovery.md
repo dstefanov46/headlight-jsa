@@ -1,7 +1,7 @@
-# HeadLight-v2 synthetic recovery benchmark
+# Headlight synthetic recovery benchmark
 Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
-This benchmark is engineering evidence for recovering and testing HeadLight-v2.
+This benchmark is engineering evidence for recovering and testing Headlight.
 It is not research-v3 or research-v4 evaluation evidence, and its outputs must
 not be copied into paper result tables.
 
@@ -30,7 +30,7 @@ The validated local dataset has hash
 
 ## Training and gates
 
-The trainer uses the production HeadLight-v2 model, normalized multitask loss,
+The trainer uses the production Headlight model, normalized multitask loss,
 endpoint-specific candidate attention, run-level partitions, early stopping,
 candidate-ranking loss, a learned endpoint-success head, and a graph-free
 ablation. Calibration selects checkpoints; holdout is evaluated only after
@@ -61,7 +61,7 @@ heuristic, and fewer than 10% whole-system ceiling events.
 Initialization seed 601 passed all eight gates on 10,400
 holdout windows:
 
-| Metric | HeadLight-v2 | Graph-free |
+| Metric | Headlight | Graph-free |
 | --- | ---: | ---: |
 | Demand q50 normalized MAE | 0.0908 | 0.1031 |
 | Candidate p95 relative MAE | 0.2992 | 0.3136 |
@@ -74,7 +74,7 @@ holdout windows:
 | Policy ceiling-run rate | 0.0013 | 0.0033 |
 
 The threshold heuristic's SLA rate was 0.8030 and it used 4.34 replicas per
-service on average. HeadLight-v2 used 3.93 while remaining safer on the
+service on average. Headlight used 3.93 while remaining safer on the
 synthetic counterfactual labels.
 This is a single-initialization engineering result; run the default seeds
 601–603 before making a robustness claim, and do not treat synthetic success as

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild an idle VM testbed and prepare fresh HeadLight v2 extension evidence."""
+"""Rebuild an idle VM testbed and prepare fresh Headlight extension evidence."""
 from __future__ import annotations
 
 import argparse

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Select HeadLight-v2 policy weights on development-only closed-loop seeds."""
+"""Select Headlight policy weights on development-only closed-loop seeds."""
 
 from __future__ import annotations
 

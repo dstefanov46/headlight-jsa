@@ -1,4 +1,4 @@
-# HeadLight-v2 closed-loop synthetic evaluation
+# Headlight closed-loop synthetic evaluation
 Evidence note: Dry-run validation is not measured evidence; any measured results here apply only to the run and scope explicitly described.
 
 This evaluation is a deterministic, offline engineering test of controller
@@ -31,7 +31,7 @@ leaving 216 measured steps per episode.
 The cases are gradual ramp, flash crowd, diurnal demand, and a constrained
 capacity/delayed-readiness failure. The primary comparison contains:
 
-- HeadLight-v2 using the selected graph checkpoint;
+- Headlight using the selected graph checkpoint;
 - the selected graph-free ablation;
 - an HPA-compatible CPU formula emulation (70% target, 10% tolerance,
   300-second downscale stabilization);
@@ -77,7 +77,7 @@ case/seed pair.
 
 | Controller | Success rate, mean +/- SD | Request SLA rate, mean +/- SD | Request p95, ms, mean +/- SD | Mean pods, mean +/- SD | Action churn, mean +/- SD | Migration proxy, mean +/- SD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| HeadLight-v2 | 0.9819 +/- 0.0322 | 0.1651 +/- 0.1270 | 1891.8 +/- 1254.2 | 99.2 +/- 19.9 | 59.6 +/- 27.7 | 12.1 +/- 8.8 |
+| Headlight | 0.9819 +/- 0.0322 | 0.1651 +/- 0.1270 | 1891.8 +/- 1254.2 | 99.2 +/- 19.9 | 59.6 +/- 27.7 | 12.1 +/- 8.8 |
 | Graph-free | 0.9818 +/- 0.0308 | 0.1684 +/- 0.1328 | 1889.6 +/- 1235.3 | 96.4 +/- 20.4 | 69.9 +/- 31.3 | 14.1 +/- 6.5 |
 | HPA CPU emulation | 0.9854 +/- 0.0158 | 0.3055 +/- 0.1268 | 2901.6 +/- 1299.2 | 78.0 +/- 14.3 | 100.8 +/- 35.1 | 13.0 +/- 11.3 |
 | KEDA request-rate emulation | 0.9566 +/- 0.0252 | 0.6148 +/- 0.1735 | 4522.6 +/- 1384.9 | 65.2 +/- 16.2 | 117.3 +/- 19.0 | 4.3 +/- 8.2 |

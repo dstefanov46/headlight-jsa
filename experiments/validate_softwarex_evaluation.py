@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the 60 selected SoftwareX runs and reproduce Table 1 aggregates."""
+"""Validate the 60 selected evaluation runs and reproduce their aggregates."""
 from __future__ import annotations
 
 import argparse
@@ -88,7 +88,7 @@ def main() -> int:
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
-    print(f"SoftwareX evaluation validated: {result['validated_run_count']} runs, {result['verified_artifact_count']} intact artifacts.")
+    print(f"Evaluation validated: {result['validated_run_count']} runs, {result['verified_artifact_count']} intact artifacts.")
     return 0
 
 

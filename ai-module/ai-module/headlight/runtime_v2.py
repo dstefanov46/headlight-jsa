@@ -1,4 +1,4 @@
-"""Shadow-first live runtime for immutable HeadLight-v2 bundles."""
+"""Shadow-first live runtime for immutable Headlight bundles."""
 
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ class HeadlightV2Runtime:
         if tuple(bundle.model_config["node_order"]) != profile.node_order:
             raise ValueError("runtime service-profile node order differs from the v2 bundle")
         if tuple(profile.cluster_limits) != ("cluster2", "cluster3"):
-            raise ValueError("HeadLight-v2 checkpoint expects cluster2,cluster3 placement order")
+            raise ValueError("Headlight checkpoint expects cluster2,cluster3 placement order")
         if bundle.calibration.get("schema_version") != "headlight.calibration/identity-v1":
             raise ValueError("live v2 runtime supports only the frozen identity calibration contract")
         if bundle.calibration.get("calibrated") is not True:

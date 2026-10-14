@@ -1,4 +1,4 @@
-# HeadLight-v2 observability and profiling dataset contract
+# Headlight observability and profiling dataset contract
 
 Dry-run validation can check record schemas and serialization; it does not
 provide measured controller outcomes. Performance claims require measured
@@ -93,6 +93,6 @@ caller explicitly supplies an output path.
 
 This stage does not wire v2 writing into `ControllerRuntime`, `ForecastPlacementPolicy`,
 or the Threshold controller. That keeps existing decision behavior and action-log
-format stable. A later HeadLight-v2 runtime can opt into this contract only after
+format stable. A later Headlight runtime can opt into this contract only after
 it has the required candidate enumeration, action conditioning, and readiness
 state; it must not retrofit those values into historic v3 logs.

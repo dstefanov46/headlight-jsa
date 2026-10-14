@@ -1,4 +1,4 @@
-"""Losses, diagnostics, and leak guards for deterministic HeadLight-v2 training."""
+"""Losses, diagnostics, and leak guards for deterministic Headlight training."""
 
 from __future__ import annotations
 

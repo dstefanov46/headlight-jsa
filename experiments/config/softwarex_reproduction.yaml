@@ -1,6 +1,6 @@
 schema_version: headlight.softwarex-reproduction/v1
 software_version: 2.0.0
-description: Configuration dry-run and environment checklist for the SoftwareX v0.23 evaluation.
+description: Configuration dry-run and environment checklist for the measured evaluation.
 mode_defaults:
   dry_run: true
   real_execution_requires_cluster: true
@@ -23,7 +23,7 @@ workflow:
   service_profile: ai-module/configs/service_profiles/advanced-ticket.json
   workload_profile: experiments/configs/workloads/gradual-ramp.yaml
   topology_profile: experiments/configs/topologies/multi-cluster-headlight.yaml
-  run_config: experiments/configs/qualification/headlight-v2-emergency-disabled-gradual-ramp-seed-101-20261004.yaml
+  run_config: results/headlight-v2-live/emergency-disabled-gradual-ramp-c4-seed-101-20261004/manifest.yaml
   output_root: results/softwarex-reproduction
   controllers:
     - headlight-v2
@@ -67,7 +67,7 @@ stages:
       - ./experiments/install_prometheus_monitoring.sh
       - ./experiments/install_metrics_server.sh
   deploy-headlight:
-    description: Verify the frozen HeadLight v2 model before deploying it on the prepared testbed.
+    description: Verify the frozen Headlight model before deploying it on the prepared testbed.
     command: python3 experiments/verify_headlight_v2_live_bundle.py
   collect-or-load-data:
     description: Use measured calibration CSV in real mode or labelled sample CSV in dry-run mode.
@@ -76,7 +76,7 @@ stages:
   run-workload:
     description: Execute one gradual-ramp workload profile with fixed seed 101.
   run-controllers:
-    description: Run HeadLight v2, HPA, KEDA and Threshold.
+    description: Run Headlight, HPA, KEDA and Threshold.
   validate-results:
     description: Run artifact and CRP validators; fail on missing or invalid measured evidence.
   generate-compact-output:

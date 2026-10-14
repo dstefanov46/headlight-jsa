@@ -1,6 +1,6 @@
 # Experiments
 
-The SoftwareX evaluation includes HeadLight v2, HPA, KEDA and Threshold across
+The evaluation includes Headlight, HPA, KEDA and Threshold across
 gradual-ramp, flash-crowd and diurnal workloads and seeds 101–105.
 
 See [evaluation documentation](../docs/experiments.md) and the

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate hashes and one-seed invariants for HeadLight-v2 live configs."""
+"""Validate hashes and one-seed invariants for Headlight live configs."""
 
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def main() -> int:
 
     configs = sorted(CONFIG_ROOT.glob("headlight-v2-*-seed-101.yaml"))
     if len(configs) != 3:
-        raise ValueError("exactly three HeadLight-v2 live run configs are required")
+        raise ValueError("exactly three Headlight live run configs are required")
     for path in configs:
         spec = yaml.safe_load(path.read_text(encoding="utf-8"))["spec"]
         workload_name = path.name.removeprefix("headlight-v2-").removesuffix("-seed-101.yaml")

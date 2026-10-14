@@ -1,4 +1,4 @@
-"""Deterministic closed-loop engineering benchmark for HeadLight-v2.
+"""Deterministic closed-loop engineering benchmark for Headlight.
 
 This module emulates workload, readiness, capacity, and telemetry dynamics. It
 does not emulate Kubernetes, Karmada, HPA, or KEDA internals and its results are
@@ -80,7 +80,7 @@ class ClosedLoopConfig:
         if min(self.constrained_cluster_capacity) < len(NODE_ORDER):
             raise ValueError("constrained cluster capacity cannot fit minimum placements")
         if self.candidates_per_step != 8:
-            raise ValueError("the trained HeadLight-v2 checkpoint requires eight candidates")
+            raise ValueError("the trained Headlight checkpoint requires eight candidates")
 
 
 @dataclass(frozen=True)

@@ -1,15 +1,15 @@
 {
   "schema_version": "headlight.controller-archive/v1",
   "software_version": "2.0.0",
-  "scope": "The 60 valid measured runs reported in Headlight_SoftwareX_v0.23.",
+  "scope": "The 60 valid measured runs in the evaluation.",
   "expected_cell_count": 60,
   "archived_cell_count": 60,
   "metric_implementation": "experiments/lib/metrics.py",
   "cohorts": {
-    "headlight_v2_followup": "Selected headlight v2 followup measurements included in the SoftwareX evaluation.",
-    "historical_seed101_103": "Selected historical seed101 103 measurements included in the SoftwareX evaluation.",
-    "hpa_keda_followup": "Selected hpa keda followup measurements included in the SoftwareX evaluation.",
-    "threshold_evaluation": "Selected threshold evaluation measurements included in the SoftwareX evaluation."
+    "headlight_v2_followup": "Selected Headlight follow-up measurements in the evaluation.",
+    "historical_seed101_103": "Selected seed 101–103 measurements in the evaluation.",
+    "hpa_keda_followup": "Selected HPA and KEDA follow-up measurements in the evaluation.",
+    "threshold_evaluation": "Selected Threshold measurements in the evaluation."
   },
   "missing_cells": [],
   "provenance_artifacts": [
@@ -20,8 +20,8 @@
     },
     {
       "path": "results/headlight-v2-live/seed101-103-aggregate-20261005/report.md",
-      "sha256": "f94fc88dc628242e143c07e6b5f8ea9433d2a3d1729340a0a115f3f4c888d149",
-      "size_bytes": 2774,
+      "sha256": "088da285e1087adf7f6ea0b60f7aa1380252794a3e15729f623c09ae2351003e",
+      "size_bytes": 2768,
       "source_sha256": "a861745f869e9da322b19ce8cc0fb26d3d2106ad41b0f3dba0c993ab3851a50e"
     },
     {

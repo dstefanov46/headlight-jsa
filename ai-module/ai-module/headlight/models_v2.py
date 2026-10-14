@@ -1,4 +1,4 @@
-"""HeadLight-v2 causal temporal, directional graph, and candidate models."""
+"""Headlight causal temporal, directional graph, and candidate models."""
 
 from __future__ import annotations
 
@@ -54,64 +54,64 @@ def validate_v2_model_config(config: dict[str, Any]) -> None:
     }
     missing = sorted(required - set(config))
     if missing:
-        raise ValueError(f"HeadLight-v2 model config is missing fields: {', '.join(missing)}")
+        raise ValueError(f"Headlight model config is missing fields: {', '.join(missing)}")
     if config["schema_version"] != HEADLIGHT_V2_MODEL_SCHEMA_VERSION:
-        raise ValueError("unsupported HeadLight-v2 model config schema")
+        raise ValueError("unsupported Headlight model config schema")
     model_type = str(config["model_type"])
     if model_type not in HEADLIGHT_V2_MODEL_TYPES:
-        raise ValueError(f"unsupported HeadLight-v2 model type {model_type!r}")
+        raise ValueError(f"unsupported Headlight model type {model_type!r}")
     num_nodes = int(config["num_nodes"])
     if num_nodes <= 0:
-        raise ValueError("HeadLight-v2 num_nodes must be positive")
+        raise ValueError("Headlight num_nodes must be positive")
     node_order = tuple(str(name) for name in config["node_order"])
     if len(node_order) != num_nodes or len(node_order) != len(set(node_order)):
-        raise ValueError("HeadLight-v2 node_order must contain one unique name per node")
+        raise ValueError("Headlight node_order must contain one unique name per node")
     node_features = tuple(str(name) for name in config["node_feature_names"])
     missing_node = sorted(set(REQUIRED_NODE_FEATURES) - set(node_features))
     if missing_node:
-        raise ValueError(f"HeadLight-v2 node features are missing: {', '.join(missing_node)}")
+        raise ValueError(f"Headlight node features are missing: {', '.join(missing_node)}")
     if len(node_features) != len(set(node_features)):
-        raise ValueError("HeadLight-v2 node feature names must be unique")
+        raise ValueError("Headlight node feature names must be unique")
     edge_features = tuple(str(name) for name in config["edge_feature_names"])
     missing_edge = sorted(set(REQUIRED_EDGE_FEATURES) - set(edge_features))
     if missing_edge:
-        raise ValueError(f"HeadLight-v2 edge features are missing: {', '.join(missing_edge)}")
+        raise ValueError(f"Headlight edge features are missing: {', '.join(missing_edge)}")
     if len(edge_features) != len(set(edge_features)):
-        raise ValueError("HeadLight-v2 edge feature names must be unique")
+        raise ValueError("Headlight edge feature names must be unique")
     service_type_ids = tuple(int(value) for value in config["service_type_ids"])
     num_service_types = int(config["num_service_types"])
     if len(service_type_ids) != num_nodes:
-        raise ValueError("HeadLight-v2 service_type_ids must contain one value per node")
+        raise ValueError("Headlight service_type_ids must contain one value per node")
     if num_service_types <= 0 or any(value < 0 or value >= num_service_types for value in service_type_ids):
-        raise ValueError("HeadLight-v2 service type IDs are outside the configured vocabulary")
+        raise ValueError("Headlight service type IDs are outside the configured vocabulary")
     horizons = tuple(int(value) for value in config["horizons_seconds"])
     if not horizons or tuple(sorted(set(horizons))) != horizons or any(value <= 0 for value in horizons):
-        raise ValueError("HeadLight-v2 horizons_seconds must be unique, positive, and sorted")
+        raise ValueError("Headlight horizons_seconds must be unique, positive, and sorted")
     endpoint_names = tuple(str(value) for value in config["endpoint_names"])
     if not endpoint_names or len(endpoint_names) != len(set(endpoint_names)) or any(
         not value.strip() for value in endpoint_names
     ):
-        raise ValueError("HeadLight-v2 endpoint_names must be non-empty and unique")
+        raise ValueError("Headlight endpoint_names must be non-empty and unique")
     if int(config["sampling_interval_seconds"]) <= 0:
-        raise ValueError("HeadLight-v2 sampling interval must be positive")
+        raise ValueError("Headlight sampling interval must be positive")
     if int(config["hidden_width"]) <= 0:
-        raise ValueError("HeadLight-v2 hidden_width must be positive")
+        raise ValueError("Headlight hidden_width must be positive")
     dilations = tuple(int(value) for value in config["tcn_dilations"])
     if not dilations or any(value <= 0 for value in dilations):
-        raise ValueError("HeadLight-v2 TCN dilations must be positive")
+        raise ValueError("Headlight TCN dilations must be positive")
     if int(config["tcn_kernel_size"]) < 2:
-        raise ValueError("HeadLight-v2 TCN kernel size must be at least two")
+        raise ValueError("Headlight TCN kernel size must be at least two")
     if int(config["graph_blocks"]) <= 0:
-        raise ValueError("HeadLight-v2 must contain at least one directional graph block")
+        raise ValueError("Headlight must contain at least one directional graph block")
     for name in ("service_embedding_dim", "service_type_embedding_dim", "position_encoding_dim"):
         if int(config[name]) <= 0:
-            raise ValueError(f"HeadLight-v2 {name} must be positive")
+            raise ValueError(f"Headlight {name} must be positive")
     short_window = int(config["short_slope_window"])
     long_window = int(config["long_slope_window"])
     if short_window < 2 or long_window <= short_window:
-        raise ValueError("HeadLight-v2 slope windows must satisfy 2 <= short < long")
+        raise ValueError("Headlight slope windows must satisfy 2 <= short < long")
     if int(config["num_clusters"]) <= 0 or int(config["readiness_feature_size"]) <= 0:
-        raise ValueError("HeadLight-v2 cluster and readiness dimensions must be positive")
+        raise ValueError("Headlight cluster and readiness dimensions must be positive")
     readiness_names = tuple(str(value) for value in config["readiness_feature_names"])
     if (
         len(readiness_names) != int(config["readiness_feature_size"])
@@ -120,13 +120,13 @@ def validate_v2_model_config(config: dict[str, Any]) -> None:
         or readiness_names[0] != "ready_fraction"
     ):
         raise ValueError(
-            "HeadLight-v2 readiness features must be unique, match readiness_feature_size, "
+            "Headlight readiness features must be unique, match readiness_feature_size, "
             "and begin with ready_fraction"
         )
     if not 0.0 <= float(config["residual_bound"]) <= 0.3:
-        raise ValueError("HeadLight-v2 residual_bound must be between zero and 0.3")
+        raise ValueError("Headlight residual_bound must be between zero and 0.3")
     if not 0.0 <= float(config["dropout"]) < 1.0:
-        raise ValueError("HeadLight-v2 dropout must be in [0, 1)")
+        raise ValueError("Headlight dropout must be in [0, 1)")
     if model_type == "headlight-v2-no-action":
         calibration = config.get("capacity_risk_calibration")
         if not isinstance(calibration, dict):
@@ -421,7 +421,7 @@ class HeadlightV2Model(nn.Module):
         self.demand_output_scale_rps = float(config.get("demand_output_scale_rps", 1.0))
         self.latency_output_scale_ms = float(config.get("latency_output_scale_ms", 1.0))
         if self.demand_output_scale_rps <= 0 or self.latency_output_scale_ms <= 0:
-            raise ValueError("HeadLight-v2 output scales must be positive")
+            raise ValueError("Headlight output scales must be positive")
         self.request_index = self.node_feature_names.index("request_rate")
 
         residual_mask = residual_edge_mask(
@@ -714,7 +714,7 @@ class HeadlightV2Model(nn.Module):
         if tuple(edge_features.shape) != expected_edge:
             raise ValueError(f"edge_features must have shape {expected_edge}")
         if not torch.all(torch.isfinite(node_features)) or not torch.all(torch.isfinite(edge_features)):
-            raise ValueError("HeadLight-v2 inputs must be finite with explicit missing/stale masks")
+            raise ValueError("Headlight inputs must be finite with explicit missing/stale masks")
         candidate_values = (candidate_replicas, candidate_placement, readiness)
         if any(value is not None for value in candidate_values) and not all(
             value is not None for value in candidate_values

@@ -10,8 +10,8 @@ python experiments/validate_softwarex_evaluation.py --output results/controller-
 
 It verifies the exact 60-run matrix, each indexed artifact's SHA-256 and size,
 selected summary status and identity, and metric values. Successful output has
-`validation_status=validated`. Its twelve aggregates reproduce the Table 1 means
-and sample standard deviations. The [archive](../results/controller-archive/README.md)
+`validation_status=validated`. Its twelve aggregates report the means and sample
+standard deviations. The [archive](../results/controller-archive/README.md)
 provides the complete run index.
 
 ## Configuration dry-run
@@ -32,7 +32,7 @@ orchestration without starting Kubernetes workloads or producing measurements.
 Prepare the Kind/Karmada federation with Istio, Prometheus and Metrics Server.
 Use the environment checklist in `experiments/config/softwarex_reproduction.yaml`,
 the frozen HeadLight bundle and policy, Train Ticket advanced-ticket, the shared
-gateway and recorded workload profiles. Run HeadLight v2, HPA, KEDA and Threshold
+gateway and recorded workload profiles. Run Headlight, HPA, KEDA and Threshold
 for each workload and seed 101–105, retaining resolved configuration, images,
 environment, request/telemetry traces, actions and measurement windows.
 
@@ -43,7 +43,7 @@ New measured runs require their own artifact validation and provenance.
 The configuration dry-run is a staged demonstration, rather than a launcher for
 the entire measured matrix. The release matrix is specified independently in
 `experiments/config/softwarex_evaluation.json`. For prepared Linux testbeds,
-the retained HeadLight v2 helpers verify the frozen image inputs and prepare
+the Headlight image helpers verify the frozen image inputs and prepare
 and launch the seed-104/105 cells:
 
 ```bash
@@ -54,5 +54,5 @@ bash experiments/scripts/run_headlight_v2_seed104_105.sh results/new-v2-campaign
 
 Run preparation only on the intended idle testbed. For other controller/seed
 cells, use the selected index's recorded manifest, environment and image inputs,
-and a fresh output directory. Preserve the manuscript's emergency-disabled
-policy and measurement timings.
+and a fresh output directory. Preserve the emergency-disabled policy and
+measurement timings recorded in the selected manifests.

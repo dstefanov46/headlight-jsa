@@ -1,15 +1,13 @@
-# Frozen HeadLight v2 image inputs
+# Frozen Headlight image inputs
 
-`source-1c1d8ea3fe6d.tar.gz` contains exactly the 66 files hashed in the
-retained seed-101 source provenance. It is a Docker build context capsule,
-not a container image. Its checksum and recovery method are recorded in
-`source-capsule.json`.
+`source-1c1d8ea3fe6d.tar.gz` contains 66 hashed source files. It is a Docker
+build context capsule, not a container image. Its checksum and file hashes are
+recorded in `source-capsule.json`.
 
-Six files were recovered from the provenance's base Git commit; the other
-60 were taken from individually verified checkout bytes, including the
-historical dirty v2 changes. The helper checks every file against the
-retained provenance before staging an isolated build context. It never
-reverts files in the current checkout or copies untracked working files.
+Six files were recovered from the recorded Git commit. The other 60 are
+verified against the per-file hashes in `source-capsule.json`. The helper checks
+every file before staging an isolated build context. It does not modify the
+current checkout or copy untracked working files.
 
 The original Dockerfile is preserved, including its pinned Python packages.
 Its base-image tag and apt dependencies were not historically digest locked.

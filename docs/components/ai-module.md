@@ -1,7 +1,7 @@
 # AI Module
 
 The AI Module collects Prometheus, Istio and cAdvisor observations, assembles
-causal service and edge windows, loads a frozen HeadLight v2 bundle and proposes
+causal service and edge windows, loads a frozen Headlight bundle and proposes
 bounded replica and placement actions.
 
 The evaluated input dimensions are `B × 24 × 18 × 19` for node state and

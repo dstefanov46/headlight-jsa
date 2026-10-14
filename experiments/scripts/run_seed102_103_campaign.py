@@ -265,7 +265,7 @@ def validate_environment() -> None:
     if not BASELINE_EXTENSION:
         evidence = Path(os.environ.get("HEADLIGHT_V2_SHADOW_EVIDENCE", str(CANARY_EVIDENCE)))
         if not evidence.is_file() or evidence.stat().st_size == 0:
-            raise RuntimeError(f"missing matching HeadLight v2 shadow evidence: {evidence}")
+            raise RuntimeError(f"missing matching Headlight shadow evidence: {evidence}")
         os.environ["HEADLIGHT_V2_SHADOW_EVIDENCE"] = str(evidence)
     kubeconfig = os.environ.get("HEADLIGHT_KUBECONFIG") or os.environ.get("KUBECONFIG")
     if not kubeconfig:
@@ -991,7 +991,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     modes.add_argument("--baseline-extension", action="store_true",
                         help="run only HPA/KEDA, seeds 104/105, against the retained C=4 protocol")
     modes.add_argument("--headlight-v2-extension", action="store_true",
-                       help="run only HeadLight v2, seeds 104/105, for all three C=4 workloads")
+                       help="run only Headlight, seeds 104/105, for all three C=4 workloads")
     parser.add_argument("--campaign-dir", type=Path,
                         help="fresh repository results directory; required for an extension")
     parser.add_argument("--dry-run", action="store_true",
@@ -1032,8 +1032,7 @@ def headlight_v2_extension_plan(dry_run: bool) -> dict[str, Any]:
     from experiments.lib.baseline_extension import baseline_environment
     from experiments.validate_headlight_v2_live_configs import validate_extension_config
 
-    reference = REPO_ROOT / ("results/headlight-v2-live/"
-        "emergency-disabled-gradual-ramp-c4-seed-101-20261004/provenance/execution-env.json")
+    reference = REPO_ROOT / "experiments/assets/headlight-v2/execution-environment.json"
     retained = json.loads(reference.read_text())
     configured = baseline_environment(CAMPAIGN_STATE_DIR)
     pinned = {key: value for key, value in retained.items()
@@ -1041,7 +1040,7 @@ def headlight_v2_extension_plan(dry_run: bool) -> dict[str, Any]:
     if not dry_run:
         for key, value in pinned.items():
             if os.environ.get(key) != value:
-                raise ValueError(f"{key} differs from retained HeadLight v2 settings; regenerate campaign-env.sh")
+                raise ValueError(f"{key} differs from retained Headlight settings; regenerate campaign-env.sh")
     configured.update(pinned)
     configured.update({
         "HEADLIGHT_V2_BUNDLE_DIR": str(REPO_ROOT / "results/headlight-v2-live/bundle-full-seed-601"),
@@ -1126,7 +1125,7 @@ def dry_run_extension(plan: dict[str, Any]) -> int:
         actual = sha256(output / f"seed-{cell['seed']}" / "raw/load_profile.csv")
         if actual != cell["expected_trace_sha256"]:
             raise RuntimeError(f"dry-run trace mismatch: {cell}")
-    print(f"DRY_RUN_COMPLETE {len(plan['cells'])} {'HeadLight v2' if HEADLIGHT_V2_EXTENSION else 'HPA/KEDA'} "
+    print(f"DRY_RUN_COMPLETE {len(plan['cells'])} {'Headlight' if HEADLIGHT_V2_EXTENSION else 'HPA/KEDA'} "
           "bundles; no live experiment started", flush=True)
     return 0
 

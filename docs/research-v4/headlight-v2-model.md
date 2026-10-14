@@ -1,6 +1,6 @@
-# HeadLight v2 model
+# Headlight model
 
-The model reported in `Headlight_SoftwareX_v0.23` uses nineteen node features,
+The Headlight model uses nineteen node features,
 seven directional edge features, eighteen Train Ticket services and two workload
 clusters. Its lookback is 24 observations sampled every 15 s, and demand horizons
 are 30, 60 and 180 s.
@@ -29,5 +29,5 @@ ordering and calibration contract before inference.
 Model code is in `ai-module/ai-module/headlight/models_v2.py`, synthetic data
 generation in `synthetic_v2.py`, and losses/metrics in `training_v2.py`.
 The [synthetic benchmark](headlight-v2-synthetic-recovery.md) describes the
-training checks. The SoftwareX [measured evaluation](../experiments.md) is
+training checks. The [measured evaluation](../experiments.md) is
 separate from model wiring and dry-run checks.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aggregate the three-seed HeadLight v2, HPA, and KEDA qualification summaries."""
+"""Aggregate the three-seed Headlight, HPA, and KEDA qualification summaries."""
 
 from __future__ import annotations
 
@@ -333,7 +333,7 @@ def write_markdown(
         "",
         "All 27 source summaries are marked `valid` and `measured`; load trace SHA-256 values match across the three controllers within every seed/workload pair. The seed 102/103 campaign status is complete (18/18 cells).",
         "",
-        "**Comparability note:** the seed 101 HPA/KEDA gradual-ramp summaries are from September 27, 2026. The seed 101 HeadLight v2 gradual-ramp summary is from October 4, and all seed 102/103 summaries are from October 5. The CSV therefore includes a separate n=2 sensitivity mean/SD/SE for the recent seed 102/103 HPA/KEDA gradual-ramp pair. Other seed 101 cells are from October 4.",
+        "**Comparability note:** the seed 101 HPA/KEDA gradual-ramp summaries are from September 27, 2026. The seed 101 Headlight gradual-ramp summary is from October 4, and all seed 102/103 summaries are from October 5. The CSV therefore includes a separate n=2 sensitivity mean/SD/SE for the recent seed 102/103 HPA/KEDA gradual-ramp pair. Other seed 101 cells are from October 4.",
         "",
         "The run metadata marks the seed 101 HeadLight gateway runs as evaluation and says prior comparator traces are not directly comparable. Load traces match byte-for-byte; treat cross-controller interpretation as descriptive and retain that provenance caveat.",
         "",
@@ -343,7 +343,7 @@ def write_markdown(
         "",
         "## p95 latency (mean ± SE, ms)",
         "",
-        "| Workload | HeadLight v2 | HPA | KEDA |",
+        "| Workload | Headlight | HPA | KEDA |",
         "|---|---:|---:|---:|",
     ]
     for workload in WORKLOADS:
@@ -367,7 +367,7 @@ def write_markdown(
         "",
         "All 27 source summaries are valid and measured. For each seed/workload pair, the three controller runs have matching load trace hashes.",
         "",
-        "**Comparability note:** the seed 101 HPA and KEDA gradual-ramp results are from September 27, 2026. The seed 101 HeadLight v2 gradual-ramp result is from October 4; seed 102/103 results are from October 5. The older comparator values are included and flagged in the CSV, which also reports n=2 sensitivity statistics for seeds 102/103. Seed 101 HeadLight gateway metadata marks those runs evaluation and says prior comparator traces are not directly comparable; treat cross-controller comparisons as descriptive.",
+        "**Comparability note:** the seed 101 HPA and KEDA gradual-ramp results are from September 27, 2026. The seed 101 Headlight gradual-ramp result is from October 4; seed 102/103 results are from October 5. The older comparator values are included and flagged in the CSV, which also reports n=2 sensitivity statistics for seeds 102/103. Seed 101 HeadLight gateway metadata marks those runs evaluation and says prior comparator traces are not directly comparable; treat cross-controller comparisons as descriptive.",
         "",
         "The original violation rate uses the 1000 ms threshold. The `sla_violation_rate_200ms` and `sla_violation_rate_300ms` metrics below are recomputed from each run's raw request events. For all three rates, a violation is a successful request whose recorded response time is strictly greater than the threshold; the denominator is successful requests with a recorded response time during that run's measurement window.",
         "",
@@ -379,7 +379,7 @@ def write_markdown(
             [
                 f"## {workload}",
                 "",
-                "| Metric (unit) | HeadLight v2 | HPA | KEDA |",
+                "| Metric (unit) | Headlight | HPA | KEDA |",
                 "|---|---:|---:|---:|",
             ]
         )

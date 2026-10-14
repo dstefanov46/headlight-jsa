@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the paired HeadLight-v2 closed-loop synthetic controller matrix."""
+"""Run the paired Headlight closed-loop synthetic controller matrix."""
 
 from __future__ import annotations
 
@@ -213,7 +213,7 @@ class NeuralClosedLoopController:
         preview: Preview,
     ) -> ControllerDecision:
         if len(history) < 24:
-            raise ValueError("HeadLight-v2 requires a complete closed-loop lookback")
+            raise ValueError("Headlight requires a complete closed-loop lookback")
         node = np.stack([item.node_features for item in history], axis=0)[None]
         edge = np.stack([item.edge_features for item in history], axis=0)[None]
         if not self.graph_enabled:
@@ -330,9 +330,9 @@ class NeuralClosedLoopController:
             desired,
             placement,
             (
-                f"HeadLight-v2 candidate {selected} with reactive guard"
+                f"Headlight candidate {selected} with reactive guard"
                 if np.any(changed_by_guard)
-                else f"HeadLight-v2 candidate {selected}"
+                else f"Headlight candidate {selected}"
             ),
         )
         diagnostics = {
@@ -574,7 +574,7 @@ def render_report(summary: Mapping[str, Any]) -> str:
         return "n/a" if item is None else f"{float(item):.4f}"
 
     lines = [
-        "# HeadLight-v2 closed-loop synthetic evaluation",
+        "# Headlight closed-loop synthetic evaluation",
         "",
         "> Engineering evidence only. This is an offline deterministic emulator, not",
         "> Kubernetes, Karmada, native HPA, or native KEDA evidence.",

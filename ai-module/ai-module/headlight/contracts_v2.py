@@ -1,4 +1,4 @@
-"""Dependency-light tensor contracts shared by HeadLight-v2 data and models."""
+"""Dependency-light tensor contracts shared by Headlight data and models."""
 
 from __future__ import annotations
 

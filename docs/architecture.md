@@ -2,11 +2,11 @@
 
 ```text
 Locust -> Train Ticket + Istio/cAdvisor -> Prometheus
-       -> HeadLight v2 -> Actions Handler -> CRP -> Karmada -> member clusters
+       -> Headlight -> Actions Handler -> CRP -> Karmada -> member clusters
 ```
 
 The AI Module aligns telemetry, checks the frozen model bundle and feature
-contract, and proposes bounded replica and placement changes. Its HeadLight v2
+contract, and proposes bounded replica and placement changes. Its Headlight
 model uses causal temporal convolutions and directional graph propagation.
 Nineteen node features describe demand, CPU, latency, errors, desired/ready/pending
 replicas, pending age, action recency and missing/stale indicators. Seven edge

@@ -1495,7 +1495,7 @@ def collect_kubernetes_state(manifest: dict[str, Any], seed_dir: Path) -> None:
         running = [pod for pod in pods["items"] if pod.get("status", {}).get("phase") == "Running"
                    and not pod["metadata"].get("deletionTimestamp")]
         if len(running) != 1:
-            raise RuntimeError("exactly one running HeadLight v2 pod is required to archive diagnostics")
+            raise RuntimeError("exactly one running Headlight pod is required to archive diagnostics")
         pod = running[0]
         (seed_dir / "raw" / "controller_pod_provenance.json").write_text(json.dumps(pod, indent=2) + "\n")
         run_cmd(

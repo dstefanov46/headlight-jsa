@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use Headlight, please cite this repository and the associated SoftwareX article once released."
+message: "If you use Headlight, please cite this repository."
 title: "Headlight: Predictive multi-cluster autoscaling and controlled replica propagation"
 type: software
 license: Apache-2.0

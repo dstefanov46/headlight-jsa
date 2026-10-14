@@ -29,7 +29,7 @@ if [[ "${HEADLIGHT_GATEWAY_PROTOCOL_PATH:-}" != "$REPO_ROOT/experiments/configs/
   exit 1
 fi
 if [[ ! -s "$HEADLIGHT_V2_SHADOW_EVIDENCE" ]]; then
-  echo "Missing matching HeadLight v2 shadow canary evidence: $HEADLIGHT_V2_SHADOW_EVIDENCE" >&2
+  echo "Missing matching Headlight shadow canary evidence: $HEADLIGHT_V2_SHADOW_EVIDENCE" >&2
   exit 1
 fi
 
@@ -50,7 +50,7 @@ for output in "${OUTPUTS[@]}"; do
   fi
 done
 
-echo "Running Diurnal: HeadLight v2, HPA, KEDA"
+echo "Running Diurnal: Headlight, HPA, KEDA"
 .venv/bin/python experiments/run_headlight_v2_live.py \
   --run experiments/configs/qualification/headlight-v2-emergency-disabled-diurnal-seed-101-20261004.yaml \
   --output-dir results/headlight-v2-live/qualification-diurnal-c4-seed-101-20261004
@@ -70,7 +70,7 @@ ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2  results/socc26
 ced8b35581298a0e88cdadc9939033d41372591ed75913aaea118fa99c057ce2  results/socc26/keda-diurnal-multi-cluster-headlight/seed-101/raw/load_profile.csv
 EOF
 
-echo "Running Flash-Crowd: HeadLight v2, HPA, KEDA"
+echo "Running Flash-Crowd: Headlight, HPA, KEDA"
 .venv/bin/python experiments/run_headlight_v2_live.py \
   --run experiments/configs/qualification/headlight-v2-emergency-disabled-flash-crowd-seed-101-20261004.yaml \
   --output-dir results/headlight-v2-live/qualification-flash-crowd-c4-seed-101-20261004

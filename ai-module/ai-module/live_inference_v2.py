@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the immutable HeadLight-v2 controller; shadow mode is the safe default."""
+"""Run the immutable Headlight controller; shadow mode is the safe default."""
 
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ def file_sha256(path: str | Path) -> str:
 def load_policy(path: str | Path) -> tuple[PolicyV2Config, str]:
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
     if payload.get("schema_version") != "headlight.closed-loop-policy-freeze/v1":
-        raise ValueError("unsupported HeadLight-v2 frozen policy schema")
+        raise ValueError("unsupported Headlight frozen policy schema")
     if payload.get("status") != "frozen-before-evaluation":
-        raise ValueError("HeadLight-v2 live policy must be frozen before evaluation")
+        raise ValueError("Headlight live policy must be frozen before evaluation")
     weights = payload["weights"]
     return PolicyV2Config(
         policy_id=f"headlight-v2-live:{file_sha256(path)[:16]}",

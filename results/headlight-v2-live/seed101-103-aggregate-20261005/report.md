@@ -4,7 +4,7 @@ For every numeric outcome in the run summaries, this report gives the arithmetic
 
 All 27 source summaries are marked `valid` and `measured`; load trace SHA-256 values match across the three controllers within every seed/workload pair. The seed 102/103 campaign status is complete (18/18 cells).
 
-**Comparability note:** the seed 101 HPA/KEDA gradual-ramp summaries are from September 27, 2026. The seed 101 HeadLight v2 gradual-ramp summary is from October 4, and all seed 102/103 summaries are from October 5. The CSV therefore includes a separate n=2 sensitivity mean/SD/SE for the recent seed 102/103 HPA/KEDA gradual-ramp pair. Other seed 101 cells are from October 4.
+**Comparability note:** the seed 101 HPA/KEDA gradual-ramp summaries are from September 27, 2026. The seed 101 Headlight gradual-ramp summary is from October 4, and all seed 102/103 summaries are from October 5. The CSV therefore includes a separate n=2 sensitivity mean/SD/SE for the recent seed 102/103 HPA/KEDA gradual-ramp pair. Other seed 101 cells are from October 4.
 
 The run metadata marks the seed 101 HeadLight gateway runs as evaluation and says prior comparator traces are not directly comparable. Load traces match byte-for-byte; treat cross-controller interpretation as descriptive and retain that provenance caveat.
 
@@ -14,7 +14,7 @@ Detailed long-format values: `results/headlight-v2-live/seed101-103-aggregate-20
 
 ## p95 latency (mean ± SE, ms)
 
-| Workload | HeadLight v2 | HPA | KEDA |
+| Workload | Headlight | HPA | KEDA |
 |---|---:|---:|---:|
 | gradual-ramp | 164.13 ± 8.65 | 164.16 ± 4.91 | 171.23 ± 5.28 |
 | diurnal | 152.16 ± 1.74 | 161.81 ± 2.88 | 182.15 ± 1.68 |

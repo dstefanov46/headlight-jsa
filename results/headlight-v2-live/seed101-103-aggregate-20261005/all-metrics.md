@@ -4,7 +4,7 @@ Each cell is the arithmetic **mean ± standard error** across seeds 101, 102, an
 
 All 27 source summaries are valid and measured. For each seed/workload pair, the three controller runs have matching load trace hashes.
 
-**Comparability note:** the seed 101 HPA and KEDA gradual-ramp results are from September 27, 2026. The seed 101 HeadLight v2 gradual-ramp result is from October 4; seed 102/103 results are from October 5. The older comparator values are included and flagged in the CSV, which also reports n=2 sensitivity statistics for seeds 102/103. Seed 101 HeadLight gateway metadata marks those runs evaluation and says prior comparator traces are not directly comparable; treat cross-controller comparisons as descriptive.
+**Comparability note:** the seed 101 HPA and KEDA gradual-ramp results are from September 27, 2026. The seed 101 Headlight gradual-ramp result is from October 4; seed 102/103 results are from October 5. The older comparator values are included and flagged in the CSV, which also reports n=2 sensitivity statistics for seeds 102/103. Seed 101 Headlight gateway metadata marks those runs evaluation and says prior comparator traces are not directly comparable; treat cross-controller comparisons as descriptive.
 
 The original violation rate uses the 1000 ms threshold. The `sla_violation_rate_200ms` and `sla_violation_rate_300ms` metrics below are recomputed from each run's raw request events. For all three rates, a violation is a successful request whose recorded response time is strictly greater than the threshold; the denominator is successful requests with a recorded response time during that run's measurement window.
 
@@ -12,7 +12,7 @@ The fixed 1000 ms threshold is protocol configuration rather than an averaged ou
 
 ## gradual-ramp
 
-| Metric (unit) | HeadLight v2 | HPA | KEDA |
+| Metric (unit) | Headlight | HPA | KEDA |
 |---|---:|---:|---:|
 | Total requests (requests) | 6379.33 ± 58.47 | 6401.00 ± 24.34 | 6361.33 ± 4.91 |
 | Successful requests (requests) | 6379.00 ± 58.79 | 6401.00 ± 24.34 | 6361.33 ± 4.91 |
@@ -39,7 +39,7 @@ The fixed 1000 ms threshold is protocol configuration rather than an averaged ou
 
 ## diurnal
 
-| Metric (unit) | HeadLight v2 | HPA | KEDA |
+| Metric (unit) | Headlight | HPA | KEDA |
 |---|---:|---:|---:|
 | Total requests (requests) | 11250.33 ± 20.54 | 11152.00 ± 47.43 | 10968.00 ± 12.86 |
 | Successful requests (requests) | 11250.33 ± 20.54 | 11151.67 ± 47.76 | 10968.00 ± 12.86 |
@@ -66,7 +66,7 @@ The fixed 1000 ms threshold is protocol configuration rather than an averaged ou
 
 ## flash-crowd
 
-| Metric (unit) | HeadLight v2 | HPA | KEDA |
+| Metric (unit) | Headlight | HPA | KEDA |
 |---|---:|---:|---:|
 | Total requests (requests) | 4230.33 ± 11.26 | 4133.33 ± 69.75 | 4122.00 ± 22.03 |
 | Successful requests (requests) | 4230.33 ± 11.26 | 4133.33 ± 69.75 | 4122.00 ± 22.03 |

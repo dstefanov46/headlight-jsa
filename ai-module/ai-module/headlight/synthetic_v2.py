@@ -1,4 +1,4 @@
-"""Deterministic run-level synthetic data for HeadLight-v2 development.
+"""Deterministic run-level synthetic data for Headlight development.
 
 The simulator is intentionally an engineering benchmark rather than paper
 evidence.  Paper aggregates constrain broad operating ranges, while every

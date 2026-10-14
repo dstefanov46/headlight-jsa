@@ -8,7 +8,7 @@ output="${1:-$campaign_state_dir/campaign-env.sh}"
 kubeconfig="${HEADLIGHT_KUBECONFIG:-$repo_root/.kube/headlight-testbed.config}"
 internal_kubeconfig="${HEADLIGHT_INTERNAL_KUBECONFIG:-$repo_root/.kube/headlight-members-internal.config}"
 karmada_data="${HEADLIGHT_KARMADA_DATA:-$repo_root/.karmada}"
-reference_environment="$repo_root/results/headlight-v2-live/emergency-disabled-gradual-ramp-c4-seed-101-20261004/provenance/execution-env.json"
+reference_environment="$repo_root/experiments/assets/headlight-v2/execution-environment.json"
 prometheus_namespace="${HEADLIGHT_PROMETHEUS_NAMESPACE:-monitoring}"
 prometheus_service="${HEADLIGHT_PROMETHEUS_SERVICE:-prometheus-kube-prometheus-prometheus}"
 

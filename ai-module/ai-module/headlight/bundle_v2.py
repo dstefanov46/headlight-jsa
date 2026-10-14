@@ -1,4 +1,4 @@
-"""Immutable, hash-verified bundle contract for HeadLight-v2 model families."""
+"""Immutable, hash-verified bundle contract for Headlight model families."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def _bundle_id(component_hashes: dict[str, str], metadata_core: dict[str, Any]) 
 
 def _seed_values(value: Any, path: str) -> set[int]:
     if isinstance(value, bool) or isinstance(value, dict):
-        raise ValueError(f"HeadLight-v2 training metadata has an invalid seed value at {path}")
+        raise ValueError(f"Headlight training metadata has an invalid seed value at {path}")
     if isinstance(value, (list, tuple, set)):
         seeds: set[int] = set()
         for index, item in enumerate(value):
@@ -68,7 +68,7 @@ def _seed_values(value: Any, path: str) -> set[int]:
         return {int(value)}
     except (TypeError, ValueError) as exc:
         raise ValueError(
-            f"HeadLight-v2 training metadata has an invalid seed value at {path}"
+            f"Headlight training metadata has an invalid seed value at {path}"
         ) from exc
 
 
@@ -132,29 +132,29 @@ def _validate_checkpoint_buffers(
         actual = checkpoint_state.get(name)
         if actual is None:
             if require_all:
-                raise ValueError(f"HeadLight-v2 checkpoint is missing derived buffer {name}")
+                raise ValueError(f"Headlight checkpoint is missing derived buffer {name}")
             continue
         if not isinstance(actual, torch.Tensor) or not torch.equal(
             actual.detach().cpu(), expected
         ):
             raise ValueError(
-                f"HeadLight-v2 checkpoint derived buffer {name} differs from bundle components"
+                f"Headlight checkpoint derived buffer {name} differs from bundle components"
             )
 
 
 def _validate_feature_schema(schema: dict[str, Any], model_config: dict[str, Any]) -> None:
     if schema.get("schema_version") != "headlight.features/v2":
-        raise ValueError("HeadLight-v2 bundle feature schema is incompatible")
+        raise ValueError("Headlight bundle feature schema is incompatible")
     if tuple(schema.get("node_feature_names", [])) != tuple(model_config["node_feature_names"]):
-        raise ValueError("HeadLight-v2 bundle node feature order differs from model config")
+        raise ValueError("Headlight bundle node feature order differs from model config")
     if tuple(schema.get("edge_feature_names", [])) != tuple(model_config["edge_feature_names"]):
-        raise ValueError("HeadLight-v2 bundle edge feature order differs from model config")
+        raise ValueError("Headlight bundle edge feature order differs from model config")
     if tuple(schema.get("derived_request_features", [])) != (
         "request_rate_difference",
         "request_rate_short_slope",
         "request_rate_long_slope",
     ):
-        raise ValueError("HeadLight-v2 bundle derived request features are incompatible")
+        raise ValueError("Headlight bundle derived request features are incompatible")
 
 
 def _validate_training_metadata(
@@ -176,14 +176,14 @@ def _validate_training_metadata(
     }
     missing = sorted(required - set(training))
     if missing:
-        raise ValueError(f"HeadLight-v2 training metadata is missing: {', '.join(missing)}")
+        raise ValueError(f"Headlight training metadata is missing: {', '.join(missing)}")
     dataset_hash = str(training["dataset_hash"])
     if len(dataset_hash) != 64 or any(value not in "0123456789abcdef" for value in dataset_hash):
-        raise ValueError("HeadLight-v2 dataset_hash must be a lowercase SHA-256 digest")
+        raise ValueError("Headlight dataset_hash must be a lowercase SHA-256 digest")
     if training["feature_schema_hash"] != feature_schema_hash:
-        raise ValueError("HeadLight-v2 training feature-schema hash differs from the bundle")
+        raise ValueError("Headlight training feature-schema hash differs from the bundle")
     if training["adjacency_hash"] != adjacency_hash:
-        raise ValueError("HeadLight-v2 training adjacency hash differs from the bundle")
+        raise ValueError("Headlight training adjacency hash differs from the bundle")
     validate_v2_training_seed_partitions(
         fitting_seeds=training["fitting_seeds"],
         calibration_seeds=training["calibration_seeds"],
@@ -192,11 +192,11 @@ def _validate_training_metadata(
     )
     forbidden = RESEARCH_V3_EVALUATION_SEEDS | RESEARCH_V4_EVALUATION_SEEDS
     if leaked := sorted(_metadata_seeds(training) & forbidden):
-        raise ValueError(f"HeadLight-v2 training metadata references evaluation seeds: {leaked}")
+        raise ValueError(f"Headlight training metadata references evaluation seeds: {leaked}")
     if training["created_before_evaluation"] is not True:
-        raise ValueError("HeadLight-v2 bundle must be created before evaluation")
+        raise ValueError("Headlight bundle must be created before evaluation")
     if not isinstance(training["selection_procedure"], str) or not training["selection_procedure"].strip():
-        raise ValueError("HeadLight-v2 selection_procedure must be explicit")
+        raise ValueError("Headlight selection_procedure must be explicit")
 
 
 @dataclass(frozen=True)
@@ -228,29 +228,29 @@ class HeadlightV2Bundle:
         bundle_root = Path(root)
         metadata_path = bundle_root / "metadata.json"
         if not metadata_path.is_file():
-            raise FileNotFoundError(f"HeadLight-v2 bundle is missing metadata.json: {bundle_root}")
+            raise FileNotFoundError(f"Headlight bundle is missing metadata.json: {bundle_root}")
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         if metadata.get("schema_version") != HEADLIGHT_V2_BUNDLE_SCHEMA_VERSION:
-            raise ValueError("unsupported HeadLight-v2 bundle schema")
+            raise ValueError("unsupported Headlight bundle schema")
         if metadata.get("frozen") is not True or metadata.get("runtime_reload") is not False:
-            raise ValueError("HeadLight-v2 bundle must be frozen with runtime reload disabled")
+            raise ValueError("Headlight bundle must be frozen with runtime reload disabled")
         component_hashes = metadata.get("component_hashes")
         if not isinstance(component_hashes, dict):
-            raise ValueError("HeadLight-v2 bundle component hashes are missing")
+            raise ValueError("Headlight bundle component hashes are missing")
         for component, filename in HEADLIGHT_V2_COMPONENT_FILES.items():
             path = bundle_root / filename
             if not path.is_file():
-                raise FileNotFoundError(f"HeadLight-v2 bundle is missing {filename}")
+                raise FileNotFoundError(f"Headlight bundle is missing {filename}")
             actual = _file_sha256(path)
             if component_hashes.get(component) != actual:
-                raise ValueError(f"HeadLight-v2 bundle component hash mismatch for {filename}")
+                raise ValueError(f"Headlight bundle component hash mismatch for {filename}")
         metadata_core = {
             key: value
             for key, value in metadata.items()
             if key not in {"bundle_id", "component_hashes"}
         }
         if metadata.get("bundle_id") != _bundle_id(component_hashes, metadata_core):
-            raise ValueError("HeadLight-v2 bundle ID does not match its contents")
+            raise ValueError("Headlight bundle ID does not match its contents")
         model_config = json.loads(
             (bundle_root / HEADLIGHT_V2_COMPONENT_FILES["model_config"]).read_text(encoding="utf-8")
         )
@@ -271,16 +271,16 @@ class HeadlightV2Bundle:
             (bundle_root / HEADLIGHT_V2_COMPONENT_FILES["calibration"]).read_text(encoding="utf-8")
         )
         if not isinstance(calibration.get("schema_version"), str):
-            raise ValueError("HeadLight-v2 calibration schema version is missing")
+            raise ValueError("Headlight calibration schema version is missing")
         feature_schema_hash = content_sha256(feature_schema)
         adjacency_hash = content_sha256(adjacency)
         if expected_feature_schema_hash and feature_schema_hash != expected_feature_schema_hash:
-            raise ValueError("HeadLight-v2 feature schema is incompatible with the runtime")
+            raise ValueError("Headlight feature schema is incompatible with the runtime")
         if expected_adjacency_hash and adjacency_hash != expected_adjacency_hash:
-            raise ValueError("HeadLight-v2 adjacency is incompatible with the runtime")
+            raise ValueError("Headlight adjacency is incompatible with the runtime")
         training = metadata.get("training")
         if not isinstance(training, dict):
-            raise ValueError("HeadLight-v2 training metadata is missing")
+            raise ValueError("Headlight training metadata is missing")
         _validate_training_metadata(
             training,
             feature_schema_hash=feature_schema_hash,
@@ -309,14 +309,14 @@ def create_v2_bundle(
 ) -> HeadlightV2Bundle:
     destination = Path(output)
     if destination.exists() and not overwrite:
-        raise FileExistsError(f"refusing to replace immutable HeadLight-v2 bundle {destination}")
+        raise FileExistsError(f"refusing to replace immutable Headlight bundle {destination}")
     validate_v2_model_config(model_config)
     _validate_feature_schema(feature_schema, model_config)
     validate_adjacency(adjacency, tuple(model_config["node_order"]))
     if model_config["model_type"] not in HEADLIGHT_V2_MODEL_TYPES:
-        raise ValueError("HeadLight-v2 bundle has an unsupported model type")
+        raise ValueError("Headlight bundle has an unsupported model type")
     if not isinstance(calibration.get("schema_version"), str):
-        raise ValueError("HeadLight-v2 calibration schema version is missing")
+        raise ValueError("Headlight calibration schema version is missing")
     feature_schema_hash = content_sha256(feature_schema)
     adjacency_hash = content_sha256(adjacency)
     _validate_training_metadata(
@@ -386,7 +386,7 @@ def load_v2_checkpoint(
 ) -> dict[str, torch.Tensor]:
     state = torch.load(bundle.checkpoint_path, map_location=device, weights_only=True)
     if not isinstance(state, dict) or not state:
-        raise ValueError("HeadLight-v2 checkpoint is not a non-empty state dict")
+        raise ValueError("Headlight checkpoint is not a non-empty state dict")
     authoritative_buffers = _authoritative_buffers(bundle.model_config, bundle.adjacency)
     _validate_checkpoint_buffers(state, authoritative_buffers, require_all=False)
     learned_state = {

@@ -17,7 +17,7 @@ export KUBECONFIG="$HEADLIGHT_KUBECONFIG"
 mkdir -p "$campaign_state_dir/runtime"
 cd "$repo_root"
 
-echo "== Verifying retained HeadLight v2 source provenance =="
+echo "== Verifying retained Headlight source provenance =="
 "$script_dir/verify_and_build_headlight_v2_image.sh" --verify-only
 
 echo "== Rebuilding the Kind/Karmada testbed and redeploying advanced-ticket =="
@@ -26,7 +26,7 @@ echo "== Rebuilding the Kind/Karmada testbed and redeploying advanced-ticket =="
 echo "== Installing Prometheus monitoring =="
 "$repo_root/experiments/install_prometheus_monitoring.sh"
 
-echo "== Rebuilding and loading the pinned HeadLight v2 image =="
+echo "== Rebuilding and loading the pinned Headlight image =="
 "$script_dir/verify_and_build_headlight_v2_image.sh"
 
 echo "== Deploying the shared TrainTicket gateway =="

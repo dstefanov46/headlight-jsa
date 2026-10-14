@@ -1,4 +1,4 @@
-"""Strict, versioned HeadLight-v2 decision and profiling data contracts.
+"""Strict, versioned Headlight decision and profiling data contracts.
 
 This module is deliberately independent from the v1 runtime and policy.  It
 provides append/read/validation helpers for research-v4 instrumentation while
@@ -282,7 +282,7 @@ def _normalise_action_timestamps(value: Any, path: str) -> dict[str, Any]:
 
 
 def validate_decision_record(value: Mapping[str, Any]) -> dict[str, Any]:
-    """Validate and canonicalize a HeadLight-v2 decision record.
+    """Validate and canonicalize a Headlight decision record.
 
     The function never fills missing values.  Callers must state unavailable
     candidate predictions as null with ``prediction_available=false`` and must

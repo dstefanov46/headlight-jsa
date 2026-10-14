@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train and gate HeadLight-v2 on the run-owned synthetic benchmark."""
+"""Train and gate Headlight on the synthetic benchmark."""
 
 from __future__ import annotations
 

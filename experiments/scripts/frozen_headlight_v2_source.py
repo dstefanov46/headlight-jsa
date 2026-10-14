@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify retained v2 inputs and stage an isolated historical Docker context."""
+"""Verify frozen Headlight source inputs and stage an isolated Docker context."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,6 @@ import tarfile
 import time
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-REFERENCE = Path("results/headlight-v2-live/emergency-disabled-gradual-ramp-c4-seed-101-20261004/provenance")
 ASSET_DIR = Path("experiments/assets/headlight-v2")
 BUNDLE_DIR = Path("results/headlight-v2-live/bundle-full-seed-601")
 
@@ -41,9 +40,9 @@ def read_verified_source(archive: Path, source: dict) -> dict[str, bytes]:
 
 
 def verify_assets(root: Path) -> tuple[dict[str, bytes], dict, dict]:
-    source = json.loads((root / REFERENCE / "source-provenance.json").read_text())
-    environment = json.loads((root / REFERENCE / "execution-env.json").read_text())
     manifest = json.loads((root / ASSET_DIR / "source-capsule.json").read_text())
+    source = manifest
+    environment = json.loads((root / ASSET_DIR / "execution-environment.json").read_text())
     archive = root / ASSET_DIR / "source-1c1d8ea3fe6d.tar.gz"
     if sha256(archive.read_bytes()) != manifest["archive_sha256"]:
         raise ValueError("frozen source capsule checksum mismatch")
@@ -91,7 +90,6 @@ def record_build(root: Path, inspect_path: Path, output: Path, source: dict, env
     labels = inspected.get("Config", {}).get("Labels") or {}
     if labels.get("org.opencontainers.image.revision") != environment["HEADLIGHT_CODE_REVISION"]:
         raise ValueError("built image revision label disagrees with frozen source")
-    historical = json.loads((root / REFERENCE / "deployed-controller-verification.json").read_text())
     capsule = json.loads((root / ASSET_DIR / "source-capsule.json").read_text())
     evidence = {
         "schema_version": "headlight.v2-frozen-source-image-build/v1",
@@ -101,12 +99,8 @@ def record_build(root: Path, inspect_path: Path, output: Path, source: dict, env
         "source_sha256": source["source_sha256"], "file_sha256": source["file_sha256"],
         "source_capsule_sha256": capsule["archive_sha256"],
         "build_args": {name: environment[name] for name in ("HEADLIGHT_CODE_REVISION", "HEADLIGHT_IMAGE_REVISION")},
-        "historical_image_id": historical["image_id"],
-        "historical_container_image_id": historical["container_image_id"],
-        "historical_container_image_id_matches": inspected["Id"] == historical["container_image_id"],
-        "historical_image_identity_verified": False,
         "environment_equivalence_established": False,
-        "limitation": "Exact hashed source, model and policy; historical base-image digest and apt dependencies were not locked. A source rebuild does not verify historical image or VM equivalence.",
+        "limitation": "Exact hashed source, model and policy; base-image digest and apt dependencies were not locked. A source rebuild does not verify original image or VM equivalence.",
         "docker_image_inspect": inspected,
     }
     output.mkdir(parents=True, exist_ok=False)
