@@ -36,7 +36,7 @@ gateway and recorded workload profiles. Run HeadLight v2, HPA, KEDA and Threshol
 for each workload and seed 101–105, retaining resolved configuration, images,
 environment, request/telemetry traces, actions and measurement windows.
 
-The configuration declares Ubuntu 24.04, 16 CPU cores and 64 GiB RAM as
+The configuration declares Ubuntu 24.04, 16 CPU cores and 48 GiB RAM as
 prerequisites. These values are not an established minimum hardware requirement.
 New measured runs require their own artifact validation and provenance.
 

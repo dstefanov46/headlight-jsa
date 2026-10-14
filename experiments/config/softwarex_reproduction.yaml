@@ -35,7 +35,7 @@ workflow:
 pinned_environment:
   os_tested: Ubuntu 24.04 LTS
   minimum_cpu_cores: 16
-  minimum_memory_gib: 64
+  minimum_memory_gib: 48
   python: "3.11"
   go: "1.23.x for CRP, 1.24.x for actions-handler"
   kubernetes: "v1.32.0"
