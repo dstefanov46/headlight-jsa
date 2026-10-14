@@ -20,7 +20,7 @@ spec:
   sampling_interval_seconds: 15
   output_dir: results/headlight-v2-extension/reserved/flash-crowd-seed-105
   gateway_protocol: experiments/configs/gateway-protocols/research-v4-gateway.yaml
-  gateway_protocol_sha256: 93ffb1709755ff729128ea2e61d7b52807d3b6d49870a45f50b3a31a3a606608
+  gateway_protocol_sha256: 716e9f4c0020d2bedf2736337cde21779cb6c170aad78e85707cfd4f2931e0be
   capacity_users: 4
   mode: reactive-emergency-disabled
   diagnostics_required: true

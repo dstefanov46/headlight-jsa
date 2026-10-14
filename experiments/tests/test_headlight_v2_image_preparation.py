@@ -25,8 +25,19 @@ ASSET = ASSET_DIR / "source-1c1d8ea3fe6d.tar.gz"
 class FrozenV2ImageTests(unittest.TestCase):
     def test_offline_verification_accepts_frozen_source_without_reverting_checkout(self):
         source = json.loads((ROOT / CAPSULE).read_text())
+        expected_files = set(source["file_sha256"])
+        # The archive preserves historical image inputs that are no longer in this checkout.
+        intentionally_archived_only = {
+            "ai-module/baselines/lstm_autoscaler.py",
+            "ai-module/baselines/lstm_train.py",
+            "ai-module/baselines/static_autoscaler.py",
+            "ai-module/lstm_autoscaler_setup.sh",
+        }
+        checked_out = {name for name in expected_files if (ROOT / name).is_file()}
+        archived_only = expected_files - checked_out
+        self.assertEqual(archived_only, intentionally_archived_only)
         before = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-                  for name in source["file_sha256"]}
+                  for name in checked_out}
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory)
             for command in ("docker", "kind"):
@@ -42,7 +53,8 @@ class FrozenV2ImageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("files=66", result.stdout)
         self.assertEqual(before, {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-                                  for name in source["file_sha256"]})
+                                  for name in checked_out})
+        self.assertFalse(any((ROOT / name).exists() for name in archived_only))
 
     def source_module(self):
         return importlib.import_module("experiments.scripts.frozen_headlight_v2_source")
