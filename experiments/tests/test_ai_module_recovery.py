@@ -12,6 +12,8 @@ from experiments.scripts import ai_module_recovery_state as state
 from experiments.scripts import ai_module_recovery_observation as observation
 from experiments.tests.test_preflight_capture import FixtureIO
 from experiments.scripts import preflight_capture as preflight
+from experiments.scripts import ai_module_recovery as recovery
+from unittest.mock import patch
 
 
 def deployment(replicas=1):
@@ -218,6 +220,222 @@ class ObservationTests(unittest.TestCase):
             writer.record("large", {"payload": "too big"})
         writer.record("restore", {"confirmed": True}, essential=True)
         self.assertTrue((Path(self.temp.name) / "budget/restore.jsonl").exists())
+
+    def test_actual_json_event_runtime_output_is_accepted(self):
+        self.io.time = lambda: 1010
+        self.observer.expected_identities = {"bundle_id": "bundle", "policy_sha256": "policy"}
+        self.io.runtime_logs = lambda *_: (
+            '1970-01-01T00:16:42Z HEADLIGHT_V2_RUNTIME_READY {"bundle_id":"bundle","policy_sha256":"policy",'
+            '"shadow_mode":false,"effective_policy":{"reactive_emergency_enabled":false}}\n'
+            '1970-01-01T00:16:43Z {"event":"HEADLIGHT_V2_DECISION_INTERVAL","timestamp":1003,'
+            '"bundle_id":"bundle","shadow_mode":false,"decisions":[]}\n')
+        self.assertTrue(self.observer.runtime_recovered([ai_pod("new", "ai-new", 1001)], 1000))
+
+
+class RecoveryFixtureIO(FixtureIO, StateIO):
+    def __init__(self):
+        FixtureIO.__init__(self)
+        StateIO.__init__(self)
+        self.monotonic = self.time
+        self.invalid_during_outage = False
+        self.deny_eligibility = False
+        self.restore_conflict = False
+        self.no_runtime = False
+        self.timeout_shutdown = False
+        self.timeout_without_apply = False
+        self.baseline_failure = False
+        self.interrupt_outage = False
+        self.final_called = False
+        self.preflights = []
+        self.inventory["cluster3"]["pods"][-1] = ai_pod(name="ai-module-v2-old")
+        for data in self.inventory.values():
+            for p in data.get("pods", []):
+                for c in p["status"]["containerStatuses"]:
+                    c["state"]["running"]["startedAt"] = "1970-01-01T00:15:00Z"
+
+    def kubectl(self, context, *args):
+        result = FixtureIO.kubectl(self, context, *args)
+        if context == "cluster3" and args[:2] == ("get", "deployments"):
+            result["items"] = [self.read_deployment(state.Target()) if d["metadata"]["name"] == "ai-module-v2" else d
+                               for d in result["items"]]
+        return result
+
+    def list_target_pods(self, target):
+        return copy.deepcopy([p for p in self.inventory["cluster3"]["pods"] if p["metadata"]["labels"].get("app") == "ai-module-v2"])
+
+    def eligibility(self, *_):
+        if self.deny_eligibility:
+            raise state.SafetyError("autoscaler-or-permission-conflict")
+
+    def patch_deployment(self, target, patch):
+        desired = patch[-1]["value"]
+        if desired == 0 and self.timeout_without_apply:
+            raise state.SafetyError("request-timeout")
+        if desired and self.restore_conflict:
+            self.dep["metadata"]["uid"] = "different-deployment"
+            raise state.SafetyError("identity-conflict")
+        result = StateIO.patch_deployment(self, target, patch)
+        self.dep["status"].update(replicas=desired, readyReplicas=desired, availableReplicas=desired)
+        data = self.inventory["cluster3"]
+        data["pods"] = [p for p in data["pods"] if p["metadata"]["labels"].get("app") != "ai-module-v2"]
+        if desired:
+            self.restored_at = self.now
+            data["pods"].append(ai_pod("new-pod-uid", "ai-module-v2-new", self.now))
+        if not desired and self.timeout_shutdown:
+            raise state.SafetyError("request-timeout")
+        return result
+
+    def runtime_logs(self, *_):
+        if self.no_runtime or not hasattr(self, "restored_at"):
+            return ""
+        from datetime import datetime, timezone
+        t = self.restored_at
+        stamp = lambda n: datetime.fromtimestamp(n, timezone.utc).isoformat()
+        return (stamp(t) + ' HEADLIGHT_V2_RUNTIME_READY {"bundle_id":"bundle","policy_sha256":"policy",'
+            '"shadow_mode":false,"effective_policy":{"reactive_emergency_enabled":false}}\n' +
+            stamp(t + 0.1) + ' HEADLIGHT_V2_DECISION_INTERVAL ' + json.dumps({"timestamp": t + .1,
+                "bundle_id": "bundle", "shadow_mode": False, "decisions": []}) + '\n')
+
+    def preflight(self, output, config):
+        self.preflights.append(str(output))
+        if self.baseline_failure and len(self.preflights) == 1:
+            return 1
+        with patch.object(preflight, "verify_checkout", return_value={"verified": True,
+            "bundle_id": "bundle", "policy_sha256": "policy"}):
+            # Separate close lifecycle, matching the real transport contract.
+            original_close = self.close
+            self.close = lambda: None
+            try:
+                return preflight.run_capture(output, config, self)
+            finally:
+                self.close = original_close
+
+    def http(self, url, *args, **kwargs):
+        old = self.invalid_app
+        self.invalid_app = self.invalid_during_outage and self.dep["spec"]["replicas"] == 0
+        try:
+            return FixtureIO.http(self, url, *args, **kwargs)
+        finally:
+            self.invalid_app = old
+
+    def sleep(self, seconds):
+        FixtureIO.sleep(self, seconds)
+        if self.interrupt_outage and self.dep["spec"]["replicas"] == 0:
+            self.interrupt_outage = False
+            raise KeyboardInterrupt
+
+
+class QualificationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.output = Path(self.temp.name) / "run"
+        self.io = RecoveryFixtureIO()
+        config = preflight.load_config(None)
+        config["duration_seconds"] = 90
+        self.options = recovery.Options(output=self.output, config=config, execute=True,
+                                        lock_root=Path(self.temp.name) / "locks")
+
+    def run_qualification(self):
+        code = recovery.run_qualification(self.options, self.io)
+        return code, json.loads((self.output / "summary.json").read_text())
+
+    def test_complete_qualification_restores_original_count_and_runtime(self):
+        code, summary = self.run_qualification()
+        self.assertEqual(code, 0, summary)
+        self.assertTrue(summary["qualification_passed"])
+        self.assertTrue(summary["restoration_confirmed"])
+        self.assertEqual([p[-1]["value"] for p in self.io.mutations], [0, 1])
+        self.assertEqual(len(self.io.preflights), 2)
+        events = [json.loads(x) for x in (self.output / "events.jsonl").read_text().splitlines()]
+        onset = next(e["timestamp"] for e in events if e["event"] == "outage-confirmed")
+        end = next(e["timestamp"] for e in events if e["event"] == "outage-completed")
+        self.assertGreaterEqual(end - onset, 90)
+        self.assertNotIn("private-token", "".join(p.read_text() for p in self.output.rglob("*") if p.is_file()))
+
+    def test_failed_eligibility_or_baseline_never_scales(self):
+        for reason in ("deny_eligibility", "baseline_failure"):
+            with self.subTest(reason=reason):
+                self.output = Path(self.temp.name) / reason
+                self.options.output = self.output
+                self.io = RecoveryFixtureIO()
+                setattr(self.io, reason, True)
+                code, summary = self.run_qualification()
+                self.assertEqual(code, 1)
+                self.assertEqual(self.io.mutations, [])
+                self.assertIsNone(summary["restoration_confirmed"])
+
+    def test_probe_failure_and_interruption_still_restore(self):
+        for reason in ("invalid_during_outage", "interrupt_outage", "timeout_shutdown"):
+            with self.subTest(reason=reason):
+                self.output = Path(self.temp.name) / reason
+                self.options.output = self.output
+                self.io = RecoveryFixtureIO()
+                setattr(self.io, reason, True)
+                code, summary = self.run_qualification()
+                self.assertEqual(code, 1, summary)
+                self.assertEqual(self.io.dep["spec"]["replicas"], 1)
+                self.assertTrue(summary["restoration_confirmed"], summary)
+
+    def test_conflict_or_unknown_mutation_outcome_requires_operator_recovery(self):
+        for reason in ("restore_conflict", "timeout_without_apply"):
+            with self.subTest(reason=reason):
+                self.output = Path(self.temp.name) / reason
+                self.options.output = self.output
+                self.io = RecoveryFixtureIO()
+                setattr(self.io, reason, True)
+                code, summary = self.run_qualification()
+                self.assertEqual(code, 3, summary)
+                self.assertFalse(summary["restoration_confirmed"])
+                self.assertTrue((self.output / "restoration-journal.json").exists())
+
+    def test_missing_runtime_marker_fails_even_when_replica_ready(self):
+        self.io.no_runtime = True
+        code, summary = self.run_qualification()
+        self.assertEqual(code, 1, summary)
+        self.assertTrue(summary["restoration_confirmed"])
+        self.assertFalse(summary["checks"].get("runtime-recovery", False))
+
+    def test_explicit_recovery_is_idempotent_and_preserves_original_evidence(self):
+        source = Path(self.temp.name) / "interrupted"
+        source.mkdir()
+        saved = state.snapshot_target(self.io.dep, self.io.list_target_pods(state.Target()))
+        state.guarded_scale(self.io, state.Target(), saved, 0)
+        journal = {"run_id": "interrupted-run", "target": {"context": "cluster3", "namespace": "trainticket",
+            "deployment": "ai-module-v2"}, "saved": saved.to_dict(), "fault_attempted": True,
+            "last_mutation": {"desired": 0, "acknowledged": True, "resource_version": "100"}}
+        state.write_journal(source / "restoration-journal.json", journal)
+        original = (source / "restoration-journal.json").read_bytes()
+        self.options.restore_from = source
+        for index in range(2):
+            self.options.output = Path(self.temp.name) / f"recovery-{index}"
+            self.assertEqual(recovery.run_restore(self.options, self.io), 0)
+            summary = json.loads((self.options.output / "summary.json").read_text())
+            self.assertEqual(summary["operation"], "restore")
+            self.assertIsNone(summary["qualification_passed"])
+            self.assertTrue(summary["restoration_confirmed"])
+        self.assertEqual((source / "restoration-journal.json").read_bytes(), original)
+        self.assertEqual([p[-1]["value"] for p in self.io.mutations], [0, 1])
+
+    def test_shutdown_deadline_includes_scale_request_time(self):
+        original_patch = self.io.patch_deployment
+        original_pods = self.io.list_target_pods
+        def patch_deployment(target, patch):
+            if patch[-1]["value"] == 0:
+                self.io.now += 100
+                self.io.terminating_until = self.io.now + 45
+            return original_patch(target, patch)
+        def pods(target):
+            if self.io.dep["spec"]["replicas"] == 0 and self.io.now < self.io.terminating_until:
+                p = ai_pod(name="ai-module-v2-terminating")
+                p["metadata"]["deletionTimestamp"] = "now"
+                return [p]
+            return original_pods(target)
+        self.io.patch_deployment, self.io.list_target_pods = patch_deployment, pods
+        code, summary = self.run_qualification()
+        self.assertEqual(code, 1, summary)
+        self.assertFalse(summary["checks"].get("fault-verified", False))
+        self.assertTrue(summary["restoration_confirmed"])
 
 
 if __name__ == "__main__":

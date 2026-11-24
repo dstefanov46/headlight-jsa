@@ -237,10 +237,14 @@ class Observer:
                     when = timestamp(stamp)
                     if when is None or when < max(birth, restore_requested_at) or when > self.io.time() + 1:
                         continue
-                    marker, payload = text.split(" ", 1)
+                    if text.startswith("{"):
+                        record = json.loads(text)
+                        marker = record.get("event")
+                    else:
+                        marker, payload = text.split(" ", 1)
+                        record = json.loads(payload)
                     if marker not in ("HEADLIGHT_V2_RUNTIME_READY", "HEADLIGHT_V2_DECISION_INTERVAL"):
                         continue
-                    record = json.loads(payload)
                     if record.get("bundle_id") != self.expected_identities.get("bundle_id") or not self.expected_identities.get("bundle_id"):
                         continue
                     if record.get("shadow_mode") is not (not self.saved.actuation):
@@ -249,6 +253,7 @@ class Observer:
                         if (record.get("policy_sha256") == self.expected_identities.get("policy_sha256")
                                 and record.get("effective_policy", {}).get("reactive_emergency_enabled") is self.saved.reactive_emergency):
                             ready = when
+                            decision = None
                     elif ready is not None and when >= ready and isinstance(record.get("decisions"), list):
                         stamp = record.get("timestamp")
                         if type(stamp) in (int, float) and math.isfinite(stamp) and max(birth, restore_requested_at) <= stamp <= self.io.time() + 1:
