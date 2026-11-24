@@ -145,6 +145,7 @@ class Session:
         self.cleaning = False
         self.worker = None
         self.worker_done = None
+        self.worker_cancel = None
         self.restore_requested_at = None
         self.ready_at = None
         self.runtime_at = None
@@ -183,13 +184,20 @@ class Session:
             raise SafetyError("previous-scale-outcome-unresolved")
         result = {}
         self.worker_done = threading.Event()
+        self.worker_cancel = threading.Event()
         session = self
+
+        def check_dispatch():
+            if session.worker_cancel.is_set() or session.clock() >= deadline:
+                raise SafetyError("scale-cancelled-before-dispatch")
 
         class JournalTransport:
             def read_deployment(self, target):
+                check_dispatch()
                 return session.io.read_deployment(target)
 
             def patch_deployment(self, target, patch):
+                check_dispatch()
                 rv = next(p["value"] for p in patch if p["path"] == "/metadata/resourceVersion")
                 session.journal["last_mutation"] = {"desired": desired, "resource_version": rv,
                     "acknowledged": False, "requested_at": session.io.time()}
@@ -210,14 +218,19 @@ class Session:
                 self.worker_done.set()
 
         self.event("scale-requested", desired=desired)
-        self.worker = threading.Thread(target=work, daemon=True)
+        self.worker = threading.Thread(target=work, daemon=False)
         self.worker.start()
-        while not self.worker_done.wait(.01):
-            self.observe(phase, tolerate=True)
-            if self.clock() >= deadline:
-                raise SafetyError("scale-outcome-unresolved")
-            self.io.sleep(min(self.options.config["interval_seconds"], deadline - self.clock()))
-        self.worker.join()
+        try:
+            while not self.worker_done.wait(.01):
+                self.observe(phase, tolerate=True)
+                if self.clock() >= deadline:
+                    raise SafetyError("scale-outcome-unresolved")
+                self.io.sleep(min(self.options.config["interval_seconds"], deadline - self.clock()))
+        finally:
+            # Do not unwind the caller's TargetLock until no worker can issue
+            # another request. Cancellation stops retries after the current
+            # bounded transport call; draining waits for that call's outcome.
+            self.drain_worker()
         if "error" in result:
             error = result["error"]
             if isinstance(error, (SafetyError, KeyboardInterrupt)):
@@ -225,6 +238,32 @@ class Session:
             raise SafetyError("mutation-transport-failed") from error
         self.event("scale-acknowledged", desired=desired)
         return result["value"]
+
+    def drain_worker(self):
+        if self.worker is None:
+            return
+        if self.worker_cancel is not None:
+            self.worker_cancel.set()
+        previous = self.cleaning
+        self.cleaning = True
+        next_observation = self.clock()
+        try:
+            while self.worker.is_alive():
+                self.worker.join(.1)
+                if self.worker.is_alive() and self.clock() >= next_observation:
+                    try:
+                        self.observe("cleanup", tolerate=True)
+                    except BaseException as exc:
+                        # Even a disk write failure must not release a lock
+                        # while an in-flight mutation can still complete.
+                        self.errors.append("worker-drain-observation-" + type(exc).__name__)
+                    next_observation = self.clock() + self.options.config["interval_seconds"]
+            self.worker.join()
+        finally:
+            try:
+                self.worker.join()
+            finally:
+                self.cleaning = previous
 
     def stopped(self):
         current = self.io.read_deployment(self.options.target)
@@ -245,12 +284,7 @@ class Session:
                 for c in p.get("status", {}).get("conditions", [])) for p in pods))
 
     def restore(self, runtime=False):
-        if self.worker is not None and self.worker.is_alive():
-            # Wait only for the bounded mutation transport before dispatching any
-            # inverse mutation. Never run competing scale requests in parallel.
-            if not self.worker_done.wait(46):
-                raise SafetyError("pending-mutation-requires-operator-recovery")
-            self.worker.join()
+        self.drain_worker()
         current = self.io.read_deployment(self.options.target)
         validate_current(current, self.saved)
         last = self.journal.get("last_mutation", {})
@@ -401,6 +435,10 @@ def run_qualification(options, io=None):
                 actual = {p["metadata"]["uid"] for p in io.list_target_pods(options.target)}
                 if selected != actual or not selected:
                     raise SafetyError("preflight-and-fault-target-disagree")
+                # Standalone preflight stays compatible. Qualify an additional
+                # baseline window with this runner's lifetime-aware joins before
+                # any mutation, rather than treating its pod-name join as proof.
+                session.hold("baseline", max(options.config["duration_seconds"], 3 * session.observer.scrape_interval))
                 session.journal = {"schema_version": "headlight.ai-module-restoration/v1", "run_id": session.run_id,
                     "target": asdict(options.target), "saved": session.saved.to_dict(), "fault_attempted": False,
                     "kubeconfig_source": "HEADLIGHT_KUBECONFIG" if os.environ.get("HEADLIGHT_KUBECONFIG") else "kubectl-default"}
@@ -428,6 +466,7 @@ def run_qualification(options, io=None):
                 session.errors.append("unexpected-" + type(exc).__name__)
             finally:
                 session.cleaning = True
+                session.drain_worker()
                 if session.journal.get("fault_attempted"):
                     try:
                         session.restore(runtime=False)

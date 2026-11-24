@@ -231,6 +231,8 @@ class Observer:
                 raise SafetyError("runtime-log-byte-limit")
             ready = None
             decision = None
+            observed_ready = None
+            observed_decision = None
             for line in logs.splitlines():
                 try:
                     stamp, text = line.split(" ", 1)
@@ -254,14 +256,23 @@ class Observer:
                                 and record.get("effective_policy", {}).get("reactive_emergency_enabled") is self.saved.reactive_emergency):
                             ready = when
                             decision = None
+                            observed_ready = {"bundle_id": record["bundle_id"], "policy_sha256": record["policy_sha256"],
+                                "actuation": not record["shadow_mode"],
+                                "reactive_emergency": record["effective_policy"]["reactive_emergency_enabled"]}
+                            observed_decision = None
                     elif ready is not None and when >= ready and isinstance(record.get("decisions"), list):
                         stamp = record.get("timestamp")
                         if type(stamp) in (int, float) and math.isfinite(stamp) and max(birth, restore_requested_at) <= stamp <= self.io.time() + 1:
                             decision = when
+                            observed_decision = {"bundle_id": record["bundle_id"], "source_timestamp": stamp,
+                                                 "actuation": not record["shadow_mode"]}
                 except (ValueError, TypeError):
                     continue
             result = {"pod": pod["metadata"]["name"], "uid": uid, "container": self.saved.container,
-                "ready_at": ready, "decision_at": decision, "passed": ready is not None and decision is not None}
+                "ready_at": ready, "decision_at": decision, "passed": ready is not None and decision is not None,
+                "observed_ready": observed_ready, "observed_decision": observed_decision,
+                "image_ids": {name: statuses[name].get("imageID") for name in self.saved.images},
+                "template_sha256": self.saved.template_sha256}
             self.runtime_records[uid] = result
             self.writer.record("runtime", result)
             complete = complete and result["passed"]

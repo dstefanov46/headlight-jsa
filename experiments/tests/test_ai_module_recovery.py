@@ -10,6 +10,8 @@ import unittest
 import hashlib
 import shutil
 import subprocess
+import threading
+import time
 
 from experiments.scripts import ai_module_recovery_state as state
 from experiments.scripts import ai_module_recovery_observation as observation
@@ -234,6 +236,17 @@ class ObservationTests(unittest.TestCase):
             '"bundle_id":"bundle","shadow_mode":false,"decisions":[]}\n')
         self.assertTrue(self.observer.runtime_recovered([ai_pod("new", "ai-new", 1001)], 1000))
 
+    def test_runtime_evidence_retains_only_verified_identity_and_mode_fields(self):
+        self.test_actual_json_event_runtime_output_is_accepted()
+        result = self.observer.runtime_records["new"]
+        self.assertEqual(result["observed_ready"], {"bundle_id": "bundle", "policy_sha256": "policy",
+            "actuation": True, "reactive_emergency": False})
+        self.assertEqual(result["observed_decision"]["bundle_id"], "bundle")
+        self.assertEqual(result["image_ids"]["ai-module-v2"], "sha256:frozen")
+        self.assertEqual(result["template_sha256"], self.saved.template_sha256)
+        persisted = (Path(self.temp.name) / "runtime.jsonl").read_text()
+        self.assertNotIn("effective_policy", persisted)
+
 
 class RecoveryFixtureIO(FixtureIO, StateIO):
     def __init__(self):
@@ -440,6 +453,65 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(code, 1, summary)
         self.assertFalse(summary["checks"].get("fault-verified", False))
         self.assertTrue(summary["restoration_confirmed"])
+
+    def test_lifetime_baseline_rejects_reused_application_pod_before_mutation(self):
+        original = observation.Observer.sample
+        seen = []
+        def sample(observer, phase):
+            if phase == "baseline":
+                if len(seen) == 1:
+                    self.io.inventory["cluster2"]["pods"][0]["metadata"]["uid"] = "new-app-uid"
+                seen.append(phase)
+            return original(observer, phase)
+        with patch.object(observation.Observer, "sample", sample):
+            code, summary = self.run_qualification()
+        self.assertEqual(code, 1, summary)
+        self.assertTrue(seen)
+        self.assertEqual(self.io.mutations, [])
+
+    def test_timed_out_worker_cannot_dispatch_after_target_lock_is_released(self):
+        self.output.mkdir()
+        session = recovery.Session(self.options, self.io)
+        session.saved = state.snapshot_target(self.io.dep, self.io.list_target_pods(state.Target()))
+        session.journal = {"run_id": session.run_id, "saved": session.saved.to_dict(), "fault_attempted": False}
+        entered, release = threading.Event(), threading.Event()
+        original = self.io.read_deployment
+        def read(target):
+            entered.set()
+            self.io.now += 2
+            if not release.wait(2):
+                raise state.SafetyError("fixture-read-timeout")
+            return original(target)
+        self.io.read_deployment = read
+        competing_acquired = []
+        def contender():
+            entered.wait(1)
+            time.sleep(.15)
+            try:
+                with state.TargetLock(self.options.lock_root, "worker-race", "other"):
+                    competing_acquired.append(True)
+            except state.SafetyError:
+                competing_acquired.append(False)
+            finally:
+                release.set()
+        thread = threading.Thread(target=contender)
+        thread.start()
+        try:
+            with state.TargetLock(self.options.lock_root, "worker-race", session.run_id):
+                with self.assertRaises((state.SafetyError, OSError)):
+                    session.mutate(0, "shutdown", self.io.monotonic() + 1)
+        finally:
+            thread.join(3)
+            release.set()
+            if session.worker:
+                session.worker.join(3)
+        self.assertEqual(competing_acquired, [False])
+        self.assertEqual(self.io.mutations, [])
+        self.assertTrue(session.worker_done.is_set())
+
+    def test_evidence_write_error_does_not_release_a_live_mutation_worker(self):
+        with patch.object(recovery.Session, "observe", side_effect=OSError("fixture evidence write failed")):
+            self.test_timed_out_worker_cannot_dispatch_after_target_lock_is_released()
 
 
 class CommandTests(unittest.TestCase):
