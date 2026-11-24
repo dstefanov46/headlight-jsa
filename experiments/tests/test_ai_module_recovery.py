@@ -9,6 +9,9 @@ import tempfile
 import unittest
 
 from experiments.scripts import ai_module_recovery_state as state
+from experiments.scripts import ai_module_recovery_observation as observation
+from experiments.tests.test_preflight_capture import FixtureIO
+from experiments.scripts import preflight_capture as preflight
 
 
 def deployment(replicas=1):
@@ -140,6 +143,81 @@ class StateTests(unittest.TestCase):
             with self.assertRaises(state.SafetyError):
                 with state.TargetLock(root, "target", "new", recover_run="old"):
                     pass
+
+
+class ObservationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.io = FixtureIO()
+        # Fixture clock is Unix second 1000, not the actual calendar date.
+        for data in self.io.inventory.values():
+            for p in data.get("pods", []):
+                for c in p["status"]["containerStatuses"]:
+                    c["state"]["running"]["startedAt"] = "1970-01-01T00:15:00+00:00"
+        self.saved = state.snapshot_target(deployment(), [ai_pod()])
+        self.target = state.Target()
+        self.observer = observation.Observer(self.io, preflight.load_config(None), Path(self.temp.name), self.target, self.saved)
+
+    def window(self, phase="recovered"):
+        start = self.io.time()
+        for _ in range(7):
+            self.observer.sample(phase)
+            if self.io.time() < start + 90:
+                self.io.sleep(15)
+        return self.observer.assess_window(phase, start, self.io.time())
+
+    def test_original_scrapes_and_zero_cpu_establish_coverage(self):
+        result = self.window()
+        self.assertTrue(result["passed"], result)
+        self.assertTrue(self.observer.continuity)
+
+    def test_stale_or_nonfinite_or_missing_series_do_not_pass(self):
+        for mode in ("stale", "nonfinite", "missing"):
+            with self.subTest(mode=mode):
+                self.io.metric_mode = mode
+                result = self.window()
+                self.assertFalse(result["passed"])
+
+    def test_ai_absence_is_only_expected_during_outage(self):
+        data = self.io.inventory["cluster3"]
+        data["pods"] = [p for p in data["pods"] if p["metadata"]["name"] != "ai-module-v2"]
+        data["deployments"][-1]["spec"]["replicas"] = 0
+        result = self.window("outage")
+        self.assertTrue(result["passed"], result)
+        self.assertEqual(result["ai_status"], "expected-absent")
+        recovered = self.observer.assess_window("recovered", result["start"], result["end"])
+        self.assertFalse(recovered["passed"])
+
+    def test_reused_pod_name_cannot_borrow_old_instance_samples(self):
+        start = self.io.time()
+        self.observer.sample("recovered")
+        self.io.sleep(15)
+        self.io.inventory["cluster3"]["pods"][-1]["metadata"]["uid"] = "replacement-uid"
+        self.observer.sample("recovered")
+        self.io.sleep(75)
+        self.observer.sample("recovered")
+        result = self.observer.assess_window("recovered", start, self.io.time())
+        self.assertFalse(result["passed"])
+
+    def test_runtime_markers_need_current_instance_order_and_every_replica(self):
+        p = ai_pod("new-uid", "ai-new", 1001)
+        self.io.runtime_logs = lambda *_: (
+            '1970-01-01T00:16:42Z HEADLIGHT_V2_RUNTIME_READY {"bundle_id":"bundle","policy_sha256":"policy","shadow_mode":false,"effective_policy":{"reactive_emergency_enabled":false}}\n'
+            '1970-01-01T00:16:43Z HEADLIGHT_V2_DECISION_INTERVAL {"timestamp":1003,"bundle_id":"bundle","shadow_mode":false,"decisions":[]}\n')
+        self.io.time = lambda: 1010
+        self.observer.expected_identities = {"bundle_id": "bundle", "policy_sha256": "policy"}
+        self.assertTrue(self.observer.runtime_recovered([p], 1000))
+        self.assertFalse(self.observer.runtime_recovered([p], 1004))
+        self.io.runtime_logs = lambda *_: '1970-01-01T00:16:43Z HEADLIGHT_V2_DECISION_INTERVAL {"timestamp":1003}\n'
+        self.assertFalse(self.observer.runtime_recovered([p], 1000))
+
+    def test_evidence_limit_leaves_reserved_space_for_recovery(self):
+        writer = observation.EvidenceWriter(Path(self.temp.name) / "budget", limit=10, reserve=1000)
+        with self.assertRaises(state.SafetyError):
+            writer.record("large", {"payload": "too big"})
+        writer.record("restore", {"confirmed": True}, essential=True)
+        self.assertTrue((Path(self.temp.name) / "budget/restore.jsonl").exists())
 
 
 if __name__ == "__main__":
