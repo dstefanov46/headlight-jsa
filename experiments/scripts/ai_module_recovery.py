@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+import argparse
 import json
+import math
 import os
 from pathlib import Path
+import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -325,7 +329,7 @@ class Session:
             "", "## Checks", "", *[f"- {key}: {value}" for key, value in self.checks.items()], "",
             "## Errors and recovery", "", *[f"- {error}" for error in summary["errors"]]]
         if exit_code == 3:
-            command = f"bash experiments/scripts/qualify_ai_module_recovery.sh --restore-from '{self.output}' --execute"
+            command = "bash experiments/scripts/qualify_ai_module_recovery.sh --restore-from " + shlex.quote(str(self.output)) + " --execute"
             lines += ["", "Restoration needs operator attention. Inspect the target UID/template before recovery.",
                 f"Original desired replicas: {self.saved.original_replicas if self.saved else 'unknown'}", "", "```bash", command, "```"]
             print(f"RESTORATION_UNCONFIRMED target={self.options.target} recovery={command}", file=sys.stderr)
@@ -483,3 +487,71 @@ def run_restore(options, io=None):
         for sig, handler in previous.items():
             signal.signal(sig, handler)
     return session.finish(code)
+
+
+def default_output():
+    return Path("results/ai-module-recovery") / (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + uuid.uuid4().hex[:10])
+
+
+def validate_target(target):
+    if target.context not in preflight.PHYSICAL:
+        raise ValueError("target context must name a known physical cluster")
+    for value in (target.namespace, target.deployment):
+        if not isinstance(value, str) or not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", value):
+            raise ValueError("invalid target namespace or deployment")
+
+
+def main(argv=None):
+    parser = preflight.ArgumentParser(description=__doc__)
+    parser.add_argument("--execute", action="store_true", help="permit live qualification or explicit restoration")
+    parser.add_argument("--config", type=Path, help="existing preflight JSON configuration")
+    parser.add_argument("--output", type=Path, help="new output directory")
+    parser.add_argument("--context")
+    parser.add_argument("--namespace")
+    parser.add_argument("--deployment")
+    parser.add_argument("--outage-seconds", type=float, default=90)
+    parser.add_argument("--shutdown-timeout", type=float, default=120)
+    parser.add_argument("--recovery-timeout", type=float, default=300)
+    parser.add_argument("--restore-from", type=Path, help="interrupted output directory containing a restoration journal")
+    args = None
+    try:
+        args, unknown = parser.parse_known_args(argv)
+        if unknown:
+            raise ValueError("unknown arguments")
+        config = preflight.load_config(args.config)
+        supplied = json.loads(args.config.read_text(encoding="utf-8")) if args.config else {}
+        if "duration_seconds" not in supplied:
+            config["duration_seconds"] = 150
+        for name, limit in (("outage_seconds", 300), ("shutdown_timeout", 120), ("recovery_timeout", 300)):
+            value = getattr(args, name)
+            if not math.isfinite(value) or not 0 < value <= limit:
+                raise ValueError(f"{name} must be positive and at most {limit}")
+        selector = config["components"].get("ai-module", {})
+        target = Target(args.context or selector.get("context", "cluster3"),
+                        args.namespace or selector.get("namespace", config["namespace"]), args.deployment or "ai-module-v2")
+        validate_target(target)
+        if args.restore_from and any((args.context, args.namespace, args.deployment)):
+            raise ValueError("explicit recovery uses the journal target, not target overrides")
+        if selector and (target.context != selector["context"] or target.namespace != selector["namespace"]):
+            raise ValueError("target disagrees with preflight AI selector")
+        options = Options(output=args.output or default_output(), config=config, execute=args.execute,
+            target=target, outage_seconds=args.outage_seconds, shutdown_timeout=args.shutdown_timeout,
+            recovery_timeout=args.recovery_timeout, restore_from=args.restore_from)
+    except (ValueError, OSError) as exc:
+        output = args.output if args and args.output else default_output()
+        options = Options(output=output)
+        if not _output(options):
+            return 2
+        session = Session(options, RecoveryIO())
+        session.errors.append("invalid-arguments-or-configuration")
+        code = session.finish(2)
+        print(f"Invalid arguments/configuration. Report: {output / 'report.md'}", file=sys.stderr)
+        return code
+    code = run_restore(options) if options.restore_from else run_qualification(options)
+    print(f"AI_MODULE_RECOVERY exit={code} operation={'restore' if options.restore_from else 'qualify'} "
+          f"executed={str(options.execute).lower()} output={options.output}")
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

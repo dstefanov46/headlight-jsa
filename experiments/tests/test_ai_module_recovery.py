@@ -7,6 +7,9 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+import hashlib
+import shutil
+import subprocess
 
 from experiments.scripts import ai_module_recovery_state as state
 from experiments.scripts import ai_module_recovery_observation as observation
@@ -345,6 +348,7 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(code, 0, summary)
         self.assertTrue(summary["qualification_passed"])
         self.assertTrue(summary["restoration_confirmed"])
+
         self.assertEqual([p[-1]["value"] for p in self.io.mutations], [0, 1])
         self.assertEqual(len(self.io.preflights), 2)
         events = [json.loads(x) for x in (self.output / "events.jsonl").read_text().splitlines()]
@@ -436,6 +440,67 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(code, 1, summary)
         self.assertFalse(summary["checks"].get("fault-verified", False))
         self.assertTrue(summary["restoration_confirmed"])
+
+
+class CommandTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def test_dry_run_never_accesses_live_services_and_checksums_its_plan(self):
+        output = self.root / "dry run"
+        with patch.object(recovery.RecoveryIO, "kubectl", side_effect=AssertionError("live access")), \
+             patch.object(recovery.RecoveryIO, "read_deployment", side_effect=AssertionError("live access")), \
+             patch.object(recovery.RecoveryIO, "forward", side_effect=AssertionError("forward")):
+            self.assertEqual(recovery.main(["--output", str(output)]), 0)
+        summary = json.loads((output / "summary.json").read_text())
+        self.assertFalse(summary["executed"])
+        self.assertIsNone(summary["qualification_passed"])
+        for line in (output / "SHA256SUMS").read_text().splitlines():
+            digest, name = line.split("  ", 1)
+            self.assertEqual(digest, hashlib.sha256((output / name).read_bytes()).hexdigest())
+
+    def test_invalid_arguments_write_exit_two_and_never_access_live_services(self):
+        for index, flags in enumerate((["--outage-seconds", "301"], ["--recovery-timeout", "0"],
+            ["--context", "unknown"], ["--deployment", "--bad"], ["--unknown"])):
+            output = self.root / f"invalid-{index}"
+            with self.subTest(flags=flags), patch.object(recovery, "default_output", return_value=output):
+                self.assertEqual(recovery.main(["--output", str(output), *flags]), 2)
+                self.assertEqual(json.loads((output / "summary.json").read_text())["exit_code"], 2)
+
+    def test_collision_does_not_overwrite_an_existing_report(self):
+        output = self.root / "existing"
+        output.mkdir()
+        (output / "summary.json").write_text("keep")
+        self.assertEqual(recovery.main(["--output", str(output)]), 2)
+        self.assertEqual((output / "summary.json").read_text(), "keep")
+
+    def test_restore_without_execute_only_plans_and_preserves_source(self):
+        source, output = self.root / "source", self.root / "recovery dry"
+        source.mkdir()
+        saved = state.snapshot_target(deployment(), [ai_pod()])
+        state.write_journal(source / "restoration-journal.json", {"run_id": "old", "saved": saved.to_dict(),
+            "target": {"context": "cluster3", "namespace": "trainticket", "deployment": "ai-module-v2"}})
+        before = (source / "restoration-journal.json").read_bytes()
+        with patch.object(recovery.RecoveryIO, "read_deployment", side_effect=AssertionError("live access")):
+            self.assertEqual(recovery.main(["--restore-from", str(source), "--output", str(output)]), 0)
+        summary = json.loads((output / "summary.json").read_text())
+        self.assertEqual(summary["operation"], "restore")
+        self.assertFalse(summary["executed"])
+        self.assertIsNone(summary["qualification_passed"])
+        self.assertEqual((source / "restoration-journal.json").read_bytes(), before)
+
+    def test_shell_arguments_and_all_exit_statuses(self):
+        bash = shutil.which("bash")
+        if not bash and os.name == "nt":
+            path = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Git/bin/bash.exe"
+            bash = str(path) if path.exists() else None
+        if not bash:
+            self.skipTest("Bash unavailable")
+        result = subprocess.run([bash, "experiments/tests/test_ai_module_recovery_shell.sh"],
+            cwd=recovery.ROOT, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
