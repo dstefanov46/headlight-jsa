@@ -1,0 +1,23 @@
+{
+  "prometheus": [
+    {
+      "context": "cluster2",
+      "namespace": "monitoring",
+      "service": "prometheus-kube-prometheus-prometheus",
+      "port": 9090
+    },
+    {
+      "context": "cluster3",
+      "namespace": "monitoring",
+      "service": "prometheus-kube-prometheus-prometheus",
+      "port": 9090
+    },
+    {
+      "context": "karmada-host",
+      "namespace": "headlight-monitoring",
+      "service": "headlight-host-prometheus",
+      "port": 9090
+    }
+  ],
+  "duration_seconds": 150
+}

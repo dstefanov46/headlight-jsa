@@ -1,0 +1,24 @@
+{
+  "spec": {
+    "replicas": 1,
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "name": "ai-module-v2",
+            "env": [
+              {
+                "name": "HEADLIGHT_ACTION_HANDLER_URL",
+                "value": "http://172.18.0.6:30186/placements"
+              },
+              {
+                "name": "HEADLIGHT_PROMETHEUS_URL",
+                "value": "http://172.18.0.3:31610,http://172.18.0.4:30907"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
