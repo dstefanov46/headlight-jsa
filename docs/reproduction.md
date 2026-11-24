@@ -143,6 +143,88 @@ python -m unittest experiments.tests.test_preflight_capture
 bash experiments/tests/test_preflight_capture_shell.sh
 ```
 
+### <span style="color: #0000FF">Qualify AI module interruption and recovery</span>
+
+<span style="color: #0000FF">After preflight passes, Stage 2 checks application
+continuity and AI recovery when the AI Deployment is scaled to zero and its
+original desired count is restored. The runner preserves its template, images,
+policy and actuation settings. It uses the existing monitoring configuration.
+This qualification is separate from a measured workload campaign.</span>
+
+```bash
+# Default: a plan only, with no Kubernetes or monitoring access.
+bash experiments/scripts/qualify_ai_module_recovery.sh \
+  --config results/preflight-ai-restoration/proposed-capture-config.json
+
+# On the intended experiment VM, run one live qualification.
+export HEADLIGHT_KUBECONFIG=/path/to/the/repaired/headlight-testbed.config
+bash experiments/scripts/qualify_ai_module_recovery.sh --execute \
+  --config results/preflight-ai-restoration/proposed-capture-config.json \
+  --output results/ai-module-recovery/my-first-live-qualification
+```
+
+<span style="color: #0000FF">Default target is cluster3/trainticket/ai-module-v2.
+Options --context, --namespace and --deployment select another target, which
+must agree with the AI component selected by preflight. Observation windows
+default to 150 seconds and the confirmed outage to 90 seconds. Scrape intervals
+can extend each observation/hold window to five minutes. Shutdown has a
+120-second deadline. Readiness and fresh runtime records share a 300-second
+recovery deadline. A final independent preflight adds another capture window.
+Bounded discovery and API calls add time.</span>
+
+<span style="color: #0000FF">The runner first requires a fresh passing preflight,
+then captures a separate baseline window with instance-lifetime checks before
+injecting the fault. This additional baseline window defaults to 150 seconds.
+It rejects stopped, ambiguous or externally autoscaled AI targets and detected
+active campaigns. It continues token-free application probes and member
+Deployment observations during the interruption. Expected AI absence is marked
+explicitly during the verified outage. It is never represented as zero CPU or
+memory. Non-AI components still need resource coverage, and replacement AI pods
+must supply their own fresh samples and ordered runtime-ready/decision records.
+A ready pod alone does not establish runtime recovery.</span>
+
+<span style="color: #0000FF">Each run writes to a fresh directory under
+results/ai-module-recovery unless --output is supplied. Read summary.json and
+report.md for separate continuity, fault, runtime and restoration outcomes.
+operation, executed and qualification_passed distinguish a dry-run, live
+qualification and explicit recovery. Exit 0 indicates a successful operation,
+not necessarily a live qualification. Exit 1 indicates qualification failure
+without an unresolved mutation. Exit 2 indicates invalid input or output
+selection. Exit 3 requires operator attention because restoration is unconfirmed
+or blocked. SHA256SUMS covers the run's files and nested preflight captures.</span>
+
+<span style="color: #0000FF">The restoration journal is written before a scale
+request. Ordinary interruption attempts restoration before owned port-forwards
+are stopped. A changed Deployment UID, template or unexpected replica count
+blocks a blind restoration. SIGKILL, host failure and API loss can prevent
+automatic recovery. After inspecting the reported conflict and target state,
+use the interrupted run's journal to attempt explicit recovery:</span>
+
+```bash
+# Review recovery without live access first.
+bash experiments/scripts/qualify_ai_module_recovery.sh \
+  --restore-from results/ai-module-recovery/INTERRUPTED-RUN
+
+# Restore only the saved target's original desired count and verify readiness.
+bash experiments/scripts/qualify_ai_module_recovery.sh --execute \
+  --restore-from results/ai-module-recovery/INTERRUPTED-RUN
+```
+
+<span style="color: #0000FF">Explicit recovery writes a new receipt directory
+linked to the source journal and preserves the original evidence. A successful
+receipt confirms restoration, with qualification_passed=null. It does not turn
+an interrupted qualification into a passed experiment. Never substitute a
+recreated Deployment with the same name for the original UID. Recovery uses
+the currently configured kubeconfig, so select the same repaired VM context
+configuration before running it. HEADLIGHT_RECOVERY_PYTHON can select a Python 3
+executable, falling back to HEADLIGHT_PREFLIGHT_PYTHON and then python3.</span>
+
+```bash
+python -m unittest experiments.tests.test_ai_module_recovery \
+  experiments.tests.test_preflight_capture
+bash experiments/tests/test_ai_module_recovery_shell.sh
+```
+
 ### <span style="color: #0000FF">Run the measured matrix</span>
 
 Prepare the Kind/Karmada federation with Istio, Prometheus and Metrics Server.

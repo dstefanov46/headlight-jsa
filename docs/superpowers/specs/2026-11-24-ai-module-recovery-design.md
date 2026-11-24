@@ -1,8 +1,9 @@
 # Stage 2: AI module shutdown and recovery
 
-Status: design for approval. The user selected AI module interruption and approved
+Status: <span style="color: #0000FF">design approved by the user on 24 November
+2026</span>. The user selected AI module interruption and approved
 the seven main headings on 24 November 2026. Timing, command interface and
-acceptance rules below are assistant proposals for review.
+acceptance rules below are <span style="color: #0000FF">accepted design decisions.</span>
 
 ## 1. Objective and scope
 
