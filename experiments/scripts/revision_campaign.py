@@ -38,7 +38,7 @@ def make_plan(config, seed=101, fault_config=None, prepare=True):
     ai=capture.get('components',{}).get('ai-module',{})
     if capture.get('namespace','trainticket')!='trainticket' or ai.get('context','cluster3')!='cluster3' or ai.get('namespace','trainticket')!='trainticket' or ai.get('labels',{}).get('app','ai-module-v2')!='ai-module-v2':
         raise ValueError('this campaign requires the frozen cluster3/trainticket/ai-module-v2 topology')
-    scripts = ROOT / 'experiments/scripts' 
+    scripts = ROOT / 'experiments/scripts'
     def stage(name, script, options=(), result='summary.json', budget=1800):
         return {'name': name, 'command': [sys.executable, str(scripts/script), '--output', '{output}', *options],
                 'result_file': result, 'timeout_seconds': budget}

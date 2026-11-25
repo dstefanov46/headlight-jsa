@@ -74,7 +74,7 @@ class BatchTests(unittest.TestCase):
             batch.run_campaign(self.root/"three",execute=True,runner=FakeRunner(),resume_from=self.root/"two")
 
     def test_repaired_controller_endpoint_replaces_stale_inherited_value(self):
-        env=batch.inherited_environment({"HEADLIGHT_PROMETHEUS_URL":"http://new:9090", 
+        env=batch.inherited_environment({"HEADLIGHT_PROMETHEUS_URL":"http://new:9090",
                                        "HEADLIGHT_CONTROLLER_PROMETHEUS_URL":"http://old:9090"})
         self.assertEqual(env["HEADLIGHT_CONTROLLER_PROMETHEUS_URL"],"http://new:9090")
 
