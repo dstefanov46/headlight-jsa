@@ -225,6 +225,23 @@ python -m unittest experiments.tests.test_ai_module_recovery \
 bash experiments/tests/test_ai_module_recovery_shell.sh
 ```
 
+### <span style="color: #0000FF">Inspect predictive readiness before measurement</span>
+
+<span style="color: #0000FF">After restoring the existing testbed, inspect the running AI module without stopping it or submitting placements:</span>
+
+```bash
+export HEADLIGHT_KUBECONFIG="$PWD/.kube/headlight-testbed.config"
+python3 experiments/scripts/predictive_readiness.py
+```
+
+<span style="color: #0000FF">This normally takes seconds, with bounded dependency calls. It writes report.md and summary.json under results/predictive-readiness/. Exit 0 means the snapshot passed, 1 means incomplete or failed evidence, and 2 means invalid arguments or an unusable output directory. Optional --output requires a new directory. --context, --namespace and --deployment select the target (the AI container must have the Deployment name). HEADLIGHT_KUBECONFIG and KUBECONFIG are supported.</span>
+
+<span style="color: #0000FF">The latest decision must be from the current container lifetime, match its exposed bundle ID, and be no older than 60 seconds. Active scalable services need matching diagnostics from that interval, usable inference, and fresh predictive inputs. Masked inputs remain acceptable when the runtime considers prediction usable. Missing diagnostics fail explicitly rather than inferring freshness from a running pod. Fixed and absent services do not establish predictive operation. A scale action is not required.</span>
+
+<span style="color: #0000FF">The dependency probes run inside the existing AI container using python3. They use its configured Prometheus and Actions Handler URLs, including explicit command arguments. Prometheus must answer a read-only time() query. The Actions Handler probe establishes TCP connectivity only, not endpoint identity, authentication or placement acceptance. The check requires get, pods/log and pods/exec access. It exports neither raw logs nor environment contents.</span>
+
+<span style="color: #0000FF">Run against an already warmed AI instance. A new frozen model needs about six minutes of history. Idle application metrics may be missing without representative traffic, so a failed snapshot can reflect idle inputs rather than a broken deployment. Diagnostics printed just after a decision can also be temporarily incomplete: repeat the short check after the next interval. Inspect the report before starting measurement. This check neither generates traffic nor changes configuration, and does not establish forecast accuracy, successful actuation, or manuscript-wide acceptance.</span>
+
 ### <span style="color: #0000FF">Run the measured matrix</span>
 
 Prepare the Kind/Karmada federation with Istio, Prometheus and Metrics Server.

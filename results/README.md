@@ -21,3 +21,5 @@ component resource coverage. It establishes the repaired testbed baseline for
 subsequent experiments. It is separate from the measured controller comparison.
 The [repair handoff](preflight-ai-restoration/README.txt) documents the monitoring
 configuration and VM-specific repair patches.</span>
+
+<span style="color: #0000FF">`predictive-readiness/` contains short read-only AI input/dependency inspections from `experiments/scripts/predictive_readiness.py`. Each unique directory contains a compact report and JSON summary, not a measured workload result or interruption qualification.</span>

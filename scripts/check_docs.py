@@ -15,6 +15,9 @@ VALIDATION_ARTIFACTS_PATH = "results/controller-archive/README.md"
 CURATED_RESULT_DOCS = {
     "results/controller-archive/README.md",
     "results/preflight-capture/20261124-host-monitoring-installed-150s/report.md",
+    "results/ai-module-recovery/20261125T143409Z-b7845ffb1d/report.md",
+    "results/ai-module-recovery/20261125T143409Z-b7845ffb1d/report-automated-original.md",
+    "results/ai-module-recovery/20261125T143409Z-b7845ffb1d/baseline/report.md",
     "results/headlight-v2-live/seed101-103-aggregate-20261005/all-metrics.md",
     "results/headlight-v2-live/seed101-103-aggregate-20261005/report.md",
 }
