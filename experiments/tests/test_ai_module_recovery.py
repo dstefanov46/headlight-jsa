@@ -219,6 +219,37 @@ class ObservationTests(unittest.TestCase):
         self.io.runtime_logs = lambda *_: '1970-01-01T00:16:43Z HEADLIGHT_V2_DECISION_INTERVAL {"timestamp":1003}\n'
         self.assertFalse(self.observer.runtime_recovered([p], 1000))
 
+    def test_ready_marker_survives_rotation_only_for_same_container_instance(self):
+        self.io.time = lambda: 1010
+        self.observer.expected_identities = {"bundle_id": "bundle", "policy_sha256": "policy"}
+        pod = ai_pod("new", "ai-new", 1001)
+        ready = ('1970-01-01T00:16:42Z HEADLIGHT_V2_RUNTIME_READY '
+                 '{"bundle_id":"bundle","policy_sha256":"policy","shadow_mode":false,'
+                 '"effective_policy":{"reactive_emergency_enabled":false}}\n')
+        decision = ('1970-01-01T00:16:43Z {"event":"HEADLIGHT_V2_DECISION_INTERVAL",'
+                    '"timestamp":1003,"bundle_id":"bundle","shadow_mode":false,"decisions":[]}\n')
+        self.io.runtime_logs = lambda *_: ready
+        self.assertFalse(self.observer.runtime_recovered([pod], 1000))
+        self.io.runtime_logs = lambda *_: decision
+        self.assertTrue(self.observer.runtime_recovered([pod], 1000))
+        self.assertEqual(self.observer.runtime_records["new"]["ready_at"], 1002)
+        for change in ("uid", "container", "birth", "restore", "policy"):
+            with self.subTest(change=change):
+                other = copy.deepcopy(pod)
+                restored = 1000
+                self.observer.expected_identities["policy_sha256"] = "policy"
+                if change == "uid":
+                    other["metadata"]["uid"] = "another"
+                elif change == "container":
+                    other["status"]["containerStatuses"][0]["containerID"] = "container://restart"
+                elif change == "birth":
+                    other["status"]["containerStatuses"][0]["state"]["running"]["startedAt"] = "1970-01-01T00:16:42Z"
+                elif change == "restore":
+                    restored = 1000.5
+                else:
+                    self.observer.expected_identities["policy_sha256"] = "different"
+                self.assertFalse(self.observer.runtime_recovered([other], restored))
+
     def test_evidence_limit_leaves_reserved_space_for_recovery(self):
         writer = observation.EvidenceWriter(Path(self.temp.name) / "budget", limit=10, reserve=1000)
         with self.assertRaises(state.SafetyError):

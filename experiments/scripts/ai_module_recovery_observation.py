@@ -48,6 +48,7 @@ class Observer:
         self.instances = {}
         self.phase_samples = {}
         self.runtime_records = {}
+        self.runtime_ready = {}
         self.capture = preflight.Capture(Path(output), config, io)
         self.capture.record = lambda name, payload: self.writer.record(name, {
             "timestamp": io.time(), "phase": self.phase, **payload})
@@ -229,9 +230,15 @@ class Observer:
             logs = self.io.runtime_logs(self.target, pod["metadata"]["name"], self.saved.container)
             if len(logs.encode()) > 8 * 1024 * 1024:
                 raise SafetyError("runtime-log-byte-limit")
-            ready = None
+            # Logs can rotate between polls. Keep only validated readiness,
+            # scoped to this exact runtime instance and restoration contract.
+            identity = (uid, status.get("containerID"), birth, restore_requested_at,
+                        tuple(sorted((name, statuses[name].get("imageID")) for name in self.saved.images)),
+                        tuple(sorted(self.expected_identities.items())), self.saved.actuation,
+                        self.saved.reactive_emergency, self.saved.template_sha256)
+            cached = self.runtime_ready.get(identity) if status.get("containerID") else None
+            ready, observed_ready = cached if cached else (None, None)
             decision = None
-            observed_ready = None
             observed_decision = None
             for line in logs.splitlines():
                 try:
@@ -273,6 +280,8 @@ class Observer:
                 "observed_ready": observed_ready, "observed_decision": observed_decision,
                 "image_ids": {name: statuses[name].get("imageID") for name in self.saved.images},
                 "template_sha256": self.saved.template_sha256}
+            if ready is not None and status.get("containerID"):
+                self.runtime_ready[identity] = (ready, observed_ready)
             self.runtime_records[uid] = result
             self.writer.record("runtime", result)
             complete = complete and result["passed"]
