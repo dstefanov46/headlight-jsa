@@ -1,0 +1,29 @@
+I reread the original PDF in the reviewer archive (C:/Users/dimit/softwarex/SOFTX-D-26-01038-reviews.zip). Neither reviewer requests a 15-minute AI recovery qualification or specifies its thresholds. Those were our engineering choices.
+
+Reviewer 1 asks us to evaluate failure cases and explain degraded behaviour, particularly when capacity is unavailable or status is stale. Reviewer 2 asks for genuine software evaluation.
+
+For the AI interruption experiment, I recommend these narrower conditions for accepting the evidence:
+
+| Condition | Evidence needed |
+|---|---|
+| Establish the starting state | AI module and application are operating before interruption; identify the software/configuration used. |
+| Demonstrate the interruption | Timestamped evidence that the AI module stopped and remained absent for the reported interval. |
+| Observe degraded behaviour | Record application request outcomes and replica/placement behaviour during the interruption. Report any failures or stalls. |
+| Demonstrate restoration | Restore the AI module and show that its decision loop resumes. Record recovery time and whether manual intervention was needed. |
+| Preserve an interpretable record | Retain the relevant logs, request results, replica observations, configuration, and any collection gaps. |
+
+Application failures do not make the experiment unusable. They are results to report. Likewise, recovery exceeding 300 seconds could be a measured limitation rather than grounds to discard the run. A claim of uninterrupted service would, however, require evidence supporting that claim.
+
+The following should not automatically block acceptance of this failure-case evidence:
+
+- CPU and memory coverage for every container in every phase.
+- An additional 150-second baseline observation.
+- Exact log-marker formatting, when equivalent evidence establishes resumed operation.
+- A universal 300-second recovery cutoff.
+- A second exhaustive preflight after recovery.
+
+Resource use and overhead remain reviewer requests for the evaluation overall; they need not become exhaustive acceptance gates for this particular interruption test.
+
+There is also an important scope limit: stopping the AI module alone does not fully address Reviewer 1’s concern about make-before-break under unavailable capacity or stale status. We should describe it as an AI interruption/degraded-operation case, without claiming it validates all availability failure scenarios.
+
+These are proposed manuscript evidence acceptance conditions. The current script still enforces its stricter checks, and an existing failed qualification must remain labelled as such—even if some of its observations are usable in the paper.

@@ -718,10 +718,7 @@ class Capture:
                             unattributed.append({"source_context": monitor["context"], "signal": signal_name,
                                                  "labels": labels, "reason": error})
                             continue
-                        target_intervals = {parse_duration(t.get("scrapeInterval", "")) for t in monitor.get("targets", [])
-                            if t.get("labels") and all(labels.get(k) == v for k, v in t["labels"].items())}
-                        target_intervals.discard(None)
-                        interval = next(iter(target_intervals)) if len(target_intervals) == 1 else None
+                        interval = scrape_interval(labels, monitor.get("targets", []))
                         result = assess_samples(series.get("values", []), start, end, interval)
                         coverage[key, signal_name].append({"source_context": monitor["context"],
                             "endpoint": monitor["url"], "labels": labels, **result})
@@ -803,6 +800,24 @@ def parse_duration(value):
     if not parts or "".join(a + b for a, b in parts) != value:
         return None
     return sum(float(number) * {"ms": .001, "s": 1, "m": 60, "h": 3600}[unit] for number, unit in parts)
+
+
+def scrape_interval(labels, targets):
+    """Match scrape identity without workload labels overwritten by honor_labels."""
+    intervals = set()
+    for target in targets:
+        identity = target.get("labels", {})
+        if not all(labels.get(key) and labels.get(key) == identity.get(key)
+                   for key in ("job", "instance")):
+            continue
+        # These distinguish endpoints on the same instance when present.
+        keys = ("metrics_path", "endpoint", "service", "cluster", "cluster_name", "kubernetes_cluster")
+        if any(key in identity and labels.get(key) != identity[key] for key in keys):
+            continue
+        interval = parse_duration(target.get("scrapeInterval", ""))
+        if interval is not None:
+            intervals.add(interval)
+    return next(iter(intervals)) if len(intervals) == 1 else None
 
 
 def assess_samples(values, start, end, interval):

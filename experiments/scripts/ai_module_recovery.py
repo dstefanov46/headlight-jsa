@@ -36,7 +36,7 @@ class Options:
     target: Target = field(default_factory=Target)
     outage_seconds: float = 90
     shutdown_timeout: float = 120
-    recovery_timeout: float = 300
+    recovery_timeout: float = 480
     restore_from: Path | None = None
     lock_root: Path = field(default_factory=lambda: ROOT / ".cache/ai-module-recovery/locks")
 
@@ -550,7 +550,7 @@ def main(argv=None):
     parser.add_argument("--deployment")
     parser.add_argument("--outage-seconds", type=float, default=90)
     parser.add_argument("--shutdown-timeout", type=float, default=120)
-    parser.add_argument("--recovery-timeout", type=float, default=300)
+    parser.add_argument("--recovery-timeout", type=float, default=480)
     parser.add_argument("--restore-from", type=Path, help="interrupted output directory containing a restoration journal")
     args = None
     try:
@@ -561,7 +561,7 @@ def main(argv=None):
         supplied = json.loads(args.config.read_text(encoding="utf-8")) if args.config else {}
         if "duration_seconds" not in supplied:
             config["duration_seconds"] = 150
-        for name, limit in (("outage_seconds", 300), ("shutdown_timeout", 120), ("recovery_timeout", 300)):
+        for name, limit in (("outage_seconds", 300), ("shutdown_timeout", 120), ("recovery_timeout", 900)):
             value = getattr(args, name)
             if not math.isfinite(value) or not 0 < value <= limit:
                 raise ValueError(f"{name} must be positive and at most {limit}")

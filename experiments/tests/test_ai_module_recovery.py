@@ -152,6 +152,24 @@ class StateTests(unittest.TestCase):
                     pass
 
 
+class ScrapeIntervalTests(unittest.TestCase):
+    def test_honor_labels_namespace_does_not_hide_target_interval(self):
+        labels = {"job": "kubelet", "instance": "node:10250", "namespace": "trainticket",
+                  "metrics_path": "/metrics/cadvisor", "service": "kubelet"}
+        target = {"labels": dict(labels, namespace="kube-system"), "scrapeInterval": "30s"}
+        self.assertEqual(preflight.scrape_interval(labels, [target]), 30)
+        self.assertTrue(preflight.assess_samples([[0, 1], [20, 1], [60, 1], [80, 1]],
+                                               0, 121, preflight.scrape_interval(labels, [target]))["passed"])
+
+    def test_other_instance_or_ambiguous_interval_is_not_used(self):
+        labels = {"job": "kubelet", "instance": "node:10250"}
+        self.assertIsNone(preflight.scrape_interval(labels, [
+            {"labels": dict(labels, instance="other:10250"), "scrapeInterval": "30s"}]))
+        self.assertIsNone(preflight.scrape_interval(labels, [
+            {"labels": labels, "scrapeInterval": "30s"},
+            {"labels": labels, "scrapeInterval": "60s"}]))
+
+
 class ObservationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -266,6 +284,16 @@ class ObservationTests(unittest.TestCase):
             '1970-01-01T00:16:43Z {"event":"HEADLIGHT_V2_DECISION_INTERVAL","timestamp":1003,'
             '"bundle_id":"bundle","shadow_mode":false,"decisions":[]}\n')
         self.assertTrue(self.observer.runtime_recovered([ai_pod("new", "ai-new", 1001)], 1000))
+
+    def test_runtime_reports_rejected_decision_without_raw_payload(self):
+        self.test_actual_json_event_runtime_output_is_accepted()
+        self.io.runtime_logs = lambda *_: (
+            '1970-01-01T00:16:44Z {"event":"HEADLIGHT_V2_DECISION_INTERVAL",'
+            '"timestamp":999,"bundle_id":"bundle","shadow_mode":false,"decisions":[],"secret":"private-token"}\n')
+        self.assertFalse(self.observer.runtime_recovered([ai_pod("new", "ai-new", 1001)], 1000))
+        result = self.observer.runtime_records["new"]
+        self.assertEqual(result["rejection_reasons"], {"decision-timestamp-out-of-range": 1})
+        self.assertNotIn("private-token", json.dumps(result))
 
     def test_runtime_evidence_retains_only_verified_identity_and_mode_fields(self):
         self.test_actual_json_event_runtime_output_is_accepted()
@@ -563,6 +591,11 @@ class CommandTests(unittest.TestCase):
         for line in (output / "SHA256SUMS").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(digest, hashlib.sha256((output / name).read_bytes()).hexdigest())
+
+    def test_recovery_deadline_covers_frozen_model_warmup(self):
+        self.assertGreaterEqual(recovery.Options(output=self.root, target=state.Target()).recovery_timeout, 480)
+        output = self.root / "warmup"
+        self.assertEqual(recovery.main(["--output", str(output), "--recovery-timeout", "480"]), 0)
 
     def test_invalid_arguments_write_exit_two_and_never_access_live_services(self):
         for index, flags in enumerate((["--outage-seconds", "301"], ["--recovery-timeout", "0"],

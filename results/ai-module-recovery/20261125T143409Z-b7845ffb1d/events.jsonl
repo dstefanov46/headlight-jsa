@@ -1,0 +1,17 @@
+{"event": "baseline-started", "timestamp": 1795617413.4473891}
+{"event": "baseline-completed", "timestamp": 1795617565.6373925}
+{"desired": 0, "event": "scale-requested", "timestamp": 1795617565.6468556}
+{"desired": 0, "event": "scale-acknowledged", "timestamp": 1795617582.6856894}
+{"event": "outage-confirmed", "timestamp": 1795617602.0690334}
+{"event": "outage-started", "timestamp": 1795617602.0698388}
+{"event": "outage-completed", "timestamp": 1795617754.3560317}
+{"event": "restoration-requested", "original_replicas": 1, "timestamp": 1795617754.426688}
+{"desired": 1, "event": "scale-requested", "timestamp": 1795617754.4272902}
+{"desired": 1, "event": "scale-acknowledged", "timestamp": 1795617771.4945838}
+{"event": "restoration-confirmed", "timestamp": 1795617773.896459}
+{"event": "runtime-recovered", "timestamp": 1795618108.608923}
+{"event": "recovered-started", "timestamp": 1795618108.609314}
+{"event": "restoration-requested", "original_replicas": 1, "timestamp": 1795618260.933953}
+{"desired": 1, "event": "scale-requested", "timestamp": 1795618260.9345953}
+{"desired": 1, "event": "scale-acknowledged", "timestamp": 1795618277.94599}
+{"event": "restoration-confirmed", "timestamp": 1795618280.0306156}

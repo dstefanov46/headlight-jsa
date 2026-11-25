@@ -1,6 +1,7 @@
 """Phase evidence with original sample timestamps and per-instance attribution."""
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime
 import json
 import math
@@ -188,10 +189,7 @@ class Observer:
                     continue
                 key = keys[0]
                 life = eligible[key]
-                intervals = {preflight.parse_duration(t.get("scrapeInterval", "")) for t in monitor.get("targets", [])
-                    if t.get("labels") and all(labels.get(k) == v for k, v in t["labels"].items())}
-                intervals.discard(None)
-                interval = next(iter(intervals)) if len(intervals) == 1 else None
+                interval = preflight.scrape_interval(labels, monitor.get("targets", []))
                 result = preflight.assess_samples(series.get("values", []), max(start, life["birth"], life["first_seen"]),
                     min(end, life["end"] if life["end"] is not None else end), interval)
                 streams[key, signal].append(result)
@@ -240,14 +238,19 @@ class Observer:
             ready, observed_ready = cached if cached else (None, None)
             decision = None
             observed_decision = None
+            rejected = Counter()
             for line in logs.splitlines():
                 try:
                     stamp, text = line.split(" ", 1)
                     when = timestamp(stamp)
                     if when is None or when < max(birth, restore_requested_at) or when > self.io.time() + 1:
+                        rejected["log-timestamp-out-of-range"] += 1
                         continue
                     if text.startswith("{"):
                         record = json.loads(text)
+                        if not isinstance(record, dict):
+                            rejected["non-object-record"] += 1
+                            continue
                         marker = record.get("event")
                     else:
                         marker, payload = text.split(" ", 1)
@@ -255,8 +258,10 @@ class Observer:
                     if marker not in ("HEADLIGHT_V2_RUNTIME_READY", "HEADLIGHT_V2_DECISION_INTERVAL"):
                         continue
                     if record.get("bundle_id") != self.expected_identities.get("bundle_id") or not self.expected_identities.get("bundle_id"):
+                        rejected["bundle-id-mismatch"] += 1
                         continue
                     if record.get("shadow_mode") is not (not self.saved.actuation):
+                        rejected["shadow-mode-mismatch"] += 1
                         continue
                     if marker == "HEADLIGHT_V2_RUNTIME_READY":
                         if (record.get("policy_sha256") == self.expected_identities.get("policy_sha256")
@@ -267,15 +272,25 @@ class Observer:
                                 "actuation": not record["shadow_mode"],
                                 "reactive_emergency": record["effective_policy"]["reactive_emergency_enabled"]}
                             observed_decision = None
+                        else:
+                            rejected["readiness-policy-mismatch"] += 1
                     elif ready is not None and when >= ready and isinstance(record.get("decisions"), list):
                         stamp = record.get("timestamp")
                         if type(stamp) in (int, float) and math.isfinite(stamp) and max(birth, restore_requested_at) <= stamp <= self.io.time() + 1:
                             decision = when
                             observed_decision = {"bundle_id": record["bundle_id"], "source_timestamp": stamp,
                                                  "actuation": not record["shadow_mode"]}
+                        else:
+                            rejected["decision-timestamp-out-of-range"] += 1
+                    else:
+                        reason = ("decision-before-readiness" if ready is None or when < ready
+                                  else "decisions-not-list")
+                        rejected[reason] += 1
                 except (ValueError, TypeError):
+                    rejected["malformed-log-record"] += 1
                     continue
             result = {"pod": pod["metadata"]["name"], "uid": uid, "container": self.saved.container,
+                "rejection_reasons": dict(rejected),
                 "ready_at": ready, "decision_at": decision, "passed": ready is not None and decision is not None,
                 "observed_ready": observed_ready, "observed_decision": observed_decision,
                 "image_ids": {name: statuses[name].get("imageID") for name in self.saved.images},

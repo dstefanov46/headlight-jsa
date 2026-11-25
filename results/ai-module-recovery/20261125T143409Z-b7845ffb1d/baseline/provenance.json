@@ -1,0 +1,69 @@
+{
+  "capture_window": {
+    "end": 1795617405.0185127,
+    "start": 1795617254.5932276
+  },
+  "checkout": {
+    "bundle_id": "c37050a44dd2fc876bf6523aaeabdd364af7608ffeee5e1586a6cb8bbaaaeb4a",
+    "file_sha256": {
+      "experiments/assets/headlight-v2/README.md": "c8efbe6316aee50a3f6367d4c6b262f71c28111c448fd6ae3983b4f6de0f7d98",
+      "experiments/assets/headlight-v2/execution-environment.json": "9e081190ff6a5413cdb8d1d76522d60d0ed0dbf4931550f916da880fded5bd85",
+      "experiments/assets/headlight-v2/source-1c1d8ea3fe6d.tar.gz": "aeed29755bd5654add5264151dcfae7f60276cb61e328ba096ea1bede24ff8fd",
+      "experiments/assets/headlight-v2/source-capsule.json": "7a139b284f8f17286b6e419ad9968612d89894cde417d754b9469903d249bf51",
+      "experiments/configs/live-v2/runtime-lock.json": "212cfec8474af54e412175b12540a92298910cd446eae747104187912d7bc814",
+      "experiments/configs/models/headlight-v2-closed-loop-policy.json": "44f1eec3ea4d515e2f18ae91db8e839a095c41f8ce41afa9d5ba933ee096c07f",
+      "results/headlight-v2-live/bundle-full-seed-601/SHA256SUMS": "004009d3a757e7ff6d7b5b404365d120e43cdb30c03056b9c75bd431cdf0cfc6",
+      "results/headlight-v2-live/bundle-full-seed-601/adjacency.json": "614db9f3fd942663ff05929967394dbc19728363481616d36d57be49f623efe2",
+      "results/headlight-v2-live/bundle-full-seed-601/calibration.json": "a7d7c5509868429e03db2834a91cb738095cd82ad8b873224cab0376363efb37",
+      "results/headlight-v2-live/bundle-full-seed-601/checkpoint.pt": "f00e9f7ec37c0fe4d2850a9140b454dcb33aa611c9926648b225467f0028649a",
+      "results/headlight-v2-live/bundle-full-seed-601/feature_schema.json": "786f2b450da32eb309a46557815ed7de255565585e3ee5b053877c67d80720aa",
+      "results/headlight-v2-live/bundle-full-seed-601/metadata.json": "4c9a5e14bf7591843eab190c2e7484770f8268708e47e35973ab9b84c27d2d04",
+      "results/headlight-v2-live/bundle-full-seed-601/model_config.json": "844bdea5efcd1f4ce7ddffc13c267fc23a8d26b6a2aa0cf8de61f65eef65a9d0"
+    },
+    "policy_sha256": "44f1eec3ea4d515e2f18ae91db8e839a095c41f8ce41afa9d5ba933ee096c07f",
+    "source_sha256": "1c1d8ea3fe6d9e9e2c0c1ea8895219f91fb6df1995c6203ba81c4d30ed0d86ad",
+    "verified": true
+  },
+  "config_sha256": "f9d54d1b7313d8a397b9bc862c3e8aaf3eaf5f2301a884d43e21498c43e2a6a9",
+  "configuration": {
+    "components": {},
+    "duration_seconds": 150,
+    "gateway": null,
+    "interval_seconds": 15,
+    "namespace": "trainticket",
+    "prometheus": [
+      {
+        "context": "cluster2",
+        "namespace": "monitoring",
+        "port": 9090,
+        "service": "prometheus-kube-prometheus-prometheus"
+      },
+      {
+        "context": "cluster3",
+        "namespace": "monitoring",
+        "port": 9090,
+        "service": "prometheus-kube-prometheus-prometheus"
+      },
+      {
+        "context": "karmada-host",
+        "namespace": "headlight-monitoring",
+        "port": 9090,
+        "service": "headlight-host-prometheus"
+      }
+    ]
+  },
+  "git": {
+    "commit": "0bdf20a705e65d5c013c6e2095550bf49374b902",
+    "dirty": true
+  },
+  "helper_sha256": "ee322c9adbb1a120e6e52b6e9133d04fba17281ef22258f30142e18ff60bebda",
+  "kubeconfig_source": "HEADLIGHT_KUBECONFIG",
+  "metrics": {
+    "cpu": "container_cpu_usage_seconds_total",
+    "memory": "container_memory_working_set_bytes"
+  },
+  "units": {
+    "cpu": "cumulative CPU seconds",
+    "memory": "working-set bytes"
+  }
+}
