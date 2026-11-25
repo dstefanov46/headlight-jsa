@@ -249,13 +249,15 @@ def safe_item(item):
     result["spec"] = {k: spec[k] for k in ("replicas", "selector", "ports") if k in spec}
     if "containers" in spec:
         result["spec"]["containers"] = [{"name": c["name"], "image": c.get("image"),
+            "resources": {kind: {k: v for k, v in values.items() if k in ("cpu", "memory", "ephemeral-storage")}
+                          for kind, values in c.get("resources", {}).items() if kind in ("requests", "limits")},
             "env": [e for e in c.get("env", []) if e.get("name") in IDENTITIES]} for c in spec["containers"]]
     status = item.get("status", {})
     result["status"] = {k: status[k] for k in ("phase", "observedGeneration", "replicas", "readyReplicas",
         "availableReplicas", "desiredNumberScheduled", "numberReady") if k in status}
     result["status"]["conditions"] = [{k: c[k] for k in ("type", "status", "reason") if k in c}
         for c in status.get("conditions", [])]
-    result["status"]["containerStatuses"] = [{k: c[k] for k in ("name", "ready", "image", "imageID", "state") if k in c}
+    result["status"]["containerStatuses"] = [{k: c[k] for k in ("name", "ready", "image", "imageID", "containerID", "state") if k in c}
         for c in status.get("containerStatuses", [])]
     # Container termination messages may contain arbitrary application output.
     for container in result["status"]["containerStatuses"]:

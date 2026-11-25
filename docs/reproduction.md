@@ -271,3 +271,5 @@ Run preparation only on the intended idle testbed. For other controller/seed
 cells, use the selected index's recorded manifest, environment and image inputs,
 and a fresh output directory. Preserve the emergency-disabled policy and
 measurement timings recorded in the selected manifests.
+
+<span style="color: #0000FF">For the remaining revision experiments, use the [VM campaign runbook](revision-vm-campaign.md). It documents the reduced matched pair, five CRP trials, one-command execution, evidence interpretation and guarded resume.</span>
