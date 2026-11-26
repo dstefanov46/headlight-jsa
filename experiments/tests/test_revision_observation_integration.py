@@ -31,9 +31,11 @@ class CaptureIO(FixtureIO):
         return code, payload
 
     def kubectl(self, context, *args):
-        if args[:3] == ("get", "deployment", "ai-module-v2"):
-            return {"spec": {"replicas": 0 if self.cleanup_safe else 1},
-                    "status": {"replicas": 0 if self.cleanup_safe else 1}}
+        if args[:2] == ("get", "deployments") and "--field-selector=metadata.name=ai-module-v2" in args:
+            if self.cleanup_safe is None:
+                return {"items": []}
+            return {"items": [{"spec": {"replicas": 0 if self.cleanup_safe else 1},
+                    "status": {"replicas": 0 if self.cleanup_safe else 1}}]}
         if args[:2] == ("get", "hpa"):
             return {"items": []}
         return super().kubectl(context, *args)
@@ -116,6 +118,11 @@ class IntegrationTests(unittest.TestCase):
         result = self.run_observation(gap=True)
         self.assertEqual(result["status"], "incomplete")
         self.assertFalse(result["resources"]["complete"])
+
+    def test_deleted_ai_deployment_is_safe_hpa_cleanup(self):
+        result = self.run_observation(arm="hpa", cleanup=None)
+        self.assertTrue(result["cleanup_verified"])
+        self.assertNotEqual(result["status"], "restoration-unconfirmed")
 
     def test_unsafe_cleanup_overrides_complete_resources(self):
         result = self.run_observation(cleanup=False)

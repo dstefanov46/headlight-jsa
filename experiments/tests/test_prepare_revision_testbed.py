@@ -36,8 +36,8 @@ class FakeIO:
                                'data': {'haproxy.cfg': self.config, 'sensitive-other-key': 'do-not-save'}})
         if 'get' in argv and 'deployments' in argv:
             if argv[argv.index('--context') + 1] != 'cluster3':
-                return '{"items": []}'
-            return json.dumps({'items': [{'kind': 'Deployment', 'metadata': {'name': 'ai-module-v2',
+                return json.dumps({"items": [{"metadata": {"name": "ts-route"}}, {"metadata": {"name": "unrelated"}}]})
+            return json.dumps({'items': [{'metadata': {'name': 'ts-route'}}, {'kind': 'Deployment', 'metadata': {'name': 'ai-module-v2',
                 'namespace': 'trainticket'}, 'spec': {'replicas': self.replicas, 'template': {'spec': {
                 'containers': [{'name': 'ai-module-v2', 'image': 'local:existing',
                     'env': self.env + [{'name': 'SECRET', 'value': 'do-not-save'}], 'args': self.args}]}}}}]})
@@ -61,6 +61,30 @@ class StartupTests(unittest.TestCase):
             self.assertEqual(set(env), {'HEADLIGHT_KUBECONFIG', 'HEADLIGHT_ACTION_HANDLER_URL',
                                         'HEADLIGHT_PROMETHEUS_URL', 'HEADLIGHT_PREFLIGHT_PROMETHEUS_URL'})
             self.assertEqual(env['HEADLIGHT_PREFLIGHT_PROMETHEUS_URL'], 'http://172.19.0.5:31090')
+
+    def test_application_readiness_waits_in_both_members(self):
+        with tempfile.TemporaryDirectory() as directory:
+            io = FakeIO()
+            output = Path(directory) / 'run'
+            self.assertEqual(startup.main(['--output', str(output), '--execute'], io=io), 0)
+            waits = [c for c in io.calls if 'deployment/ts-route' in c and 'rollout' in c]
+            self.assertEqual({c[c.index('--context') + 1] for c in waits}, {'cluster2', 'cluster3'})
+            self.assertTrue(all('--timeout=180s' in c for c in waits))
+            self.assertFalse(any('deployment/unrelated' in c for c in io.calls))
+            self.assertIn('application-deployments-ready', json.loads((output / 'summary.json').read_text())['completed_steps'])
+
+    def test_application_readiness_timeout_leaves_startup_incomplete(self):
+        class Unready(FakeIO):
+            def run(self, argv, timeout=30):
+                if 'rollout' in argv and 'deployment/ts-route' in argv:
+                    raise startup.StartupError('application-rollout-timeout')
+                return super().run(argv, timeout)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'run'
+            self.assertEqual(startup.main(['--output', str(output), '--execute'], io=Unready()), 1)
+            report = json.loads((output / 'summary.json').read_text())
+            self.assertFalse(report['live_success'])
+            self.assertEqual(report['error'], 'application-rollout-timeout')
 
     def test_invalid_gateway_stops_before_patch(self):
         with tempfile.TemporaryDirectory() as directory:

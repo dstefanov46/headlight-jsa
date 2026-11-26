@@ -12,7 +12,7 @@ from experiments.scripts import revision_crp_trials as mod
 def deployment(name, replicas=5):
     return {"metadata": {"uid": "uid-" + name, "name": name, "namespace": "trainticket", "resourceVersion": "1", "generation": 1},
             "spec": {"replicas": replicas, "selector": {"matchLabels": {"app": name}}},
-            "status": {"replicas": replicas, "availableReplicas": replicas, "observedGeneration": 1}}
+            "status": {"replicas": replicas, "availableReplicas": replicas, "readyReplicas": replicas, "observedGeneration": 1}}
 
 
 class FakeIO:
@@ -59,6 +59,9 @@ class FakeIO:
             resource, name = args[idx + 1:idx + 3]
             obj = self.objects[(context, resource, name)]
             for operation in json.loads(args[args.index("-p") + 1]):
+                if operation['path'] == '/status/availableReplicas' and operation['op'] != 'test':
+                    if operation['value'] > obj['status'].get('readyReplicas', 0):
+                        raise mod.EvidenceError('invalid-available-greater-than-ready')
                 parts = operation["path"].strip("/").split("/")
                 target = obj
                 for part in parts[:-1]:
@@ -73,13 +76,13 @@ class FakeIO:
                     dep = self.objects[(placement["clusterName"], "deployment", "ts-auth")]
                     n = placement["replicas"]
                     dep["spec"]["replicas"] = n
-                    dep["status"].update(replicas=n, availableReplicas=n)
+                    dep["status"].update(replicas=n, readyReplicas=n, availableReplicas=n)
                 fed = self.objects[(context, "deployment", "ts-auth")]
                 n = sum(p["replicas"] for p in obj["spec"]["placements"])
                 fed["spec"]["replicas"] = n
-                fed["status"].update(replicas=n, availableReplicas=n)
+                fed["status"].update(replicas=n, readyReplicas=n, availableReplicas=n)
             elif resource in ("deployment", "statefulset") and "--subresource=status" not in args:
-                obj["status"].update(replicas=obj["spec"]["replicas"], availableReplicas=obj["spec"]["replicas"])
+                obj["status"].update(replicas=obj["spec"]["replicas"], readyReplicas=obj["spec"]["replicas"], availableReplicas=obj["spec"]["replicas"])
             return copy.deepcopy(obj)
         idx = args.index("get")
         resource = args[idx + 1]
@@ -120,6 +123,7 @@ class FaultIO(FakeIO):
             source["status"].update(replicas=2, availableReplicas=2)
             fed["spec"]["replicas"] = 10
         fed["status"]["availableReplicas"] = source["status"]["availableReplicas"] + destination["status"]["availableReplicas"]
+        fed["status"]["readyReplicas"] = fed["status"]["availableReplicas"]
         if source["spec"]["replicas"] == 2 and destination["status"]["availableReplicas"] == 8:
             self.transition = False
 

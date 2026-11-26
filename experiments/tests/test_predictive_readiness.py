@@ -87,6 +87,12 @@ class ReadinessTests(unittest.TestCase):
             def endpoints(self, *args):
                 return [{"kind": "prometheus", "passed": not self.fail_endpoint},
                         {"kind": "actions-handler-tcp", "passed": True}]
+        original_env = pod['spec']['containers'][0]['env']
+        pod['spec']['containers'][0]['env'] = [{'name': 'HEADLIGHT_V2_BUNDLE_ID',
+            'valueFrom': {'configMapKeyRef': {'name': 'runtime-lock', 'key': 'bundle_id'}}}]
+        with patch.object(IO, 'kubectl', create=True, return_value={'data': {'bundle_id': 'bundle'}}):
+            self.assertTrue(check.inspect(IO(), 'cluster3', 'trainticket', 'ai-module-v2', 1000, 60)['passed'])
+        pod['spec']['containers'][0]['env'] = original_env
         normal = IO()
         self.assertTrue(check.inspect(normal, "cluster3", "trainticket", "ai-module-v2", 1000, 60)["passed"])
         normal.changed = True

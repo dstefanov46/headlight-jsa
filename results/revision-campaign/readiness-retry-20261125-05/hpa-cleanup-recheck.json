@@ -1,0 +1,5 @@
+{
+  "cleanup_verified": true,
+  "method": "read-only recheck with absent-deployment cleanup fix",
+  "original_result_preserved": true
+}

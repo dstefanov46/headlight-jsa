@@ -201,8 +201,10 @@ class ArmObservation:
                 hpas = self.io.kubectl(context, "get", "hpa", "-n", namespace, "-o", "json")["items"]
                 if hpas:
                     return False
-        dep = self.io.kubectl("cluster3", "get", "deployment", "ai-module-v2", "-n", namespace, "-o", "json")
-        return dep.get("spec", {}).get("replicas", 1) == 0 and dep.get("status", {}).get("replicas", 0) == 0
+        deps = self.io.kubectl("cluster3", "get", "deployments", "-n", namespace,
+                               "--field-selector=metadata.name=ai-module-v2", "-o", "json")["items"]
+        return all(dep.get("spec", {}).get("replicas", 1) == 0
+                   and dep.get("status", {}).get("replicas", 0) == 0 for dep in deps)
 
     def finish(self):
         self.stop_event.set()

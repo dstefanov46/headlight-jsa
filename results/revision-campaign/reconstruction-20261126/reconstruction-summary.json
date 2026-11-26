@@ -1,0 +1,47 @@
+{
+  "headlight-v2": {
+    "window": [
+      1795639802,
+      1795641002
+    ],
+    "historical_instances_reconstructed": 175,
+    "host_instances": 5,
+    "host_strict_coverage_complete": false,
+    "member_range_data_note": "Archived query_range series retain evaluated timestamps and aggregate labels, not original scrape timestamps or full container identity. Preserve for workload-level analysis; do not substitute as per-instance raw coverage.",
+    "archived_diagnostics": {
+      "file_exists": true,
+      "bundle_ids": [
+        "c37050a44dd2fc876bf6523aaeabdd364af7608ffeee5e1586a6cb8bbaaaeb4a"
+      ],
+      "decision_timestamps": 80,
+      "model_and_input_counts": [
+        {
+          "model_status": "ok",
+          "input_status": "masked-inputs",
+          "count": 480
+        },
+        {
+          "model_status": "fixed-service",
+          "input_status": "predictive-input-stale",
+          "count": 560
+        },
+        {
+          "model_status": "predictive-input-stale",
+          "input_status": "predictive-input-stale",
+          "count": 400
+        }
+      ],
+      "note": "Independent archive audit; does not rewrite the original 69 failed predictive snapshots or establish freshness from formatted log timestamps."
+    }
+  },
+  "hpa": {
+    "window": [
+      1795641796,
+      1795642996
+    ],
+    "historical_instances_reconstructed": 169,
+    "host_instances": 5,
+    "host_strict_coverage_complete": false,
+    "member_range_data_note": "Archived query_range series retain evaluated timestamps and aggregate labels, not original scrape timestamps or full container identity. Preserve for workload-level analysis; do not substitute as per-instance raw coverage."
+  }
+}

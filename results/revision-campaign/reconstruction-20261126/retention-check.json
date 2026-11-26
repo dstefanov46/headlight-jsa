@@ -1,0 +1,182 @@
+[
+  {
+    "arm": "headlight-v2",
+    "context": "cluster2",
+    "signal": "cpu",
+    "status": "success",
+    "series": 0,
+    "samples": 0,
+    "first_sample": null,
+    "last_sample": null,
+    "measurement_window": [
+      1795639802,
+      1795641002
+    ],
+    "raw_file": "headlight-v2-cluster2-cpu.json"
+  },
+  {
+    "arm": "headlight-v2",
+    "context": "cluster2",
+    "signal": "memory",
+    "status": "success",
+    "series": 0,
+    "samples": 0,
+    "first_sample": null,
+    "last_sample": null,
+    "measurement_window": [
+      1795639802,
+      1795641002
+    ],
+    "raw_file": "headlight-v2-cluster2-memory.json"
+  },
+  {
+    "arm": "hpa",
+    "context": "cluster2",
+    "signal": "cpu",
+    "status": "success",
+    "series": 0,
+    "samples": 0,
+    "first_sample": null,
+    "last_sample": null,
+    "measurement_window": [
+      1795641796,
+      1795642996
+    ],
+    "raw_file": "hpa-cluster2-cpu.json"
+  },
+  {
+    "arm": "hpa",
+    "context": "cluster2",
+    "signal": "memory",
+    "status": "success",
+    "series": 0,
+    "samples": 0,
+    "first_sample": null,
+    "last_sample": null,
+    "measurement_window": [
+      1795641796,
+      1795642996
+    ],
+    "raw_file": "hpa-cluster2-memory.json"
+  },
+  {
+    "arm": "headlight-v2",
+    "context": "cluster3",
+    "signal": "cpu",
+    "status": "success",
+    "series": 0,
+    "samples": 0,
+    "first_sample": null,
+    "last_sample": null,
+    "measurement_window": [
+      1795639802,
+      1795641002
+    ],
+    "raw_file": "headlight-v2-cluster3-cpu.json"
+  },
+  {
+    "arm": "headlight-v2",
+    "context": "cluster3",
+    "signal": "memory",
+    "status": "success",
+    "series": 0,
+    "samples": 0,
+    "first_sample": null,
+    "last_sample": null,
+    "measurement_window": [
+      1795639802,
+      1795641002
+    ],
+    "raw_file": "headlight-v2-cluster3-memory.json"
+  },
+  {
+    "arm": "hpa",
+    "context": "cluster3",
+    "signal": "cpu",
+    "status": "success",
+    "series": 0,
+    "samples": 0,
+    "first_sample": null,
+    "last_sample": null,
+    "measurement_window": [
+      1795641796,
+      1795642996
+    ],
+    "raw_file": "hpa-cluster3-cpu.json"
+  },
+  {
+    "arm": "hpa",
+    "context": "cluster3",
+    "signal": "memory",
+    "status": "success",
+    "series": 0,
+    "samples": 0,
+    "first_sample": null,
+    "last_sample": null,
+    "measurement_window": [
+      1795641796,
+      1795642996
+    ],
+    "raw_file": "hpa-cluster3-memory.json"
+  },
+  {
+    "arm": "headlight-v2",
+    "context": "karmada-host",
+    "signal": "cpu",
+    "status": "success",
+    "series": 63,
+    "samples": 4618,
+    "first_sample": 1795639801.531,
+    "last_sample": 1795641001.181,
+    "measurement_window": [
+      1795639802,
+      1795641002
+    ],
+    "raw_file": "headlight-v2-karmada-host-cpu.json"
+  },
+  {
+    "arm": "headlight-v2",
+    "context": "karmada-host",
+    "signal": "memory",
+    "status": "success",
+    "series": 63,
+    "samples": 4618,
+    "first_sample": 1795639801.531,
+    "last_sample": 1795641001.181,
+    "measurement_window": [
+      1795639802,
+      1795641002
+    ],
+    "raw_file": "headlight-v2-karmada-host-memory.json"
+  },
+  {
+    "arm": "hpa",
+    "context": "karmada-host",
+    "signal": "cpu",
+    "status": "success",
+    "series": 63,
+    "samples": 4607,
+    "first_sample": 1795641795.146,
+    "last_sample": 1795642995.771,
+    "measurement_window": [
+      1795641796,
+      1795642996
+    ],
+    "raw_file": "hpa-karmada-host-cpu.json"
+  },
+  {
+    "arm": "hpa",
+    "context": "karmada-host",
+    "signal": "memory",
+    "status": "success",
+    "series": 63,
+    "samples": 4607,
+    "first_sample": 1795641795.146,
+    "last_sample": 1795642995.771,
+    "measurement_window": [
+      1795641796,
+      1795642996
+    ],
+    "raw_file": "hpa-karmada-host-memory.json"
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "context": "cluster2",
+    "flags": {
+      "storage.agent.retention.max-time": "0s",
+      "storage.agent.retention.min-time": "0s",
+      "storage.tsdb.path": "/prometheus",
+      "storage.tsdb.retention": "0s",
+      "storage.tsdb.retention.size": "0B",
+      "storage.tsdb.retention.time": "2h"
+    },
+    "tsdb": {
+      "numSeries": 57692,
+      "numLabelPairs": 4953,
+      "chunkCount": 61419,
+      "minTime": 1795677700829,
+      "maxTime": 1795684506641
+    }
+  },
+  {
+    "context": "cluster3",
+    "flags": {
+      "storage.agent.retention.max-time": "0s",
+      "storage.agent.retention.min-time": "0s",
+      "storage.tsdb.path": "/prometheus",
+      "storage.tsdb.retention": "0s",
+      "storage.tsdb.retention.size": "0B",
+      "storage.tsdb.retention.time": "2h"
+    },
+    "tsdb": {
+      "numSeries": 57975,
+      "numLabelPairs": 4948,
+      "chunkCount": 62320,
+      "minTime": 1795677702481,
+      "maxTime": 1795684506457
+    }
+  },
+  {
+    "context": "karmada-host",
+    "flags": {
+      "storage.agent.retention.max-time": "0s",
+      "storage.agent.retention.min-time": "0s",
+      "storage.tsdb.path": "/prometheus",
+      "storage.tsdb.retention": "0s",
+      "storage.tsdb.retention.size": "512MiB",
+      "storage.tsdb.retention.time": "6h"
+    },
+    "tsdb": {
+      "numSeries": 3748,
+      "numLabelPairs": 298,
+      "chunkCount": 6499,
+      "minTime": 1795677676396,
+      "maxTime": 1795684501434
+    }
+  }
+]

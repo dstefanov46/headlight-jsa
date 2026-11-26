@@ -95,3 +95,64 @@ Only after `restoration-summary.json` confirms complete restoration may you resu
 The receipt must identify the unresolved scenario's unchanged source journal. Original attempt files remain untouched. A controller-pair cleanup failure requires direct inspection of its stop logs, remaining AI/Locust pods and HPA objects; a CRP recovery receipt cannot clear that failure. Do not remove a safety lock or fault journal merely to make a rerun start.
 
 When the reduced collection is complete, assess the evidence, retain failures/limitations, and update the manuscript and point-by-point response. Completion of the code or an offline dry-run is not a claim that the reviewer requests have been satisfied experimentally.
+
+## Collected evidence, 25–26 November 2026
+
+The workload jobs and all five CRP scenarios have executed. This is an execution
+milestone, not a claim that the complete evaluation passed its collection gates.
+Start analysis with `results/revision-campaign/completion-index-20261126.json`
+and `results/revision-campaign/reconstruction-20261126/assessment.json`.
+
+The committed archive `results/revision-evidence-20261126/evidence.tar.gz`
+contains the selected original run directories, raw observations, diagnostics,
+restoration receipts, and separate reconstruction outputs. Its `manifest.json`
+records each archived file's path, size, and SHA-256. Verify `SHA256SUMS` from
+that directory before extracting. To extract into a separate analysis directory:
+
+```bash
+mkdir -p /tmp/headlight-revision-analysis
+tar -xzf results/revision-evidence-20261126/evidence.tar.gz \
+  -C /tmp/headlight-revision-analysis
+```
+
+Selected CRP results, using sequential member observations (sub-interval dips
+are unobserved):
+
+| Scenario | Outcome | Minimum sampled available | Client failures |
+|---|---|---:|---:|
+| Normal | Converged | 10 | 0 / 324 |
+| Synthetic stale status | Converged | 7 | 0 / 332 |
+| Insufficient capacity | Converged | 10 | 0 / 428 |
+| Controller restart, repaired gateway | Converged | 10 | 0 / 258 |
+| Member API partition | Converged | 10 | 0 / 286 |
+
+The stale-status trial is a synthetic optimistic write of aggregate replica,
+ready, and available counts. The API write receipt verifies acceptance while
+fresh member observations show fewer available replicas. Karmada had corrected
+the status by the follow-up read; the event explicitly records
+`persisted_until_verification=false`. This does not establish a sustained stale
+status interval. The sampled availability drop to seven is a finding to report.
+The capacity trial's original restoration timed out; a separate explicit recovery
+receipt verifies restoration after repairing leftover binding dispatch suspension.
+The first restart attempt on 26 November had a stale gateway address and failed
+all probes from baseline; use attempt `02`, and retain attempt `01` as confounded.
+
+Both 28-minute workload jobs completed. The pair's original automated receipt
+still says `restoration-unconfirmed`: HPA removed the AI Deployment and the old
+cleanup lookup treated absence as an error. A separate read-only cleanup recheck
+passed; the historical receipt has not been rewritten.
+
+Full overhead qualification remains incomplete. Member Prometheus retention was
+only two hours, and historical raw member queries returned no data during the
+26 November reconstruction. Host histories for both windows were recovered.
+Archived member `query_range` output retains evaluated timestamps and aggregated
+labels, so it must not be substituted for original per-instance source samples.
+Headlight diagnostics contain 80 decision timestamps with the expected bundle;
+six application services report `model_status=ok`, five report stale predictive
+inputs, and seven are fixed services. This is not evidence that every service had
+fresh predictive inputs or that forecasts were accurate.
+
+No further workloads are scheduled. Before any future matched-pair rerun, repair
+collection and retention, define defensible coverage criteria in advance, and
+verify the collector with a short live check. Do not rerun the completed CRP
+scenarios solely to remove an observed availability loss from the results.

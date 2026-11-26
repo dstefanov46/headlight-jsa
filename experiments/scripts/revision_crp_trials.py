@@ -309,15 +309,29 @@ class Trial:
         self.j["undo"].append(entry)
         save(self.output / "original-status.json", safe_item(obj))
         self.persist()
-        self.patch(self.c["api_context"], "deployment", self.c["deployment"], self.c["namespace"], [
-            {"op": "test", "path": "/metadata/uid", "value": entry["uid"]},
-            {"op": "test", "path": "/metadata/resourceVersion", "value": obj["metadata"]["resourceVersion"]},
-            {"op": "add", "path": "/status/availableReplicas", "value": 13}], status=True)
+        for attempt in range(3):
+            try:
+                patched = self.patch(self.c["api_context"], "deployment", self.c["deployment"], self.c["namespace"], [
+                    {"op": "test", "path": "/metadata/uid", "value": entry["uid"]},
+                    {"op": "test", "path": "/metadata/resourceVersion", "value": obj["metadata"]["resourceVersion"]},
+                    {"op": "add", "path": "/status/replicas", "value": 13},
+                    {"op": "add", "path": "/status/readyReplicas", "value": 13},
+                    {"op": "add", "path": "/status/availableReplicas", "value": 13}], status=True)
+                break
+            except EvidenceError:
+                current = self.get(self.c["api_context"], "deployment", self.c["deployment"])
+                if (attempt == 2 or current["metadata"]["uid"] != entry["uid"]
+                        or current["metadata"]["resourceVersion"] == obj["metadata"]["resourceVersion"]):
+                    raise
+                obj = current
+                self.event("status-version-race-retry", attempt=attempt + 1)
         after = self.snapshot("stale-status-verification")
-        self.injected = after["federated_available"] == 13 and after["available"] < 13
+        save(self.output / "injected-status-receipt.json", safe_item(patched))
+        self.injected = patched.get("status", {}).get("availableReplicas") == 13 and after["available"] < 13
         if self.injected:
             self.fault_started = self.io.time()
         self.event("synthetic-optimistic-status", verified=self.injected,
+                   persisted_until_verification=after["federated_available"] == 13,
                    confound="single optimistic status write, not a natural delay or isolated status-controller outage")
         if not self.injected:
             raise EvidenceError("stale-status-injection-not-observed")

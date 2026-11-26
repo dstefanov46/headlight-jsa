@@ -1,0 +1,276 @@
+{
+  "headlight-v2": [
+    {
+      "components": [
+        "actions-handler"
+      ],
+      "pod": "actions-handler-0",
+      "observed_cpu_seconds": 0.173531,
+      "observed_memory_byte_seconds": 29457301518.081055,
+      "cpu_coverage": {
+        "value": 0.173531,
+        "observed_span_seconds": 1166.87299990654,
+        "sample_count": 63,
+        "max_gap_seconds": 38.85099983215332,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 29457301518.081055,
+        "observed_span_seconds": 1166.87299990654,
+        "sample_count": 63,
+        "max_gap_seconds": 38.85099983215332,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    },
+    {
+      "components": [
+        "crp"
+      ],
+      "pod": "crp-controller-manager-75b57d494b-lhg7f",
+      "observed_cpu_seconds": 0.9800550000000001,
+      "observed_memory_byte_seconds": 80695259739.04639,
+      "cpu_coverage": {
+        "value": 0.9800550000000001,
+        "observed_span_seconds": 1179.7929999828339,
+        "sample_count": 74,
+        "max_gap_seconds": 31.335000038146973,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 80695259739.04639,
+        "observed_span_seconds": 1179.7929999828339,
+        "sample_count": 74,
+        "max_gap_seconds": 31.335000038146973,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    },
+    {
+      "components": [
+        "karmada-apiserver"
+      ],
+      "pod": "karmada-apiserver-5fd67648ff-jw49g",
+      "observed_cpu_seconds": 51.537532,
+      "observed_memory_byte_seconds": 617909486522.8784,
+      "cpu_coverage": {
+        "value": 51.537532,
+        "observed_span_seconds": 1183.3610000610352,
+        "sample_count": 75,
+        "max_gap_seconds": 31.511000156402588,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 617909486522.8784,
+        "observed_span_seconds": 1183.3610000610352,
+        "sample_count": 75,
+        "max_gap_seconds": 31.511000156402588,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    },
+    {
+      "components": [
+        "karmada-controller-manager"
+      ],
+      "pod": "karmada-controller-manager-86f64bd54b-jkhbb",
+      "observed_cpu_seconds": 11.156952000000004,
+      "observed_memory_byte_seconds": 114741571579.09814,
+      "cpu_coverage": {
+        "value": 11.156952000000004,
+        "observed_span_seconds": 1170.0329999923706,
+        "sample_count": 69,
+        "max_gap_seconds": 30.90000009536743,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 114741571579.09814,
+        "observed_span_seconds": 1170.0329999923706,
+        "sample_count": 69,
+        "max_gap_seconds": 30.90000009536743,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    },
+    {
+      "components": [
+        "karmada-scheduler"
+      ],
+      "pod": "karmada-scheduler-f88b7cd54-8pzt9",
+      "observed_cpu_seconds": 3.0109499999999993,
+      "observed_memory_byte_seconds": 83974085526.19043,
+      "cpu_coverage": {
+        "value": 3.0109499999999993,
+        "observed_span_seconds": 1181.0250000953674,
+        "sample_count": 72,
+        "max_gap_seconds": 33.09599995613098,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 83974085526.19043,
+        "observed_span_seconds": 1181.0250000953674,
+        "sample_count": 72,
+        "max_gap_seconds": 33.09599995613098,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    }
+  ],
+  "hpa": [
+    {
+      "components": [
+        "actions-handler"
+      ],
+      "pod": "actions-handler-0",
+      "observed_cpu_seconds": 0.028386000000000022,
+      "observed_memory_byte_seconds": 29436214352.45459,
+      "cpu_coverage": {
+        "value": 0.028386000000000022,
+        "observed_span_seconds": 1175.6290001869202,
+        "sample_count": 62,
+        "max_gap_seconds": 33.543999910354614,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 29436214352.45459,
+        "observed_span_seconds": 1175.6290001869202,
+        "sample_count": 62,
+        "max_gap_seconds": 33.543999910354614,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    },
+    {
+      "components": [
+        "crp"
+      ],
+      "pod": "crp-controller-manager-75b57d494b-lhg7f",
+      "observed_cpu_seconds": 0.8193809999999999,
+      "observed_memory_byte_seconds": 81481091919.67627,
+      "cpu_coverage": {
+        "value": 0.8193809999999999,
+        "observed_span_seconds": 1195.0419998168945,
+        "sample_count": 68,
+        "max_gap_seconds": 30.27900004386902,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 81481091919.67627,
+        "observed_span_seconds": 1195.0419998168945,
+        "sample_count": 68,
+        "max_gap_seconds": 30.27900004386902,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    },
+    {
+      "components": [
+        "karmada-apiserver"
+      ],
+      "pod": "karmada-apiserver-5fd67648ff-jw49g",
+      "observed_cpu_seconds": 41.865305999999975,
+      "observed_memory_byte_seconds": 579029419688.6895,
+      "cpu_coverage": {
+        "value": 41.865305999999975,
+        "observed_span_seconds": 1184.6419999599457,
+        "sample_count": 75,
+        "max_gap_seconds": 29.736999988555908,
+        "scrape_interval_seconds": 15.0,
+        "complete": true,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 579029419688.6895,
+        "observed_span_seconds": 1184.6419999599457,
+        "sample_count": 75,
+        "max_gap_seconds": 29.736999988555908,
+        "scrape_interval_seconds": 15.0,
+        "complete": true,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    },
+    {
+      "components": [
+        "karmada-controller-manager"
+      ],
+      "pod": "karmada-controller-manager-86f64bd54b-jkhbb",
+      "observed_cpu_seconds": 8.224253999999995,
+      "observed_memory_byte_seconds": 112962271113.88135,
+      "cpu_coverage": {
+        "value": 8.224253999999995,
+        "observed_span_seconds": 1155.8239998817444,
+        "sample_count": 72,
+        "max_gap_seconds": 30.055000066757202,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 112962271113.88135,
+        "observed_span_seconds": 1155.8239998817444,
+        "sample_count": 72,
+        "max_gap_seconds": 30.055000066757202,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    },
+    {
+      "components": [
+        "karmada-scheduler"
+      ],
+      "pod": "karmada-scheduler-f88b7cd54-8pzt9",
+      "observed_cpu_seconds": 2.525145,
+      "observed_memory_byte_seconds": 83904354245.979,
+      "cpu_coverage": {
+        "value": 2.525145,
+        "observed_span_seconds": 1188.670000076294,
+        "sample_count": 72,
+        "max_gap_seconds": 31.508000135421753,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory_coverage": {
+        "value": 83904354245.979,
+        "observed_span_seconds": 1188.670000076294,
+        "sample_count": 72,
+        "max_gap_seconds": 31.508000135421753,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "qualification": "partial observed-span estimate; strict completeness unchanged"
+    }
+  ]
+}

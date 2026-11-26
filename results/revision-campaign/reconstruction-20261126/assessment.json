@@ -1,0 +1,8 @@
+{
+  "status": "reconstruction completed; strict qualification remains incomplete",
+  "retention": "Both member Prometheus instances: 2h; original member CPU/memory queries returned no series. Host histories for both windows recovered and saved.",
+  "predictive": "80 decision timestamps, one expected bundle ID; six application services model_status=ok, five predictive-input-stale, seven fixed-service. Original snapshot all-pass failure is not solely a bundle-resolution bug.",
+  "recoverable": "Host raw resource histories; Headlight diagnostics; archived aggregate workload queries.",
+  "not_recoverable_from_checked_sources": "Missing HPA per-instance member raw samples with original source timestamps.",
+  "rerun_decision": "If full per-instance resource qualification is required, a new matched pair needs longer retention and an independently tested collector. Existing workload and CRP results remain usable with explicit limits. No workload launched during this reconstruction."
+}

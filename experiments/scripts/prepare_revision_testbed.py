@@ -157,7 +157,20 @@ class Preparation:
         self.summary['completed_steps'].append('karmada-endpoints')
         self.repair_gateway()
         self.repair_ai()
+        self.wait_applications()
         self.summary.update(status='complete', live_success=True)
+
+    def wait_applications(self):
+        namespace = self.config['namespace']
+        for context in ('cluster2', 'cluster3'):
+            deployments = self.get(context, 'deployments', '-n', namespace)
+            names = sorted(item['metadata']['name'] for item in deployments['items']
+                           if item['metadata']['name'].startswith('ts-'))
+            if not names:
+                raise StartupError('application-deployments-missing-' + context)
+            for name in names:
+                self.wait(context, '-n', namespace, 'rollout', 'status', 'deployment/' + name)
+        self.summary['completed_steps'].append('application-deployments-ready')
 
     def repair_gateway(self):
         endpoints = {c: (self.node_ip(c),
@@ -283,6 +296,7 @@ def main(argv=None, io=None):
                 'Wait for host Karmada API deployment before existing endpoint repair.',
                 'Discover current node addresses and NodePorts, repair gateway only if changed.',
                 'Refresh only two AI dependency env values and restore one replica, wait up to 180s.',
+                'Wait up to 180s per ts- application Deployment in both member clusters before preflight.',
                 'Fail on conflicting CLI URL overrides. Save private safe snapshots before changes.'])
     except StartupError as exc:
         preparation.summary.update(error=str(exc), action='Restore the named existing prerequisites or correct explicit component/service configuration, then use a new output directory. For conflicting CLI URLs, explicitly correct the deployment URL arguments before retrying.')

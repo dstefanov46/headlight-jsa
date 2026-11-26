@@ -1,0 +1,194 @@
+{
+  "complete": false,
+  "window": {
+    "start": 1795641796,
+    "end": 1795642996
+  },
+  "components": [
+    {
+      "component": "actions-handler",
+      "cpu_seconds": null,
+      "mean_working_set_bytes": null
+    },
+    {
+      "component": "crp",
+      "cpu_seconds": null,
+      "mean_working_set_bytes": null
+    },
+    {
+      "component": "karmada-apiserver",
+      "cpu_seconds": 41.865305999999975,
+      "mean_working_set_bytes": 482524516.4072412
+    },
+    {
+      "component": "karmada-controller-manager",
+      "cpu_seconds": null,
+      "mean_working_set_bytes": null
+    },
+    {
+      "component": "karmada-scheduler",
+      "cpu_seconds": null,
+      "mean_working_set_bytes": null
+    }
+  ],
+  "instances": [
+    {
+      "context": "karmada-host",
+      "namespace": "actions-handler-system",
+      "pod": "actions-handler-0",
+      "container": "actions-handler",
+      "uid": "8356a433-d18f-4635-9fc8-144d894634cb",
+      "container_id": "containerd://c42121df01c98f5a19b92ae9bb21b9be0b0d310277866c394e92702175487169",
+      "birth": 1795636528.0,
+      "end": null,
+      "components": [
+        "actions-handler"
+      ],
+      "cpu": {
+        "value": 0.028386000000000022,
+        "observed_span_seconds": 1175.6290001869202,
+        "sample_count": 62,
+        "max_gap_seconds": 33.543999910354614,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory": {
+        "value": 29436214352.45459,
+        "observed_span_seconds": 1175.6290001869202,
+        "sample_count": 62,
+        "max_gap_seconds": 33.543999910354614,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      }
+    },
+    {
+      "context": "karmada-host",
+      "namespace": "crp-system",
+      "pod": "crp-controller-manager-75b57d494b-lhg7f",
+      "container": "manager",
+      "uid": "011fb20f-97a1-4707-839a-14fbdf047a5d",
+      "container_id": "containerd://b1639d8bb07936d9bdf8e067bb31cb4f55bbb6d79db189b3b1add8507d85cb8e",
+      "birth": 1795636528.0,
+      "end": null,
+      "components": [
+        "crp"
+      ],
+      "cpu": {
+        "value": 0.8193809999999999,
+        "observed_span_seconds": 1195.0419998168945,
+        "sample_count": 68,
+        "max_gap_seconds": 30.27900004386902,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory": {
+        "value": 81481091919.67627,
+        "observed_span_seconds": 1195.0419998168945,
+        "sample_count": 68,
+        "max_gap_seconds": 30.27900004386902,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      }
+    },
+    {
+      "context": "karmada-host",
+      "namespace": "karmada-system",
+      "pod": "karmada-apiserver-5fd67648ff-jw49g",
+      "container": "karmada-apiserver",
+      "uid": "4bca0663-cddf-43cb-86fa-0822a612a737",
+      "container_id": "containerd://e0a6e033230aeb5399c21fc4f670cbcccf39ac66636cbefe8adb015963ef1682",
+      "birth": 1795636527.0,
+      "end": null,
+      "components": [
+        "karmada-apiserver"
+      ],
+      "cpu": {
+        "value": 41.865305999999975,
+        "observed_span_seconds": 1184.6419999599457,
+        "sample_count": 75,
+        "max_gap_seconds": 29.736999988555908,
+        "scrape_interval_seconds": 15.0,
+        "complete": true,
+        "counter_resets": 0
+      },
+      "memory": {
+        "value": 579029419688.6895,
+        "observed_span_seconds": 1184.6419999599457,
+        "sample_count": 75,
+        "max_gap_seconds": 29.736999988555908,
+        "scrape_interval_seconds": 15.0,
+        "complete": true,
+        "counter_resets": 0
+      }
+    },
+    {
+      "context": "karmada-host",
+      "namespace": "karmada-system",
+      "pod": "karmada-controller-manager-86f64bd54b-jkhbb",
+      "container": "karmada-controller-manager",
+      "uid": "8fa741a5-e70e-4a24-a657-4fb54296ae85",
+      "container_id": "containerd://321ba6301ee092b4482147d933170310fdc4456e195068b346b87c5102631890",
+      "birth": 1795636566.0,
+      "end": null,
+      "components": [
+        "karmada-controller-manager"
+      ],
+      "cpu": {
+        "value": 8.224253999999995,
+        "observed_span_seconds": 1155.8239998817444,
+        "sample_count": 72,
+        "max_gap_seconds": 30.055000066757202,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory": {
+        "value": 112962271113.88135,
+        "observed_span_seconds": 1155.8239998817444,
+        "sample_count": 72,
+        "max_gap_seconds": 30.055000066757202,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      }
+    },
+    {
+      "context": "karmada-host",
+      "namespace": "karmada-system",
+      "pod": "karmada-scheduler-f88b7cd54-8pzt9",
+      "container": "karmada-scheduler",
+      "uid": "1ef2dc67-7a62-4f50-adef-ead57e5b8efa",
+      "container_id": "containerd://440559bfb2948672a8c0d4fc757a2b5f3af8db31bfbc93c634d0d83a7ec18917",
+      "birth": 1795636527.0,
+      "end": null,
+      "components": [
+        "karmada-scheduler"
+      ],
+      "cpu": {
+        "value": 2.525145,
+        "observed_span_seconds": 1188.670000076294,
+        "sample_count": 72,
+        "max_gap_seconds": 31.508000135421753,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      },
+      "memory": {
+        "value": 83904354245.979,
+        "observed_span_seconds": 1188.670000076294,
+        "sample_count": 72,
+        "max_gap_seconds": 31.508000135421753,
+        "scrape_interval_seconds": 15.0,
+        "complete": false,
+        "counter_resets": 0
+      }
+    }
+  ],
+  "ambiguous_series": 0,
+  "method": "source counter deltas with reset handling; trapezoidal working-set integral divided by measurement duration; >=90% observed lifetime span required",
+  "accounting_boundary": "Per-component observed containers. Shared control-plane totals are not incremental costs attributable solely to HPA or Headlight."
+}

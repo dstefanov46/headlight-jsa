@@ -1,0 +1,56 @@
+{
+  "ts-auth": {
+    "ok / masked-inputs": 80
+  },
+  "ts-auth-mongo": {
+    "fixed-service / predictive-input-stale": 80
+  },
+  "ts-basic": {
+    "ok / masked-inputs": 80
+  },
+  "ts-price": {
+    "predictive-input-stale / predictive-input-stale": 80
+  },
+  "ts-price-mongo": {
+    "fixed-service / predictive-input-stale": 80
+  },
+  "ts-route": {
+    "ok / masked-inputs": 80
+  },
+  "ts-route-mongo": {
+    "fixed-service / predictive-input-stale": 80
+  },
+  "ts-route-plan": {
+    "predictive-input-stale / predictive-input-stale": 80
+  },
+  "ts-station": {
+    "ok / masked-inputs": 80
+  },
+  "ts-station-mongo": {
+    "fixed-service / predictive-input-stale": 80
+  },
+  "ts-ticketinfo": {
+    "ok / masked-inputs": 80
+  },
+  "ts-train": {
+    "predictive-input-stale / predictive-input-stale": 80
+  },
+  "ts-train-mongo": {
+    "fixed-service / predictive-input-stale": 80
+  },
+  "ts-travel": {
+    "ok / masked-inputs": 80
+  },
+  "ts-travel-mongo": {
+    "fixed-service / predictive-input-stale": 80
+  },
+  "ts-travel-plan": {
+    "predictive-input-stale / predictive-input-stale": 80
+  },
+  "ts-travel2": {
+    "predictive-input-stale / predictive-input-stale": 80
+  },
+  "ts-travel2-mongo": {
+    "fixed-service / predictive-input-stale": 80
+  }
+}

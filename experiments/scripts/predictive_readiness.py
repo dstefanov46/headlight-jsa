@@ -154,6 +154,12 @@ def inspect(io, context, namespace, deployment, now, max_age):
         spec = next(c for c in pod["spec"]["containers"] if c["name"] == deployment)
         bundle = next((e.get("value") for e in spec.get("env", []) if e["name"] == "HEADLIGHT_V2_BUNDLE_ID"), None)
         try:
+            if bundle is None:
+                entry = next((e for e in spec.get('env', []) if e['name'] == 'HEADLIGHT_V2_BUNDLE_ID'), {})
+                ref = entry.get('valueFrom', {}).get('configMapKeyRef')
+                if ref:
+                    configmap = io.kubectl(context, 'get', 'configmap', ref['name'], '-n', namespace, '-o', 'json')
+                    bundle = configmap.get('data', {}).get(ref['key'])
             text = io.logs(target, meta["name"], deployment)
             row["runtime"] = assess_logs(text, now=io.time(),
                 birth=birth, expected_bundle=bundle, max_age=max_age)
